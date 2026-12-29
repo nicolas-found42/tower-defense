@@ -2,6 +2,345 @@
 /// for Shape Bastion.
 namespace tower_defense
 
+priv fn test_enemy(id: u64, kind: EnemyKind, hp: f32, path_dist: f32) -> Enemy {
+    let (pos, ang) = sample_path(path_dist)
+    Enemy {
+        id
+        kind
+        hp
+        max_hp: hp
+        dist: path_dist
+        x: pos.x
+        y: pos.y
+        angle: ang
+        spin: 0.0
+        slow_timer: 0.0
+        slow_factor: 1.0
+        hit_flash: 0.0
+        alive: true
+        burn_dps: 0.0
+        burn_timer: 0.0
+        burn_source: 0u64
+        mark_bonus: 0.0
+        mark_timer: 0.0
+        stun_timer: 0.0
+    }
+}
+
+test "armament roster contains 34 unique, well-formed towers across six folio pages" {
+    assert TOWER_COUNT == 34u64
+    assert FOLIO_PAGES == 6u64
+    let total_cost: u64 = 0u64
+    for i in 0u64..TOWER_COUNT {
+        let kind = tower_kind_at(i)
+        assert tower_index(kind) == i
+        let spec = tower_spec(kind)
+        assert spec.cost >= 50u64 && spec.cost <= 200u64
+        assert spec.range >= 100.0 && spec.range <= 280.0
+        assert spec.fire_interval >= 0.20 && spec.fire_interval <= 2.0
+        assert tower_page(kind) < FOLIO_PAGES
+        assert tower_slot(kind) < FOLIO_PAGE_SIZE
+        assert tower_upgrade_cost(kind, 1u64) > 0u64
+        assert tower_upgrade_cost(kind, 2u64) > tower_upgrade_cost(kind, 1u64)
+        assert tower_upgrade_cost(kind, 3u64) == 0u64
+        assert tower_effective_damage(kind, 3u64) >= tower_effective_damage(kind, 2u64)
+        assert tower_effective_range(kind, 3u64) > tower_effective_range(kind, 1u64)
+        total_cost += spec.cost
+        // Names, pigments, and per-page hotkeys are unique.
+        for j in 0u64..i {
+            let other = tower_kind_at(j)
+            assert tower_name(other) != tower_name(kind)
+            assert tower_rgb(other) != tower_rgb(kind)
+            if tower_page(other) == tower_page(kind) {
+                assert tower_hotkey_label(other) != tower_hotkey_label(kind)
+            }
+        }
+        if spec.attack is .Aura {
+            assert spec.damage == 0.0
+            let aura_total = spec.support_damage + spec.support_haste + spec.support_range
+            assert aura_total > 0.0
+        }
+    }
+    assert total_cost > 3000u64
+}
+
+test "every tower archetype attacks or projects a measurable aura" {
+    for i in 0u64..TOWER_COUNT {
+        let kind = tower_kind_at(i)
+        let spec = tower_spec(kind)
+        let g = new_game()
+        g.gold = 1000u64
+        let placed = place_tower(mut g, 5u64, 2u64, kind)
+        assert placed.is_some()
+        if spec.attack is .Aura {
+            let _ = place_tower(mut g, 5u64, 3u64, .Dart)
+            let .Some(di) = find_tower_index_at(g, 5u64, 3u64) else { assert false; return }
+            let dart = g.towers[di]
+            let has_bonus = tower_aura_damage_bonus(g, dart) > 0.0
+                || tower_aura_haste_bonus(g, dart) > 0.0
+                || tower_aura_range_bonus(g, dart) > 0.0
+            assert has_bonus
+        } else {
+            g.wave = 1u64
+            g.phase = .InWave
+            g.enemies.push(test_enemy(900u64 + i, .Pentagon, 5000.0, 200.0))
+            for _ in 0u64..120u64 {
+                step_sim(mut g, 0.016)
+            }
+            assert g.enemies.len() >= 1u64
+            let hp_now = g.enemies[0u64].hp
+            assert hp_now < 5000.0 || g.kills > 0u64
+        }
+    }
+}
+
+test "chain lightning arcs across targets with falloff while ricochet keeps full power" {
+    let g = new_game()
+    g.gold = 500u64
+    let _ = place_tower(mut g, 5u64, 2u64, .Dynamo)
+    g.wave = 1u64
+    g.phase = .InWave
+    g.enemies.push(test_enemy(1u64, .Square, 300.0, 200.0))
+    g.enemies.push(test_enemy(2u64, .Square, 300.0, 208.0))
+    g.enemies.push(test_enemy(3u64, .Square, 300.0, 216.0))
+    step_sim(mut g, 0.016)
+    let d0 = 300.0 - g.enemies[0u64].hp
+    let d1 = 300.0 - g.enemies[1u64].hp
+    let d2 = 300.0 - g.enemies[2u64].hp
+    assert d0 > 0.0 && d1 > 0.0 && d2 > 0.0
+    assert d2 > d1 && d1 > d0
+
+    let g2 = new_game()
+    g2.gold = 500u64
+    let _ = place_tower(mut g2, 5u64, 2u64, .Ricochet)
+    g2.wave = 1u64
+    g2.phase = .InWave
+    g2.enemies.push(test_enemy(11u64, .Square, 300.0, 200.0))
+    g2.enemies.push(test_enemy(12u64, .Square, 300.0, 208.0))
+    g2.enemies.push(test_enemy(13u64, .Square, 300.0, 216.0))
+    step_sim(mut g2, 0.016)
+    assert 300.0 - g2.enemies[0u64].hp == 300.0 - g2.enemies[2u64].hp
+    assert 300.0 - g2.enemies[0u64].hp > 0.0
+}
+
+test "toxin burn persists after the tower is salvaged" {
+    let g = new_game()
+    g.gold = 300u64
+    let _ = place_tower(mut g, 5u64, 2u64, .Toxin)
+    g.wave = 1u64
+    g.phase = .InWave
+    g.enemies.push(test_enemy(700u64, .Pentagon, 1000.0, 200.0))
+    let lit = false
+    for _ in 0u64..90u64 {
+        step_sim(mut g, 0.016)
+        if g.enemies.len() > 0u64 && g.enemies[0u64].burn_timer > 0.0 { lit = true }
+    }
+    assert lit
+    let hp_hit = g.enemies[0u64].hp
+    assert sell_selected_tower(mut g)
+    for _ in 0u64..60u64 {
+        step_sim(mut g, 0.016)
+    }
+    assert g.enemies[0u64].hp < hp_hit - 10.0
+    assert g.enemies[0u64].burn_timer > 0.0 && g.enemies[0u64].burn_timer < 4.0
+}
+
+test "targeted bonuses, marks, stuns, execute, and bounty apply correctly" {
+    let g = new_game()
+    g.gold = 0u64
+    g.enemies.push(test_enemy(1u64, .Circle, 100.0, 100.0))
+    g.enemies.push(test_enemy(2u64, .Square, 100.0, 100.0))
+    // Chevron fast bonus: Circle speed 74 qualifies, Square speed 55 does not.
+    apply_hit(mut g, 0u64, .Chaser, 10.0, 0u64, 0.0)
+    apply_hit(mut g, 1u64, .Chaser, 10.0, 0u64, 0.0)
+    assert g.enemies[0u64].hp < 85.0
+    assert g.enemies[1u64].hp == 90.0
+    // Overwatch mark amplifies the following Dart hit by 20%.
+    apply_hit(mut g, 1u64, .Overwatch, 0.0, 0u64, 0.0)
+    assert g.enemies[1u64].mark_bonus > 0.19
+    let hp_before = g.enemies[1u64].hp
+    apply_hit(mut g, 1u64, .Dart, 20.0, 0u64, 0.0)
+    assert hp_before - g.enemies[1u64].hp > 23.9
+    assert hp_before - g.enemies[1u64].hp < 24.1
+    // Reaper execute bonus below 35% health.
+    let low = test_enemy(3u64, .Pentagon, 100.0, 300.0)
+    g.enemies.push(Enemy { hp: 30.0, ..low })
+    apply_hit(mut g, 2u64, .Reaper, 30.0, 0u64, 0.0)
+    assert !g.enemies[2u64].alive
+    // Arrow Ballista bonus against Star Boss only.
+    g.enemies.push(test_enemy(4u64, .StarBoss, 500.0, 400.0))
+    g.enemies.push(test_enemy(5u64, .Pentagon, 500.0, 400.0))
+    apply_hit(mut g, 3u64, .Ballista, 100.0, 0u64, 0.0)
+    apply_hit(mut g, 4u64, .Ballista, 100.0, 0u64, 0.0)
+    assert g.enemies[3u64].hp < 340.0
+    assert g.enemies[4u64].hp == 400.0
+    // Heptagon Hammer stun: deterministic roll 0.0 triggers for enemy id 6 (22.2%).
+    g.enemies.push(test_enemy(6u64, .Square, 1000.0, 600.0))
+    apply_hit(mut g, 5u64, .Hammer, 1.0, 0u64, 0.0)
+    assert g.enemies[5u64].stun_timer > 0.0
+    let dist_before = g.enemies[5u64].dist
+    g.wave = 1u64
+    g.phase = .InWave
+    step_sim(mut g, 0.016)
+    let stunned_dist = 0.0
+    for e in g.enemies {
+        if e.id == 6u64 { stunned_dist = e.dist }
+    }
+    assert stunned_dist == dist_before
+    // Lozenge Larcenist +50% bounty on its kills.
+    let gold_before = g.gold
+    g.enemies.push(test_enemy(7u64, .Circle, 10.0, 800.0))
+    let last_idx = g.enemies.len() - 1u64
+    apply_hit(mut g, last_idx, .Larcenist, 50.0, 0u64, 0.0)
+    assert g.gold == gold_before + 18u64
+}
+
+test "support auras strongest-only stacking, upgrades, and Mint stipends work" {
+    let g = new_game()
+    g.gold = 1000u64
+    let _ = place_tower(mut g, 5u64, 2u64, .Obelisk)
+    let _ = place_tower(mut g, 5u64, 3u64, .Dart)
+    let .Some(di) = find_tower_index_at(g, 5u64, 3u64) else { assert false; return }
+    let dart = g.towers[di]
+    let base_bonus = tower_aura_damage_bonus(g, dart)
+    assert base_bonus > 0.17 && base_bonus < 0.19
+    // Aegis damage aura does not stack on top of the stronger Obelisk aura.
+    let _ = place_tower(mut g, 6u64, 2u64, .Aegis)
+    let dart_mid = g.towers[di]
+    let stacked = tower_aura_damage_bonus(g, dart_mid)
+    assert stacked > 0.17 && stacked < 0.19
+    assert tower_aura_haste_bonus(g, dart_mid) > 0.08
+    // Upgrading the Obelisk scales its aura by 1.35x.
+    let obelisk_id = g.towers[0u64].id
+    g.selected_tower = .Some(obelisk_id)
+    assert upgrade_selected_tower(mut g)
+    let dart_up = g.towers[di]
+    let upgraded_bonus = tower_aura_damage_bonus(g, dart_up)
+    assert upgraded_bonus > base_bonus * 1.30
+
+    let g2 = new_game()
+    g2.gold = 1000u64
+    let _ = place_tower(mut g2, 5u64, 2u64, .Compass)
+    let _ = place_tower(mut g2, 6u64, 2u64, .Cardinal)
+    let _ = place_tower(mut g2, 5u64, 3u64, .Dart)
+    let dart2 = g2.towers[2u64]
+    assert tower_aura_range_bonus(g2, dart2) > 0.21
+    assert tower_aura_haste_bonus(g2, dart2) > 0.14
+    assert tower_combat_range(g2, dart2) > tower_effective_range(.Dart, 1u64) * 1.20
+    assert tower_combat_interval(g2, dart2) < tower_effective_interval(.Dart, 1u64) * 0.88
+
+    let gm = new_game()
+    gm.gold = 500u64
+    let _ = place_tower(mut gm, 5u64, 2u64, .Mint)
+    gm.wave = 1u64
+    gm.phase = .InWave
+    let gold_before_clear = gm.gold
+    step_sim(mut gm, 0.016)
+    assert gm.phase is .Ready
+    assert gm.gold == gold_before_clear + 25u64 + 10u64 + 20u64
+    let mint_id = gm.towers[0u64].id
+    gm.selected_tower = .Some(mint_id)
+    assert upgrade_selected_tower(mut gm)
+    gm.wave = 2u64
+    gm.phase = .InWave
+    let gold_before_clear2 = gm.gold
+    step_sim(mut gm, 0.016)
+    assert gm.gold == gold_before_clear2 + 25u64 + 20u64 + 40u64
+}
+
+priv fn bot_buy(mut g: Game, col: u64, row: u64, kind: TowerKind, target_level: u64) {
+    if find_tower_index_at(g, col, row) is .Some(idx) {
+        let t = g.towers[idx]
+        let cost = tower_upgrade_cost(t.kind, t.level)
+        if t.level < target_level && g.gold >= cost {
+            g.selected_tower = .Some(t.id)
+            let _ = upgrade_selected_tower(mut g)
+        }
+    } else if g.gold >= tower_spec(kind).cost {
+        let _ = place_tower(mut g, col, row, kind)
+        if target_level > 1u64 && g.gold >= tower_upgrade_cost(kind, 1u64) {
+            let _ = upgrade_selected_tower(mut g)
+        }
+    }
+}
+
+priv fn bot_wave(mut g: Game) -> bool {
+    let started = start_next_wave(mut g)
+    if !started { return false }
+    let ticks: u64 = 0u64
+    while !(g.phase is .Ready) && !(g.phase is .Victory) && !(g.phase is .GameOver) && ticks < 50000u64 {
+        step_sim(mut g, 0.025)
+        ticks += 1u64
+    }
+    !(g.phase is .GameOver)
+}
+
+test "real-economy campaign with a mixed added-tower roster reaches victory" {
+    let g = new_game()
+    // Wave 1: cheap kinetic anchor + early Mint economy.
+    bot_buy(mut g, 5u64, 2u64, .Dart, 1u64)
+    bot_buy(mut g, 5u64, 3u64, .Mint, 1u64)
+    assert bot_wave(mut g)
+
+    // Wave 2: toxin damage-over-time and a fast anti-swarm chaser.
+    bot_buy(mut g, 6u64, 2u64, .Toxin, 1u64)
+    bot_buy(mut g, 3u64, 2u64, .Chaser, 1u64)
+    bot_buy(mut g, 5u64, 2u64, .Dart, 2u64)
+    assert bot_wave(mut g)
+
+    // Wave 3: slowing tar + volley repeater + first upgrade.
+    bot_buy(mut g, 5u64, 4u64, .Tar, 1u64)
+    bot_buy(mut g, 6u64, 4u64, .Repeater, 1u64)
+    bot_buy(mut g, 6u64, 2u64, .Toxin, 1u64)
+    assert bot_wave(mut g)
+
+    // Wave 4: hammer mortar and support obelisk to prepare for the boss.
+    bot_buy(mut g, 7u64, 4u64, .Hammer, 1u64)
+    bot_buy(mut g, 6u64, 3u64, .Obelisk, 1u64)
+    bot_buy(mut g, 3u64, 4u64, .Frost, 1u64)
+    assert bot_wave(mut g)
+
+    // Wave 5 (boss): mark beam + boss-slaying ballista + chain dynamo.
+    bot_buy(mut g, 9u64, 4u64, .Pentagram, 1u64)
+    bot_buy(mut g, 9u64, 6u64, .Ballista, 1u64)
+    bot_buy(mut g, 10u64, 6u64, .Dynamo, 1u64)
+    assert bot_wave(mut g)
+
+    // Wave 6: area denial with echo/hail and continued upgrades.
+    bot_buy(mut g, 7u64, 6u64, .Echo, 1u64)
+    bot_buy(mut g, 11u64, 6u64, .Hail, 1u64)
+    bot_buy(mut g, 5u64, 4u64, .Tar, 2u64)
+    assert bot_wave(mut g)
+
+    // Wave 7: hydra chain, compass range aura, and stronger marks.
+    bot_buy(mut g, 10u64, 4u64, .Hydra, 1u64)
+    bot_buy(mut g, 9u64, 5u64, .Compass, 1u64)
+    bot_buy(mut g, 9u64, 4u64, .Pentagram, 2u64)
+    assert bot_wave(mut g)
+
+    // Wave 8: premium overdrive crit DPS and hard slows.
+    bot_buy(mut g, 12u64, 5u64, .Overdrive, 1u64)
+    bot_buy(mut g, 11u64, 4u64, .Vortex, 1u64)
+    bot_buy(mut g, 9u64, 6u64, .Ballista, 2u64)
+    assert bot_wave(mut g)
+
+    // Wave 9: dirge and crown cataclysm for heavy final waves.
+    bot_buy(mut g, 11u64, 8u64, .Dirge, 1u64)
+    bot_buy(mut g, 9u64, 7u64, .Doom, 1u64)
+    assert bot_wave(mut g)
+
+    // Wave 10: finish with upgrades and a last cataclysm if affordable.
+    bot_buy(mut g, 12u64, 8u64, .Cataclysm, 1u64)
+    bot_buy(mut g, 7u64, 4u64, .Hammer, 2u64)
+    bot_buy(mut g, 6u64, 4u64, .Repeater, 2u64)
+    assert bot_wave(mut g)
+
+    assert g.phase is .Victory
+    assert g.wave == MAX_WAVES
+    assert g.lives > 0u64
+    assert g.kills > 100u64
+}
+
 test "path tiles are non-buildable and off-path tiles are buildable" {
     let g = new_game()
     assert is_path_cell(0u64, 1u64)
@@ -58,11 +397,15 @@ test "frost tower chills and cannon tower deals splash damage" {
         id: 100u64, kind: .Pentagon, hp: 300.0, max_hp: 300.0, dist: 100.0,
         x: p1.x, y: p1.y, angle: a1, spin: 0.0, slow_timer: 0.0, slow_factor: 1.0,
         hit_flash: 0.0, alive: true,
+        burn_dps: 0.0, burn_timer: 0.0, burn_source: 0u64,
+        mark_bonus: 0.0, mark_timer: 0.0, stun_timer: 0.0,
     })
     g.enemies.push(Enemy {
         id: 101u64, kind: .Pentagon, hp: 300.0, max_hp: 300.0, dist: 112.0,
         x: p2.x, y: p2.y, angle: a2, spin: 0.0, slow_timer: 0.0, slow_factor: 1.0,
         hit_flash: 0.0, alive: true,
+        burn_dps: 0.0, burn_timer: 0.0, burn_source: 0u64,
+        mark_bonus: 0.0, mark_timer: 0.0, stun_timer: 0.0,
     })
 
     let saw_ring = false
@@ -99,11 +442,15 @@ test "sniper fires instant long-range beam and targets strongest when configured
         id: 201u64, kind: .Circle, hp: 40.0, max_hp: 40.0, dist: 330.0,
         x: p_front.x, y: p_front.y, angle: a_front, spin: 0.0, slow_timer: 0.0, slow_factor: 1.0,
         hit_flash: 0.0, alive: true,
+        burn_dps: 0.0, burn_timer: 0.0, burn_source: 0u64,
+        mark_bonus: 0.0, mark_timer: 0.0, stun_timer: 0.0,
     })
     g.enemies.push(Enemy {
         id: 202u64, kind: .Pentagon, hp: 220.0, max_hp: 220.0, dist: 180.0,
         x: p_back.x, y: p_back.y, angle: a_back, spin: 0.0, slow_timer: 0.0, slow_factor: 1.0,
         hit_flash: 0.0, alive: true,
+        burn_dps: 0.0, burn_timer: 0.0, burn_source: 0u64,
+        mark_bonus: 0.0, mark_timer: 0.0, stun_timer: 0.0,
     })
 
     step_sim(mut g, 0.016)
@@ -133,16 +480,22 @@ test "sniper piercing beam damages aligned enemies along the segment" {
         id: 210u64, kind: .Pentagon, hp: 220.0, max_hp: 220.0, dist: 100.0,
         x: p_far.x, y: p_far.y, angle: a_far, spin: 0.0, slow_timer: 0.0, slow_factor: 1.0,
         hit_flash: 0.0, alive: true,
+        burn_dps: 0.0, burn_timer: 0.0, burn_source: 0u64,
+        mark_bonus: 0.0, mark_timer: 0.0, stun_timer: 0.0,
     })
     g.enemies.push(Enemy {
         id: 211u64, kind: .Square, hp: 120.0, max_hp: 120.0, dist: 200.0,
         x: p_mid.x, y: p_mid.y, angle: a_mid, spin: 0.0, slow_timer: 0.0, slow_factor: 1.0,
         hit_flash: 0.0, alive: true,
+        burn_dps: 0.0, burn_timer: 0.0, burn_source: 0u64,
+        mark_bonus: 0.0, mark_timer: 0.0, stun_timer: 0.0,
     })
     g.enemies.push(Enemy {
         id: 212u64, kind: .Square, hp: 120.0, max_hp: 120.0, dist: 310.0,
         x: p_off.x, y: p_off.y, angle: a_off, spin: 0.0, slow_timer: 0.0, slow_factor: 1.0,
         hit_flash: 0.0, alive: true,
+        burn_dps: 0.0, burn_timer: 0.0, burn_source: 0u64,
+        mark_bonus: 0.0, mark_timer: 0.0, stun_timer: 0.0,
     })
 
     step_sim(mut g, 0.016)
@@ -164,6 +517,8 @@ test "enemy leaking past nexus deducts lives and triggers game over" {
         id: 300u64, kind: .Circle, hp: 50.0, max_hp: 50.0, dist: end_dist,
         x: pos.x, y: pos.y, angle: ang, spin: 0.0, slow_timer: 0.0, slow_factor: 1.0,
         hit_flash: 0.0, alive: true,
+        burn_dps: 0.0, burn_timer: 0.0, burn_source: 0u64,
+        mark_bonus: 0.0, mark_timer: 0.0, stun_timer: 0.0,
     })
     for _ in 0u64..10u64 {
         step_sim(mut g, 0.016)
@@ -239,6 +594,22 @@ test "headless ui scene handles clicks, hotkeys, placement, and passes layout li
     assert g.towers[0u64].kind == .Cannon
     assert g.towers[0u64].col == 5u64
     assert g.towers[0u64].row == 3u64
+
+    // Folio paging: ']' moves to page 2 and '3' arms the page-2 slot item (Heptagon Hammer).
+    w.input_with(mut g, .Key { key: ui.KeyIn.Char { ch: 93u32 } }, draw_game, on_game)
+    assert g.folio_page == 1u64
+    let _ = w.step_with(g, mut sh, ui.OutlineText {}, draw_game)
+    w.input_with(mut g, .Key { key: ui.KeyIn.Char { ch: 51u32 } }, draw_game, on_game)
+    assert g.selected_build == .Hammer
+    g.gold = 500u64
+    let hammer_x: f32 = board_r.x + 5.5 * TILE_PT
+    let hammer_y: f32 = board_r.y + 4.5 * TILE_PT
+    w.input_with(mut g, .Down { x: hammer_x, y: hammer_y }, draw_game, on_game)
+    assert g.towers.len() == 2u64
+    assert g.towers[1u64].kind == .Hammer
+    assert g.towers[1u64].col == 5u64 && g.towers[1u64].row == 4u64
+    w.input_with(mut g, .Key { key: ui.KeyIn.Char { ch: 91u32 } }, draw_game, on_game)
+    assert g.folio_page == 0u64
 
     // Verify draw produces non-empty triangle geometry and zero canvas overflow findings.
     let tris = build_board_tris(g)

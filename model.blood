@@ -110,7 +110,22 @@ pub fn sample_path(dist: f32) -> (Vec2, f32) {
     (waypoint_pos(WAYPOINT_COUNT - 1u64), 0.0)
 }
 
-/// Four distinct geometric tower archetypes.
+/// How a tower delivers its attack.
+@derive(Copy, Eq, Show)
+pub enum AttackKind {
+    /// Traveling bolt; may carry splash, slow, burn, mark, stun, or volley shots.
+    Projectile
+    /// Instant piercing line beam.
+    Beam
+    /// Instant lightning that arcs between nearby enemies.
+    Chain
+    /// Instant radial pulse centered on the tower.
+    Nova
+    /// No attack — projects a support aura over nearby towers.
+    Aura
+}
+
+/// Thirty-four distinct geometric tower archetypes (4 founders + 30 additions).
 @derive(Copy, Eq, Show)
 pub enum TowerKind {
     /// Equilateral triangle — rapid single-target kinetic darts.
@@ -121,6 +136,66 @@ pub enum TowerKind {
     Frost
     /// Sleek diamond spire — ultra-long-range instant piercing rail beam.
     Sniper
+    /// Circle — three-shard volley that spreads across clustered targets.
+    Repeater
+    /// Chevron — fast-firing pursuit bolts with bonus damage against swift shapes.
+    Chaser
+    /// Pentagon — instantaneous radial shockwave pulse.
+    Pulse
+    /// Hexagram — four miniature splash shards fired as a swarm volley.
+    Hive
+    /// Heptagon — heavy concussive mortar with a wide blast and stun chance.
+    Hammer
+    /// Octagon — support aura that amplifies nearby tower damage.
+    Obelisk
+    /// Nonagon — long-range precision needle with critical strikes.
+    Needle
+    /// Decagon — chain lightning that leaps between four targets.
+    Dynamo
+    /// Pentagram — piercing mark beam that amplifies damage on marked targets.
+    Pentagram
+    /// Cross — support aura that hastens nearby tower fire rates.
+    Cardinal
+    /// Crescent — finisher bolts with bonus damage to wounded enemies.
+    Reaper
+    /// Trapezoid — heavy tar splash that slows enemies dramatically.
+    Tar
+    /// Rhombus — three-target ricochet arc with no damage falloff.
+    Ricochet
+    /// Parallelogram — rapid short-range piercing rail beam.
+    Piercer
+    /// Arrow — long-range ballista bolt with bonus damage against Star Bosses.
+    Ballista
+    /// Oval — long-range overwatch spotter that marks targets for the battery.
+    Overwatch
+    /// Teardrop — toxin bolts that apply lingering burn damage.
+    Toxin
+    /// Spiral — radial gravity pulse that damages and slows everything in radius.
+    Vortex
+    /// Ring — support aura that extends nearby tower range.
+    Compass
+    /// Shield — combined damage and haste command aura.
+    Aegis
+    /// Hendecagon — six-target chain lightning barrage.
+    Hydra
+    /// Dodecagon — tolling nova that damages and slows in a wide radius.
+    Dirge
+    /// Heptagram — freezing hail mortar with splash slow and stun.
+    Hail
+    /// Octagram — premium rapid-fire projector with high critical damage.
+    Overdrive
+    /// Enneagram — twin splash echoes for mid-game crowd control.
+    Echo
+    /// Decagram — long-range siege beam with boss-slaying bonus.
+    Doom
+    /// Quatrefoil — gold mint that issues a stipend at every wave clear.
+    Mint
+    /// Semicircle — burning oil splash that ignites clustered enemies.
+    Scald
+    /// Lozenge — fast finisher that increases bounty gold from its kills.
+    Larcenist
+    /// Crown — premium cataclysm nova with burn and slow.
+    Cataclysm
 }
 
 /// Targeting priority for a tower.
@@ -147,7 +222,8 @@ pub fn target_mode_label(mode: TargetMode) -> str {
     }
 }
 
-/// Static tuning profile for a tower archetype.
+/// Static tuning profile for a tower archetype. Unused mechanics stay at neutral
+/// defaults (`base_spec`) so every archetype is a compact, auditable delta.
 @derive(Copy)
 pub struct TowerSpec {
     pub kind: TowerKind
@@ -159,53 +235,270 @@ pub struct TowerSpec {
     pub splash_radius: f32
     pub slow_factor: f32
     pub slow_duration: f32
+    pub attack: AttackKind
+    pub shots: u64
+    pub chain_jumps: u64
+    pub chain_range: f32
+    pub chain_falloff: f32
+    pub burn_dps: f32
+    pub burn_duration: f32
+    pub mark_bonus: f32
+    pub mark_duration: f32
+    pub stun_chance: f32
+    pub stun_duration: f32
+    pub crit_chance: f32
+    pub crit_mult: f32
+    pub execute_threshold: f32
+    pub execute_bonus: f32
+    pub boss_bonus: f32
+    pub fast_bonus: f32
+    pub bounty_bonus: f32
+    pub support_damage: f32
+    pub support_haste: f32
+    pub support_range: f32
+    pub income_on_wave: u64
+}
+
+pub const TOWER_COUNT: u64 = 34u64
+pub const FOLIO_PAGE_SIZE: u64 = 6u64
+pub const FOLIO_PAGES: u64 = 6u64;
+
+priv fn base_spec(
+    kind: TowerKind,
+    cost: u64,
+    range: f32,
+    damage: f32,
+    fire_interval: f32,
+    projectile_speed: f32,
+) -> TowerSpec {
+    TowerSpec {
+        kind
+        cost
+        range
+        damage
+        fire_interval
+        projectile_speed
+        splash_radius: 0.0
+        slow_factor: 1.0
+        slow_duration: 0.0
+        attack: .Projectile
+        shots: 1u64
+        chain_jumps: 0u64
+        chain_range: 0.0
+        chain_falloff: 1.0
+        burn_dps: 0.0
+        burn_duration: 0.0
+        mark_bonus: 0.0
+        mark_duration: 0.0
+        stun_chance: 0.0
+        stun_duration: 0.0
+        crit_chance: 0.0
+        crit_mult: 1.5
+        execute_threshold: 0.0
+        execute_bonus: 0.0
+        boss_bonus: 0.0
+        fast_bonus: 0.0
+        bounty_bonus: 0.0
+        support_damage: 0.0
+        support_haste: 0.0
+        support_range: 0.0
+        income_on_wave: 0u64
+    }
 }
 
 pub fn tower_spec(kind: TowerKind) -> TowerSpec {
     match kind {
-        .Dart => TowerSpec {
-            kind: .Dart
-            cost: 50u64
-            range: 145.0
-            damage: 20.0
-            fire_interval: 0.42
-            projectile_speed: 440.0
-            splash_radius: 0.0
-            slow_factor: 1.0
-            slow_duration: 0.0
-        }
+        .Dart => base_spec(kind, 50u64, 145.0, 20.0, 0.42, 440.0)
         .Cannon => TowerSpec {
-            kind: .Cannon
-            cost: 85u64
-            range: 138.0
-            damage: 42.0
-            fire_interval: 1.25
-            projectile_speed: 300.0
             splash_radius: 68.0
-            slow_factor: 1.0
-            slow_duration: 0.0
+            ..base_spec(kind, 85u64, 138.0, 42.0, 1.25, 300.0)
         }
         .Frost => TowerSpec {
-            kind: .Frost
-            cost: 75u64
-            range: 130.0
-            damage: 14.0
-            fire_interval: 0.78
-            projectile_speed: 350.0
             splash_radius: 50.0
             slow_factor: 0.52
             slow_duration: 2.4
+            ..base_spec(kind, 75u64, 130.0, 14.0, 0.78, 350.0)
         }
         .Sniper => TowerSpec {
-            kind: .Sniper
-            cost: 110u64
-            range: 265.0
-            damage: 78.0
-            fire_interval: 1.65
+            attack: .Beam
             projectile_speed: 0.0
-            splash_radius: 0.0
-            slow_factor: 1.0
-            slow_duration: 0.0
+            ..base_spec(kind, 110u64, 265.0, 78.0, 1.65, 0.0)
+        }
+        .Repeater => TowerSpec {
+            shots: 3u64
+            ..base_spec(kind, 65u64, 128.0, 10.5, 0.72, 520.0)
+        }
+        .Chaser => TowerSpec {
+            fast_bonus: 0.55
+            ..base_spec(kind, 52u64, 122.0, 11.5, 0.27, 650.0)
+        }
+        .Pulse => TowerSpec {
+            attack: .Nova
+            projectile_speed: 0.0
+            ..base_spec(kind, 80u64, 105.0, 21.0, 1.15, 0.0)
+        }
+        .Hive => TowerSpec {
+            shots: 4u64
+            splash_radius: 28.0
+            ..base_spec(kind, 104u64, 142.0, 11.0, 1.15, 390.0)
+        }
+        .Hammer => TowerSpec {
+            splash_radius: 86.0
+            stun_chance: 0.35
+            stun_duration: 0.45
+            ..base_spec(kind, 118u64, 132.0, 62.0, 1.55, 245.0)
+        }
+        .Obelisk => TowerSpec {
+            attack: .Aura
+            support_damage: 0.18
+            projectile_speed: 0.0
+            ..base_spec(kind, 80u64, 150.0, 0.0, 1.0, 0.0)
+        }
+        .Needle => TowerSpec {
+            crit_chance: 0.25
+            crit_mult: 2.0
+            ..base_spec(kind, 88u64, 185.0, 14.0, 0.30, 640.0)
+        }
+        .Dynamo => TowerSpec {
+            attack: .Chain
+            chain_jumps: 4u64
+            chain_range: 85.0
+            chain_falloff: 0.72
+            projectile_speed: 0.0
+            ..base_spec(kind, 122u64, 160.0, 34.0, 1.08, 0.0)
+        }
+        .Pentagram => TowerSpec {
+            attack: .Beam
+            mark_bonus: 0.18
+            mark_duration: 2.5
+            projectile_speed: 0.0
+            ..base_spec(kind, 108u64, 210.0, 38.0, 1.28, 0.0)
+        }
+        .Cardinal => TowerSpec {
+            attack: .Aura
+            support_haste: 0.15
+            projectile_speed: 0.0
+            ..base_spec(kind, 78u64, 138.0, 0.0, 1.0, 0.0)
+        }
+        .Reaper => TowerSpec {
+            execute_threshold: 0.35
+            execute_bonus: 0.90
+            ..base_spec(kind, 86u64, 152.0, 30.0, 0.74, 510.0)
+        }
+        .Tar => TowerSpec {
+            splash_radius: 62.0
+            slow_factor: 0.42
+            slow_duration: 2.8
+            ..base_spec(kind, 72u64, 118.0, 8.0, 1.15, 330.0)
+        }
+        .Ricochet => TowerSpec {
+            attack: .Chain
+            chain_jumps: 3u64
+            chain_range: 78.0
+            chain_falloff: 1.0
+            projectile_speed: 0.0
+            ..base_spec(kind, 94u64, 128.0, 20.0, 0.92, 0.0)
+        }
+        .Piercer => TowerSpec {
+            attack: .Beam
+            projectile_speed: 0.0
+            ..base_spec(kind, 90u64, 178.0, 34.0, 0.84, 0.0)
+        }
+        .Ballista => TowerSpec {
+            boss_bonus: 0.65
+            ..base_spec(kind, 112u64, 225.0, 88.0, 1.75, 540.0)
+        }
+        .Overwatch => TowerSpec {
+            mark_bonus: 0.20
+            mark_duration: 3.0
+            ..base_spec(kind, 96u64, 205.0, 29.0, 0.98, 620.0)
+        }
+        .Toxin => TowerSpec {
+            burn_dps: 20.0
+            burn_duration: 4.0
+            ..base_spec(kind, 62u64, 136.0, 10.0, 0.86, 380.0)
+        }
+        .Vortex => TowerSpec {
+            attack: .Nova
+            slow_factor: 0.46
+            slow_duration: 1.8
+            projectile_speed: 0.0
+            ..base_spec(kind, 105u64, 118.0, 22.0, 1.05, 0.0)
+        }
+        .Compass => TowerSpec {
+            attack: .Aura
+            support_range: 0.22
+            projectile_speed: 0.0
+            ..base_spec(kind, 72u64, 165.0, 0.0, 1.0, 0.0)
+        }
+        .Aegis => TowerSpec {
+            attack: .Aura
+            support_damage: 0.12
+            support_haste: 0.09
+            projectile_speed: 0.0
+            ..base_spec(kind, 118u64, 155.0, 0.0, 1.0, 0.0)
+        }
+        .Hydra => TowerSpec {
+            attack: .Chain
+            chain_jumps: 6u64
+            chain_range: 95.0
+            chain_falloff: 0.80
+            projectile_speed: 0.0
+            ..base_spec(kind, 150u64, 170.0, 36.0, 1.10, 0.0)
+        }
+        .Dirge => TowerSpec {
+            attack: .Nova
+            slow_factor: 0.62
+            slow_duration: 2.0
+            projectile_speed: 0.0
+            ..base_spec(kind, 155u64, 140.0, 48.0, 1.30, 0.0)
+        }
+        .Hail => TowerSpec {
+            splash_radius: 60.0
+            slow_factor: 0.55
+            slow_duration: 2.0
+            stun_chance: 0.25
+            stun_duration: 0.45
+            ..base_spec(kind, 108u64, 146.0, 23.0, 1.0, 360.0)
+        }
+        .Overdrive => TowerSpec {
+            crit_chance: 0.20
+            crit_mult: 2.2
+            ..base_spec(kind, 168u64, 195.0, 58.0, 0.62, 700.0)
+        }
+        .Echo => TowerSpec {
+            shots: 2u64
+            splash_radius: 38.0
+            ..base_spec(kind, 134u64, 158.0, 20.0, 0.80, 450.0)
+        }
+        .Doom => TowerSpec {
+            attack: .Beam
+            boss_bonus: 0.30
+            projectile_speed: 0.0
+            ..base_spec(kind, 145u64, 230.0, 68.0, 1.12, 0.0)
+        }
+        .Mint => TowerSpec {
+            income_on_wave: 20u64
+            ..base_spec(kind, 100u64, 132.0, 9.0, 1.15, 430.0)
+        }
+        .Scald => TowerSpec {
+            splash_radius: 44.0
+            burn_dps: 14.0
+            burn_duration: 3.5
+            ..base_spec(kind, 102u64, 135.0, 10.0, 0.95, 330.0)
+        }
+        .Larcenist => TowerSpec {
+            bounty_bonus: 0.50
+            ..base_spec(kind, 78u64, 158.0, 20.0, 0.62, 580.0)
+        }
+        .Cataclysm => TowerSpec {
+            attack: .Nova
+            slow_factor: 0.78
+            slow_duration: 1.0
+            burn_dps: 18.0
+            burn_duration: 3.0
+            projectile_speed: 0.0
+            ..base_spec(kind, 200u64, 152.0, 86.0, 1.68, 0.0)
         }
     }
 }
@@ -216,6 +509,36 @@ pub fn tower_name(kind: TowerKind) -> str {
         .Cannon => "Square Cannon"
         .Frost => "Hexagon Frost"
         .Sniper => "Diamond Sniper"
+        .Repeater => "Circle Repeater"
+        .Chaser => "Chevron Chaser"
+        .Pulse => "Pentagon Pulse"
+        .Hive => "Hexagram Hive"
+        .Hammer => "Heptagon Hammer"
+        .Obelisk => "Octagon Obelisk"
+        .Needle => "Nonagon Needle"
+        .Dynamo => "Decagon Dynamo"
+        .Pentagram => "Star Pentagram"
+        .Cardinal => "Cross Cardinal"
+        .Reaper => "Crescent Reaper"
+        .Tar => "Trapezoid Tar"
+        .Ricochet => "Rhombus Ricochet"
+        .Piercer => "Parallelogram Piercer"
+        .Ballista => "Arrow Ballista"
+        .Overwatch => "Oval Overwatch"
+        .Toxin => "Teardrop Toxin"
+        .Vortex => "Spiral Vortex"
+        .Compass => "Ring Compass"
+        .Aegis => "Shield Aegis"
+        .Hydra => "Hendecagon Hydra"
+        .Dirge => "Dodecagon Dirge"
+        .Hail => "Heptagram Hail"
+        .Overdrive => "Octagram Overdrive"
+        .Echo => "Enneagram Echo"
+        .Doom => "Decagram Doom"
+        .Mint => "Quatrefoil Mint"
+        .Scald => "Semicircle Scald"
+        .Larcenist => "Lozenge Larcenist"
+        .Cataclysm => "Crown Cataclysm"
     }
 }
 
@@ -225,6 +548,36 @@ pub fn tower_short_desc(kind: TowerKind) -> str {
         .Cannon => "SPLASH MORTAR · AOE 68"
         .Frost => "CRYO PULSE · SLOW 48%"
         .Sniper => "RAIL LANCE · RNG 265"
+        .Repeater => "3-SHARD VOLLEY · RNG 128"
+        .Chaser => "ANTI-SWIFT +55% · RNG 122"
+        .Pulse => "RADIAL NOVA · RNG 105"
+        .Hive => "4-SHARD SPLASH · AOE 28"
+        .Hammer => "STUN MORTAR · AOE 86"
+        .Obelisk => "AURA +18% DMG · RNG 150"
+        .Needle => "CRIT 25% x2 · RNG 185"
+        .Dynamo => "CHAIN x4 · RNG 160"
+        .Pentagram => "MARK BEAM +18% · RNG 210"
+        .Cardinal => "AURA +15% HASTE · RNG 138"
+        .Reaper => "EXECUTE +90% · RNG 152"
+        .Tar => "TAR SLOW 58% · AOE 62"
+        .Ricochet => "CHAIN x3 NO FALL · RNG 128"
+        .Piercer => "PIERCE RAIL · RNG 178"
+        .Ballista => "BOSS +65% · RNG 225"
+        .Overwatch => "MARK +20% · RNG 205"
+        .Toxin => "TOXIN 20/s · RNG 136"
+        .Vortex => "VORTEX SLOW 54% · RNG 118"
+        .Compass => "AURA +22% RNG · RNG 165"
+        .Aegis => "AURA +12%D +9%H · RNG 155"
+        .Hydra => "CHAIN x6 · RNG 170"
+        .Dirge => "DIRGE NOVA +SLOW · RNG 140"
+        .Hail => "FREEZE MORTAR · AOE 60"
+        .Overdrive => "OVERDRIVE CRIT · RNG 195"
+        .Echo => "2-SHARD ECHO · AOE 38"
+        .Doom => "DOOM BEAM +30% BOSS · 230"
+        .Mint => "MINT +20g/WAVE · RNG 132"
+        .Scald => "SCALD BURN AOE · AOE 44"
+        .Larcenist => "BOUNTY +50% · RNG 158"
+        .Cataclysm => "CATACLYSM NOVA · RNG 152"
     }
 }
 
@@ -264,13 +617,94 @@ pub fn sector_code(col: u64, row: u64) -> str {
     "${col_letter(col)}·${r_txt}"
 }
 
-pub fn tower_hotkey_label(kind: TowerKind) -> str {
+pub fn tower_index(kind: TowerKind) -> u64 {
     match kind {
-        .Dart => "1"
-        .Cannon => "2"
-        .Frost => "3"
-        .Sniper => "4"
+        .Dart => 0u64
+        .Cannon => 1u64
+        .Frost => 2u64
+        .Sniper => 3u64
+        .Repeater => 4u64
+        .Chaser => 5u64
+        .Pulse => 6u64
+        .Hive => 7u64
+        .Hammer => 8u64
+        .Obelisk => 9u64
+        .Needle => 10u64
+        .Dynamo => 11u64
+        .Pentagram => 12u64
+        .Cardinal => 13u64
+        .Reaper => 14u64
+        .Tar => 15u64
+        .Ricochet => 16u64
+        .Piercer => 17u64
+        .Ballista => 18u64
+        .Overwatch => 19u64
+        .Toxin => 20u64
+        .Vortex => 21u64
+        .Compass => 22u64
+        .Aegis => 23u64
+        .Hydra => 24u64
+        .Dirge => 25u64
+        .Hail => 26u64
+        .Overdrive => 27u64
+        .Echo => 28u64
+        .Doom => 29u64
+        .Mint => 30u64
+        .Scald => 31u64
+        .Larcenist => 32u64
+        .Cataclysm => 33u64
     }
+}
+
+pub fn tower_kind_at(index: u64) -> TowerKind {
+    match index {
+        0u64 => .Dart
+        1u64 => .Cannon
+        2u64 => .Frost
+        3u64 => .Sniper
+        4u64 => .Repeater
+        5u64 => .Chaser
+        6u64 => .Pulse
+        7u64 => .Hive
+        8u64 => .Hammer
+        9u64 => .Obelisk
+        10u64 => .Needle
+        11u64 => .Dynamo
+        12u64 => .Pentagram
+        13u64 => .Cardinal
+        14u64 => .Reaper
+        15u64 => .Tar
+        16u64 => .Ricochet
+        17u64 => .Piercer
+        18u64 => .Ballista
+        19u64 => .Overwatch
+        20u64 => .Toxin
+        21u64 => .Vortex
+        22u64 => .Compass
+        23u64 => .Aegis
+        24u64 => .Hydra
+        25u64 => .Dirge
+        26u64 => .Hail
+        27u64 => .Overdrive
+        28u64 => .Echo
+        29u64 => .Doom
+        30u64 => .Mint
+        31u64 => .Scald
+        32u64 => .Larcenist
+        _ => .Cataclysm
+    }
+}
+
+pub fn tower_page(kind: TowerKind) -> u64 {
+    tower_index(kind) / FOLIO_PAGE_SIZE
+}
+
+pub fn tower_slot(kind: TowerKind) -> u64 {
+    tower_index(kind) % FOLIO_PAGE_SIZE
+}
+
+pub fn tower_hotkey_label(kind: TowerKind) -> str {
+    "${tower_slot(kind) + 1u64}"
 }
 
 pub fn tower_upgrade_cost(kind: TowerKind, level: u64) -> u64 {
@@ -310,6 +744,17 @@ pub fn tower_effective_splash(kind: TowerKind, level: u64) -> f32 {
     if base <= 0.0 || level <= 1u64 { base }
     else if level == 2u64 { base * 1.15 }
     else { base * 1.30 }
+}
+
+/// Support auras and wave stipends scale with tier so every archetype rewards upgrades.
+pub fn tower_effective_support_mult(level: u64) -> f32 {
+    if level <= 1u64 { 1.0 }
+    else if level == 2u64 { 1.35 }
+    else { 1.70 }
+}
+
+pub fn tower_effective_income(kind: TowerKind, level: u64) -> u64 {
+    tower_spec(kind).income_on_wave * level
 }
 
 pub fn tower_sell_refund(invested: u64) -> u64 {
@@ -410,6 +855,36 @@ pub fn tower_rgb(kind: TowerKind) -> u32 {
         .Cannon => 0xc77d20u32
         .Frost => 0x267f74u32
         .Sniper => 0xbe3b2bu32
+        .Repeater => 0x3f7f8cu32
+        .Chaser => 0x9a6b2eu32
+        .Pulse => 0xb35c3au32
+        .Hive => 0xa8872bu32
+        .Hammer => 0x6f5a45u32
+        .Obelisk => 0x4d6b3fu32
+        .Needle => 0x4a5fa3u32
+        .Dynamo => 0x7d4f9eu32
+        .Pentagram => 0xa6345au32
+        .Cardinal => 0x7a2f35u32
+        .Reaper => 0x5c4a8au32
+        .Tar => 0x3d3b42u32
+        .Ricochet => 0x2f7f66u32
+        .Piercer => 0x6f8f2fu32
+        .Ballista => 0x8c4b2cu32
+        .Overwatch => 0x31718fu32
+        .Toxin => 0x5a8f3du32
+        .Vortex => 0x3d6f78u32
+        .Compass => 0x9b7a2bu32
+        .Aegis => 0x4f587au32
+        .Hydra => 0x2e7556u32
+        .Dirge => 0x5f3b6bu32
+        .Hail => 0x5d8ca3u32
+        .Overdrive => 0xad3e26u32
+        .Echo => 0x8b5a2eu32
+        .Doom => 0x7a2238u32
+        .Mint => 0x8a8a2eu32
+        .Scald => 0xc05a22u32
+        .Larcenist => 0x59602fu32
+        .Cataclysm => 0x8c2c8au32
     }
 }
 
@@ -419,6 +894,36 @@ pub fn tower_dark_rgb(kind: TowerKind) -> u32 {
         .Cannon => 0x6e410cu32
         .Frost => 0x134740u32
         .Sniper => 0x631a12u32
+        .Repeater => 0x1e444du32
+        .Chaser => 0x523613u32
+        .Pulse => 0x612d1bu32
+        .Hive => 0x57440fu32
+        .Hammer => 0x392d21u32
+        .Obelisk => 0x26381du32
+        .Needle => 0x232f5bu32
+        .Dynamo => 0x3e2452u32
+        .Pentagram => 0x56172du32
+        .Cardinal => 0x3e1519u32
+        .Reaper => 0x2d2247u32
+        .Tar => 0x1e1d22u32
+        .Ricochet => 0x164033u32
+        .Piercer => 0x384a14u32
+        .Ballista => 0x482414u32
+        .Overwatch => 0x183b4bu32
+        .Toxin => 0x2c4b1cu32
+        .Vortex => 0x1e3a40u32
+        .Compass => 0x4f3d13u32
+        .Aegis => 0x272d40u32
+        .Hydra => 0x143c2bu32
+        .Dirge => 0x301c37u32
+        .Hail => 0x2d4855u32
+        .Overdrive => 0x5a1d10u32
+        .Echo => 0x472c14u32
+        .Doom => 0x3d0f1bu32
+        .Mint => 0x464614u32
+        .Scald => 0x632b0du32
+        .Larcenist => 0x2c3016u32
+        .Cataclysm => 0x461445u32
     }
 }
 
@@ -428,6 +933,36 @@ pub fn tower_gleam_rgb(kind: TowerKind) -> u32 {
         .Cannon => 0xfce6b8u32
         .Frost => 0xd7f5efu32
         .Sniper => 0xfad6cfu32
+        .Repeater => 0xd8f1f4u32
+        .Chaser => 0xf7e2bdu32
+        .Pulse => 0xf8d6c5u32
+        .Hive => 0xfbf0beu32
+        .Hammer => 0xe9ddccu32
+        .Obelisk => 0xdcebd2u32
+        .Needle => 0xd7def7u32
+        .Dynamo => 0xebd6f7u32
+        .Pentagram => 0xf7d1deu32
+        .Cardinal => 0xf0cfd2u32
+        .Reaper => 0xe0d7f7u32
+        .Tar => 0xd8d5deu32
+        .Ricochet => 0xd0f3e6u32
+        .Piercer => 0xeaf3c8u32
+        .Ballista => 0xf3d8c6u32
+        .Overwatch => 0xd3ecf7u32
+        .Toxin => 0xe0f2d1u32
+        .Vortex => 0xd1e8ecu32
+        .Compass => 0xf7e9bdu32
+        .Aegis => 0xd8ddf0u32
+        .Hydra => 0xcff0e1u32
+        .Dirge => 0xead7f0u32
+        .Hail => 0xdcf1fau32
+        .Overdrive => 0xfad3c7u32
+        .Echo => 0xf5dfc4u32
+        .Doom => 0xf2cfd8u32
+        .Mint => 0xf2f2c6u32
+        .Scald => 0xfce0c7u32
+        .Larcenist => 0xe6e9c9u32
+        .Cataclysm => 0xf3d0f2u32
     }
 }
 
@@ -465,6 +1000,7 @@ pub struct Tower {
     pub aim_angle: f32
     pub recoil: f32
     pub kills: u64
+    pub shots_fired: u64
 }
 
 /// Live enemy moving along the track.
@@ -483,9 +1019,18 @@ pub struct Enemy {
     pub slow_factor: f32
     pub hit_flash: f32
     pub alive: bool
+    /// Lingering burn damage per second and remaining duration.
+    pub burn_dps: f32
+    pub burn_timer: f32
+    pub burn_source: u64
+    /// Team damage amplification applied by mark towers.
+    pub mark_bonus: f32
+    pub mark_timer: f32
+    /// Immobilization timer (stun / freeze).
+    pub stun_timer: f32
 }
 
-/// Traveling projectile from Dart, Cannon, or Frost towers.
+/// Traveling projectile from projectile / volley towers.
 @derive(Copy)
 pub struct Projectile {
     pub source_tower_id: u64
@@ -502,6 +1047,7 @@ pub struct Projectile {
     pub splash_radius: f32
     pub slow_factor: f32
     pub slow_duration: f32
+    pub roll: f32
     pub alive: bool
 }
 
@@ -623,6 +1169,7 @@ pub struct Game {
     pub selected_build: TowerKind
     pub selected_tower: Option<u64>
     pub hover_cell: Option<Cell>
+    pub folio_page: u64
     pub paused: bool
     pub fast_forward: bool
     pub auto_wave: bool
@@ -651,6 +1198,8 @@ pub struct Game {
 pub enum Msg {
     Tick
     SelectBuild(TowerKind)
+    FolioPrev
+    FolioNext
     BoardHover { col: u64, row: u64 }
     BoardLeave
     BoardClick { col: u64, row: u64 }

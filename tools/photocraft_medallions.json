@@ -1,0 +1,4 @@
+[
+  ["image.adjustments.levels", {"inBlack": 2, "inWhite": 254, "gamma": 1.025}],
+  ["image.adjustments.colorBalance", {"midtones": [2, 1, -2], "preserveLuminosity": true}]
+]

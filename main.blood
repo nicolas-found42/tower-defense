@@ -73,21 +73,26 @@ priv fn run_headless_demo(out_dir: str) -> u8 needs { ui.WindowHost, std.sys.Fs,
         return 4u8
     }
 
-    // 2. Build all 4 tower archetypes and run active Wave 4 combat (capture mid-action with beam/ring!)
-    g.gold = 650u64
+    // 2. Mixed old + new battery in active Wave 4 combat (beams, volleys, mortars, auras)
+    g.gold = 2200u64
     let _ = place_tower(mut g, 5u64, 2u64, .Dart)
     let _ = place_tower(mut g, 3u64, 3u64, .Cannon)
+    let _ = place_tower(mut g, 5u64, 4u64, .Hammer)
     let _ = place_tower(mut g, 5u64, 5u64, .Frost)
-    let _ = place_tower(mut g, 7u64, 4u64, .Sniper)
+    let _ = place_tower(mut g, 7u64, 4u64, .Pentagram)
+    let _ = place_tower(mut g, 9u64, 4u64, .Sniper)
+    let _ = place_tower(mut g, 6u64, 6u64, .Repeater)
+    let _ = place_tower(mut g, 3u64, 4u64, .Obelisk)
+    let _ = place_tower(mut g, 10u64, 6u64, .Dynamo)
     g.hover_cell = .None
     g.selected_tower = .None
     g.wave = 3u64
     let _ = start_next_wave(mut g)
     let ticks_c: u64 = 0u64
-    while ticks_c < 700u64 {
+    while ticks_c < 900u64 {
         step_sim(mut g, 0.016)
         ticks_c += 1u64
-        if ticks_c > 320u64 && g.beams.len() > 0u64 && g.rings.len() > 0u64 && g.enemies.len() >= 4u64 {
+        if ticks_c > 280u64 && g.beams.len() > 0u64 && g.rings.len() > 0u64 && g.enemies.len() >= 4u64 {
             break
         }
     }
@@ -95,13 +100,14 @@ priv fn run_headless_demo(out_dir: str) -> u8 needs { ui.WindowHost, std.sys.Fs,
         return 4u8
     }
 
-    // 3. Select & upgrade Square Cannon to Tier II so Field Dossier + Range Compass + Tier Gems show clearly
-    if find_tower_index_at(g, 3u64, 3u64) is .Some(idx) {
+    // 3. Upgrade Heptagon Hammer to Tier II; folio flips to page 2/6 for the field dossier
+    if find_tower_index_at(g, 5u64, 4u64) is .Some(idx) {
         g.selected_tower = .Some(g.towers[idx].id)
         let _ = upgrade_selected_tower(mut g)
     }
-    g.hover_cell = .Some(Cell { col: 10u64, row: 5u64 })
-    g.selected_build = .Frost
+    g.selected_build = .Hammer
+    g.folio_page = tower_page(.Hammer)
+    g.hover_cell = .Some(Cell { col: 6u64, row: 2u64 })
     for _ in 0u64..18u64 {
         step_sim(mut g, 0.016)
     }
@@ -109,24 +115,29 @@ priv fn run_headless_demo(out_dir: str) -> u8 needs { ui.WindowHost, std.sys.Fs,
         return 4u8
     }
 
-    // 4. Boss Wave 5 showcase with upgraded defense line & Star Boss engaged in kill zone
+    // 4. Boss Wave 5 showcase with added anti-boss, chain, nova, and support armaments
     let g_boss = new_game()
     g_boss.art = atlas
-    g_boss.gold = 950u64
-    let _ = place_tower(mut g_boss, 5u64, 2u64, .Dart)
+    g_boss.gold = 3500u64
+    let _ = place_tower(mut g_boss, 5u64, 2u64, .Pentagram)
+    let _ = place_tower(mut g_boss, 3u64, 4u64, .Obelisk)
+    let _ = place_tower(mut g_boss, 5u64, 4u64, .Hammer)
     let _ = upgrade_selected_tower(mut g_boss)
-    let _ = place_tower(mut g_boss, 3u64, 4u64, .Cannon)
+    let _ = place_tower(mut g_boss, 5u64, 5u64, .Vortex)
+    let _ = place_tower(mut g_boss, 7u64, 4u64, .Doom)
     let _ = upgrade_selected_tower(mut g_boss)
-    let _ = place_tower(mut g_boss, 5u64, 6u64, .Frost)
+    let _ = place_tower(mut g_boss, 9u64, 4u64, .Overdrive)
     let _ = upgrade_selected_tower(mut g_boss)
-    let _ = place_tower(mut g_boss, 7u64, 4u64, .Sniper)
+    let _ = place_tower(mut g_boss, 9u64, 5u64, .Ballista)
     let _ = upgrade_selected_tower(mut g_boss)
-    let _ = place_tower(mut g_boss, 10u64, 5u64, .Dart)
+    let _ = place_tower(mut g_boss, 6u64, 6u64, .Dirge)
+    let _ = place_tower(mut g_boss, 10u64, 6u64, .Dynamo)
+    let _ = place_tower(mut g_boss, 11u64, 4u64, .Hail)
     g_boss.selected_tower = .None
     g_boss.wave = 4u64
     let _ = start_next_wave(mut g_boss)
     let ticks_b: u64 = 0u64
-    while ticks_b < 900u64 {
+    while ticks_b < 1100u64 {
         step_sim(mut g_boss, 0.016)
         ticks_b += 1u64
         let boss_in_zone = false
@@ -146,15 +157,16 @@ priv fn run_headless_demo(out_dir: str) -> u8 needs { ui.WindowHost, std.sys.Fs,
     // 5. Victory commemorative plaque showcase
     let g_win = new_game()
     g_win.art = atlas
-    g_win.gold = 900u64
+    g_win.gold = 1400u64
     let _ = place_tower(mut g_win, 5u64, 2u64, .Dart)
     let _ = upgrade_selected_tower(mut g_win)
     let _ = place_tower(mut g_win, 3u64, 4u64, .Cannon)
     let _ = upgrade_selected_tower(mut g_win)
-    let _ = place_tower(mut g_win, 5u64, 6u64, .Frost)
+    let _ = place_tower(mut g_win, 5u64, 5u64, .Frost)
     let _ = place_tower(mut g_win, 7u64, 4u64, .Sniper)
     let _ = upgrade_selected_tower(mut g_win)
     let _ = place_tower(mut g_win, 10u64, 5u64, .Dart)
+    let _ = place_tower(mut g_win, 6u64, 6u64, .Cataclysm)
     g_win.selected_tower = .None
     g_win.wave = MAX_WAVES
     g_win.phase = .Victory
@@ -168,7 +180,18 @@ priv fn run_headless_demo(out_dir: str) -> u8 needs { ui.WindowHost, std.sys.Fs,
         return 4u8
     }
 
-    std.sys.Stdio.write_out("Wrote 5 headless Retina screenshots to ${out_dir}\n")?
+    // 6. Final folio page (Mint / Scald / Larcenist / Crown Cataclysm) with Cataclysm ghost preview
+    let g_folio = new_game()
+    g_folio.art = atlas
+    g_folio.gold = 500u64
+    g_folio.folio_page = FOLIO_PAGES - 1u64
+    g_folio.selected_build = .Cataclysm
+    g_folio.hover_cell = .Some(Cell { col: 6u64, row: 2u64 })
+    if !capture_headless_png(g_folio, mut w, mut sh, "${out_dir}/06-folio-cataclysm.png")? {
+        return 4u8
+    }
+
+    std.sys.Stdio.write_out("Wrote 6 headless Retina screenshots to ${out_dir}\n")?
     0u8
 }
 
@@ -187,9 +210,9 @@ priv fn run_headless_video(out_dir: str) -> u8 needs { ui.WindowHost, std.sys.Fs
     let w = ui.Scene.open<Msg>(512u64, WINDOW_W, WINDOW_H)
     let g = new_game()
     g.art = load_art_atlas(mut sh)
-    g.gold = 520u64
+    g.gold = 800u64
 
-    // 300 frames at 30 FPS = 10 seconds of scripted tower building, upgrades, and active combat!
+    // 300 frames at 30 FPS = 10 seconds of scripted armament building, folio paging, upgrades, and combat.
     let total_frames: u64 = 300u64
     for f in 0u64..total_frames {
         if f == 10u64 {
@@ -197,32 +220,43 @@ priv fn run_headless_video(out_dir: str) -> u8 needs { ui.WindowHost, std.sys.Fs
             g.hover_cell = .Some(Cell { col: 5u64, row: 2u64 })
         } else if f == 24u64 {
             let _ = place_tower(mut g, 5u64, 2u64, .Dart)
-            g.selected_build = .Cannon
-            g.hover_cell = .Some(Cell { col: 3u64, row: 4u64 })
-        } else if f == 40u64 {
-            let _ = place_tower(mut g, 3u64, 4u64, .Cannon)
-            g.selected_build = .Frost
+            g.selected_build = .Repeater
             g.hover_cell = .Some(Cell { col: 6u64, row: 6u64 })
+        } else if f == 40u64 {
+            let _ = place_tower(mut g, 6u64, 6u64, .Repeater)
+            g.selected_build = .Tar
+            g.hover_cell = .Some(Cell { col: 3u64, row: 2u64 })
         } else if f == 56u64 {
-            let _ = place_tower(mut g, 6u64, 6u64, .Frost)
-            g.selected_build = .Sniper
-            g.hover_cell = .Some(Cell { col: 9u64, row: 4u64 })
+            let _ = place_tower(mut g, 3u64, 2u64, .Tar)
+            g.selected_build = .Hammer
+            g.folio_page = tower_page(.Hammer)
+            g.hover_cell = .Some(Cell { col: 5u64, row: 4u64 })
         } else if f == 72u64 {
-            let _ = place_tower(mut g, 9u64, 4u64, .Sniper)
+            let _ = place_tower(mut g, 5u64, 4u64, .Hammer)
+            g.selected_build = .Pentagram
+            g.folio_page = tower_page(.Pentagram)
+            g.hover_cell = .Some(Cell { col: 7u64, row: 4u64 })
+        } else if f == 88u64 {
+            let _ = place_tower(mut g, 7u64, 4u64, .Pentagram)
+            g.selected_build = .Obelisk
+            g.folio_page = tower_page(.Obelisk)
+            g.hover_cell = .Some(Cell { col: 3u64, row: 4u64 })
+        } else if f == 104u64 {
+            let _ = place_tower(mut g, 3u64, 4u64, .Obelisk)
+            g.selected_build = .Hammer
+            g.folio_page = tower_page(.Hammer)
             g.hover_cell = .None
             g.selected_tower = .None
             g.wave = 4u64
             let _ = start_next_wave(mut g)
             g.fast_forward = true
-        } else if f == 150u64 {
-            if find_tower_index_at(g, 3u64, 4u64) is .Some(idx) {
+        } else if f == 160u64 {
+            if find_tower_index_at(g, 5u64, 4u64) is .Some(idx) {
                 g.selected_tower = .Some(g.towers[idx].id)
             }
-        } else if f == 175u64 {
+        } else if f == 188u64 {
             let _ = upgrade_selected_tower(mut g)
-        } else if f == 205u64 {
-            g.selected_tower = .None
-            let _ = place_tower(mut g, 7u64, 4u64, .Sniper)
+        } else if f == 225u64 {
             g.selected_tower = .None
         }
 

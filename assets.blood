@@ -8,6 +8,44 @@ pub const FACE_SANS: u8 = 17u8
 pub const FACE_MONO_CRAFT: u8 = 18u8
 pub const FACE_DISPLAY: u8 = 19u8
 
+/// Medallion files in `tower_index` order. VectorCraft rasterizes each from SVG.
+priv const TOWER_ICON_PATHS: [str; 34] = [
+    "assets/tower_dart.png"
+    "assets/tower_cannon.png"
+    "assets/tower_frost.png"
+    "assets/tower_sniper.png"
+    "assets/tower_repeater.png"
+    "assets/tower_chevron.png"
+    "assets/tower_pulse.png"
+    "assets/tower_hive.png"
+    "assets/tower_hammer.png"
+    "assets/tower_obelisk.png"
+    "assets/tower_needle.png"
+    "assets/tower_dynamo.png"
+    "assets/tower_pentagram.png"
+    "assets/tower_cardinal.png"
+    "assets/tower_reaper.png"
+    "assets/tower_tar.png"
+    "assets/tower_ricochet.png"
+    "assets/tower_piercer.png"
+    "assets/tower_ballista.png"
+    "assets/tower_overwatch.png"
+    "assets/tower_toxin.png"
+    "assets/tower_vortex.png"
+    "assets/tower_compass.png"
+    "assets/tower_aegis.png"
+    "assets/tower_hydra.png"
+    "assets/tower_dirge.png"
+    "assets/tower_hail.png"
+    "assets/tower_overdrive.png"
+    "assets/tower_echo.png"
+    "assets/tower_doom.png"
+    "assets/tower_mint.png"
+    "assets/tower_scald.png"
+    "assets/tower_larcenist.png"
+    "assets/tower_cataclysm.png"
+]
+
 /// Uploaded GPU texture handles and registered font face slots (`Copy`).
 @derive(Copy)
 pub struct ArtAtlas {
@@ -16,10 +54,7 @@ pub struct ArtAtlas {
     pub plaque_frame: ui.ImageId
     pub emblem_crest: ui.ImageId
     pub folio_bg: ui.ImageId
-    pub tower_dart: ui.ImageId
-    pub tower_cannon: ui.ImageId
-    pub tower_frost: ui.ImageId
-    pub tower_sniper: ui.ImageId
+    pub tower_icons: [ui.ImageId; 34]
     pub enemy_circle: ui.ImageId
     pub enemy_square: ui.ImageId
     pub enemy_triangle: ui.ImageId
@@ -39,10 +74,7 @@ pub fn ArtAtlas.none() -> ArtAtlas {
         plaque_frame: none
         emblem_crest: none
         folio_bg: none
-        tower_dart: none
-        tower_cannon: none
-        tower_frost: none
-        tower_sniper: none
+        tower_icons: [none; 34]
         enemy_circle: none
         enemy_square: none
         enemy_triangle: none
@@ -56,12 +88,7 @@ pub fn ArtAtlas.none() -> ArtAtlas {
 }
 
 pub fn ArtAtlas.tower_icon(a: ArtAtlas, kind: TowerKind) -> ui.ImageId {
-    match kind {
-        .Dart => a.tower_dart
-        .Cannon => a.tower_cannon
-        .Frost => a.tower_frost
-        .Sniper => a.tower_sniper
-    }
+    a.tower_icons[tower_index(kind)]
 }
 
 pub fn ArtAtlas.enemy_icon(a: ArtAtlas, kind: EnemyKind) -> ui.ImageId {
@@ -109,16 +136,18 @@ pub fn load_art_atlas(mut sh: ui.Window) -> ArtAtlas needs { ui.WindowHost, std.
     let mono = register_face(mut sh, FACE_MONO_CRAFT, "assets/fonts/LiberationMono-Bold.ttf", "Menlo", 3u8, ui.FACE_TABULAR_MONO)
     let display = register_face(mut sh, FACE_DISPLAY, "assets/fonts/PlayfairDisplay.ttf", "Palatino", 4u8, ui.FACE_BOLD)
 
+    let icons: [ui.ImageId; 34] = [ui.ImageId.none(); 34]
+    for i in 0u64..34u64 {
+        icons[i] = try_upload_asset(mut sh, TOWER_ICON_PATHS[i])
+    }
+
     ArtAtlas {
         board_plate: try_upload_asset(mut sh, "assets/board_plate.jpg")
         desk_bg: try_upload_asset(mut sh, "assets/desk_bg.jpg")
         plaque_frame: try_upload_asset(mut sh, "assets/plaque_frame.jpg")
         emblem_crest: try_upload_asset(mut sh, "assets/emblem_crest.png")
         folio_bg: try_upload_asset(mut sh, "assets/folio_bg.jpg")
-        tower_dart: try_upload_asset(mut sh, "assets/tower_dart.png")
-        tower_cannon: try_upload_asset(mut sh, "assets/tower_cannon.png")
-        tower_frost: try_upload_asset(mut sh, "assets/tower_frost.png")
-        tower_sniper: try_upload_asset(mut sh, "assets/tower_sniper.png")
+        tower_icons: icons
         enemy_circle: try_upload_asset(mut sh, "assets/enemy_circle.png")
         enemy_square: try_upload_asset(mut sh, "assets/enemy_square.png")
         enemy_triangle: try_upload_asset(mut sh, "assets/enemy_triangle.png")

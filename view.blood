@@ -177,7 +177,7 @@ priv fn draw_tower_entry(g: Game, kind: TowerKind, key: str, mut v: ui.View<Msg>
         })
         border_w: if is_selected { 2.0 } else { 1.0 }
         radius: 1.0
-        pad: ui.Insets.xy(8.0, 7.0)
+        pad: ui.Insets.xy(6.0, 4.5)
         opacity: if can_afford || is_selected { 1.0 } else { 0.62 }
     })
     let accent_st = v.style(ui.Style {
@@ -185,11 +185,11 @@ priv fn draw_tower_entry(g: Game, kind: TowerKind, key: str, mut v: ui.View<Msg>
     })
     let name_st = v.style(ui.Style {
         color: .Some(ui.Color.from_rgb(0x1f1914u32, 1.0))
-        font: display_font(g, 14.5)
+        font: display_font(g, 12.5)
     })
     let desc_st = v.style(ui.Style {
         color: .Some(ui.Color.from_rgb(0x635542u32, 1.0))
-        font: mono_font(g, 9.2)
+        font: mono_font(g, 8.2)
     })
     let cost_st = v.style(ui.Style {
         color: .Some(if can_afford {
@@ -197,7 +197,7 @@ priv fn draw_tower_entry(g: Game, kind: TowerKind, key: str, mut v: ui.View<Msg>
         } else {
             ui.Color.from_rgb(0xb03020u32, 1.0)
         })
-        font: mono_font(g, 12.5)
+        font: mono_font(g, 11.5)
     })
     let hk_box_st = v.style(ui.Style {
         bg: .Some(if is_selected {
@@ -208,7 +208,7 @@ priv fn draw_tower_entry(g: Game, kind: TowerKind, key: str, mut v: ui.View<Msg>
         border: .Some(ui.Color.from_rgb(0x6b5a43u32, 0.8))
         border_w: 1.0
         radius: 1.0
-        pad: ui.Insets.xy(5.0, 1.0)
+        pad: ui.Insets.xy(4.0, 0.5)
     })
     let hk_txt_st = v.style(ui.Style {
         color: .Some(if is_selected {
@@ -216,22 +216,22 @@ priv fn draw_tower_entry(g: Game, kind: TowerKind, key: str, mut v: ui.View<Msg>
         } else {
             ui.Color.from_rgb(0x3a3025u32, 1.0)
         })
-        font: mono_font(g, 9.5)
+        font: mono_font(g, 8.8)
     })
 
     let med_id = g.art.tower_icon(kind)
-    v.row(key, ui.Box { gap: 8.0, align: .Center, style: row_st }) { mut v =>
+    v.row(key, ui.Box { gap: 6.0, align: .Center, style: row_st }) { mut v =>
         v.on_click(.SelectBuild(kind))
-        v.rect("stripe", ui.Box { w: .Fixed { pt: 3.0 }, h: .Fixed { pt: 38.0 }, style: accent_st })
+        v.rect("stripe", ui.Box { w: .Fixed { pt: 3.0 }, h: .Fixed { pt: 29.0 }, style: accent_st })
         if !med_id.is_none() {
-            v.image("med", ui.Size { w: 40.0, h: 40.0 }, med_id)
+            v.image("med", ui.Size { w: 30.0, h: 30.0 }, med_id)
         } else {
             let icon_tris = build_tower_icon_tris(kind, g.elapsed)
-            v.stack("icon", ui.Box { w: .Fixed { pt: 36.0 }, h: .Fixed { pt: 36.0 } }) { mut v =>
+            v.stack("icon", ui.Box { w: .Fixed { pt: 28.0 }, h: .Fixed { pt: 28.0 } }) { mut v =>
                 v.tris(icon_tris.view_of())
             }
         }
-        v.col("meta", ui.Box { gap: 3.0 }) { mut v =>
+        v.col("meta", ui.Box { gap: 1.5 }) { mut v =>
             v.row("top", ui.Box { justify: .SpaceBetween, align: .Center }) { mut v =>
                 v.text("name", tower_name(kind), name_st)
                 v.text("cost", "${spec.cost}g", cost_st)
@@ -281,10 +281,27 @@ priv fn draw_dossier(g: Game, mut v: ui.View<Msg>) {
 
     v.col("inspector", ui.Box { gap: 8.0 }) { mut v =>
         if selected_tower_copy(g) is .Some(t) {
+            let spec = tower_spec(t.kind)
             let dmg = tower_effective_damage(t.kind, t.level).to_u64()
-            let rng = tower_effective_range(t.kind, t.level).to_u64()
+            let rng = tower_combat_range(g, t).to_u64()
             let up_cost = tower_upgrade_cost(t.kind, t.level)
             let refund = tower_sell_refund(t.invested)
+            let is_aura = spec.attack is .Aura
+            let sm = tower_effective_support_mult(t.level)
+            let m1_lbl = if is_aura { "AURA" } else if spec.income_on_wave > 0u64 { "DPS" } else { "DMG" }
+            let m1_val = if is_aura {
+                if spec.support_damage > 0.0 && spec.support_haste > 0.0 {
+                    "+${(spec.support_damage * sm * 100.0).to_u64()}D/+${(spec.support_haste * sm * 100.0).to_u64()}H"
+                } else if spec.support_damage > 0.0 {
+                    "+${(spec.support_damage * sm * 100.0).to_u64()}%"
+                } else if spec.support_haste > 0.0 {
+                    "+${(spec.support_haste * sm * 100.0).to_u64()}%"
+                } else {
+                    "+${(spec.support_range * sm * 100.0).to_u64()}%"
+                }
+            } else {
+                "${dmg}"
+            }
 
             v.row("hdr", ui.Box { justify: .SpaceBetween, align: .Center }) { mut v =>
                 v.text("sec", "FIELD DOSSIER · ${sector_code(t.col, t.row)}", sec_st)
@@ -304,8 +321,8 @@ priv fn draw_dossier(g: Game, mut v: ui.View<Msg>) {
             // Crisp 3-cell engraved telemetry row
             v.row("metrics", ui.Box { gap: 6.0 }) { mut v =>
                 v.col("m_dmg", ui.Box { gap: 1.0, style: metric_box_st }) { mut v =>
-                    v.text("l", "DMG", metric_lbl_st)
-                    v.text("v", "${dmg}", metric_val_st)
+                    v.text("l", m1_lbl, metric_lbl_st)
+                    v.text("v", m1_val, metric_val_st)
                 }
                 v.col("m_rng", ui.Box { gap: 1.0, style: metric_box_st }) { mut v =>
                     v.text("l", "RNG", metric_lbl_st)
@@ -357,7 +374,7 @@ priv fn draw_dossier(g: Game, mut v: ui.View<Msg>) {
             v.text("next_w", "Wave ${next_wave} Manifest", title_st)
             v.text("manifest", wave_preview_text(next_wave), body_st)
             draw_hrule(mut v, "hr_keys", 0x9b8970u32, 0.45)
-            v.text("hint1", "1-4 ARMAMENT · SPACE WAVE · F 2X", mono_body_st)
+            v.text("hint1", "1-6 ARMAMENT · [ ] FOLIO · SPACE WAVE", mono_body_st)
             v.text("hint2", "U UPGRADE · S SALVAGE · RMB CLEAR", mono_body_st)
         }
     }
@@ -554,6 +571,17 @@ pub fn draw_game(g: Game, mut v: ui.View<Msg>) {
         color: .Some(ui.Color.from_rgb(0xc8a462u32, 1.0))
         font: mono_font(g, 9.5)
     })
+    let folio_nav_btn_st = v.style(ui.Style {
+        bg: .Some(ui.Color.from_rgb(0x2f261du32, 1.0))
+        hover_bg: .Some(ui.Color.from_rgb(0x443628u32, 1.0))
+        pressed_bg: .Some(ui.Color.from_rgb(0x1d1711u32, 1.0))
+        border: .Some(ui.Color.from_rgb(0x7c6138u32, 0.9))
+        border_w: 1.0
+        radius: 1.0
+        pad: ui.Insets.xy(6.0, 1.0)
+        color: .Some(ui.Color.from_rgb(0xf2ead8u32, 1.0))
+        font: mono_font(g, 10.0)
+    })
 
     let board_tris = build_board_tris(g)
     let board_mask = ui.InputMask.of(.Down).with(.Move).with(.Leave)
@@ -564,11 +592,16 @@ pub fn draw_game(g: Game, mut v: ui.View<Msg>) {
         }
 
         v.col("root", ui.Box { w: .Fill, h: .Fill, gap: 11.0, pad: ui.Insets.all(13.0) }) { mut v =>
-            // Global hotkeys
-            v.key(ui.KeyIn.Char { ch: 49u32 }, ui.Mods {}, .SelectBuild(.Dart))
-            v.key(ui.KeyIn.Char { ch: 50u32 }, ui.Mods {}, .SelectBuild(.Cannon))
-            v.key(ui.KeyIn.Char { ch: 51u32 }, ui.Mods {}, .SelectBuild(.Frost))
-            v.key(ui.KeyIn.Char { ch: 52u32 }, ui.Mods {}, .SelectBuild(.Sniper))
+            // Global hotkeys: digits 1-6 pick the visible folio slot; [ ] page the folio.
+            for i in 0u64..FOLIO_PAGE_SIZE {
+                let idx = g.folio_page * FOLIO_PAGE_SIZE + i
+                if idx < TOWER_COUNT {
+                    let kind = tower_kind_at(idx)
+                    v.key(ui.KeyIn.Char { ch: 49u32 + i.to_u32() }, ui.Mods {}, .SelectBuild(kind))
+                }
+            }
+            v.key(ui.KeyIn.Char { ch: 91u32 }, ui.Mods {}, .FolioPrev)
+            v.key(ui.KeyIn.Char { ch: 93u32 }, ui.Mods {}, .FolioNext)
             v.key(ui.KeyIn.Space, ui.Mods {}, if g.phase is .Ready { Msg.StartWave } else { Msg.TogglePause })
             v.key(ui.KeyIn.Char { ch: 112u32 }, ui.Mods {}, .TogglePause)
             v.key(ui.KeyIn.Char { ch: 102u32 }, ui.Mods {}, .ToggleSpeed)
@@ -649,15 +682,23 @@ pub fn draw_game(g: Game, mut v: ui.View<Msg>) {
                     v.col("sidebar_inner", ui.Box { w: .Fill, h: .Fill }) { mut v =>
                         v.row("folio_hdr", ui.Box { justify: .SpaceBetween, align: .Center, style: folio_hdr_st }) { mut v =>
                             v.text("ft", "ARMAMENT FOLIO", folio_title_st)
-                            v.text("fk", "KEYS 01–04", folio_sub_st)
+                            v.row("folio_nav", ui.Box { w: .Hug, align: .Center, gap: 5.0 }) { mut v =>
+                                v.button_styled("folio_prev", "<", folio_nav_btn_st, .FolioPrev)
+                                v.text("fk", "${g.folio_page + 1u64}/${FOLIO_PAGES}", folio_sub_st)
+                                v.button_styled("folio_next", ">", folio_nav_btn_st, .FolioNext)
+                            }
                         }
-                        v.col("folio_body", ui.Box { h: .Fill, gap: 7.0, justify: .SpaceBetween, pad: ui.Insets.all(10.0) }) { mut v =>
-                            v.col("folio_upper", ui.Box { gap: 7.0 }) { mut v =>
-                                v.col("shop", ui.Box { gap: 6.0 }) { mut v =>
-                                    draw_tower_entry(g, .Dart, "card_dart", mut v)
-                                    draw_tower_entry(g, .Cannon, "card_cannon", mut v)
-                                    draw_tower_entry(g, .Frost, "card_frost", mut v)
-                                    draw_tower_entry(g, .Sniper, "card_sniper", mut v)
+                        v.col("folio_body", ui.Box { h: .Fill, gap: 5.0, justify: .SpaceBetween, pad: ui.Insets.all(10.0) }) { mut v =>
+                            v.col("folio_upper", ui.Box { gap: 6.0 }) { mut v =>
+                                v.col("shop", ui.Box { gap: 4.0 }) { mut v =>
+                                    for i in 0u64..FOLIO_PAGE_SIZE {
+                                        let idx = g.folio_page * FOLIO_PAGE_SIZE + i
+                                        if idx < TOWER_COUNT {
+                                            let kind = tower_kind_at(idx)
+                                            let card_key = "card_${i}"
+                                            draw_tower_entry(g, kind, card_key, mut v)
+                                        }
+                                    }
                                 }
                                 draw_hrule(mut v, "folio_div_1", 0x241e18u32, 0.85)
                                 draw_hrule(mut v, "folio_div_2", 0x9b783cu32, 0.70)
@@ -681,7 +722,26 @@ pub fn on_game(mut g: Game, move msg: Msg, move cmds: ui.Cmds<Msg>) -> ui.Cmds<M
         }
         .SelectBuild(kind) => {
             g.selected_build = kind
+            g.folio_page = tower_page(kind)
             g.banner = "Armed ${tower_name(kind)} (${tower_spec(kind).cost}g) — click a survey sector."
+        }
+        .FolioPrev => {
+            if g.folio_page == 0u64 {
+                g.folio_page = FOLIO_PAGES - 1u64
+            } else {
+                g.folio_page -= 1u64
+            }
+            let first = tower_kind_at(g.folio_page * FOLIO_PAGE_SIZE)
+            g.banner = "Folio page ${g.folio_page + 1u64}/${FOLIO_PAGES} — starting at ${tower_name(first)}."
+        }
+        .FolioNext => {
+            if g.folio_page + 1u64 >= FOLIO_PAGES {
+                g.folio_page = 0u64
+            } else {
+                g.folio_page += 1u64
+            }
+            let first = tower_kind_at(g.folio_page * FOLIO_PAGE_SIZE)
+            g.banner = "Folio page ${g.folio_page + 1u64}/${FOLIO_PAGES} — starting at ${tower_name(first)}."
         }
         .BoardHover { col, row } => {
             g.hover_cell = .Some(Cell { col, row })

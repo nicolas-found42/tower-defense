@@ -1,0 +1,2959 @@
+[
+  {
+    "cmd": "doc.set_stage",
+    "params": {
+      "width": 960,
+      "height": 540,
+      "fps": 10,
+      "background": "#17130f"
+    }
+  },
+  {
+    "cmd": "layer.rename",
+    "params": {
+      "name": "Backdrop",
+      "layer": 1
+    }
+  },
+  {
+    "cmd": "layer.new",
+    "params": {
+      "name": "Medallions"
+    }
+  },
+  {
+    "cmd": "layer.new",
+    "params": {
+      "name": "Captions"
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 1
+    }
+  },
+  {
+    "cmd": "timeline.goto",
+    "params": {
+      "frame": 0
+    }
+  },
+  {
+    "cmd": "draw.rect",
+    "params": {
+      "x": 0,
+      "y": 0,
+      "w": 960,
+      "h": 540,
+      "fill": "#17130f"
+    }
+  },
+  {
+    "cmd": "draw.rect",
+    "params": {
+      "x": 0,
+      "y": 64,
+      "w": 960,
+      "h": 2,
+      "fill": "#7c6138"
+    }
+  },
+  {
+    "cmd": "draw.rect",
+    "params": {
+      "x": 0,
+      "y": 486,
+      "w": 960,
+      "h": 2,
+      "fill": "#7c6138"
+    }
+  },
+  {
+    "cmd": "draw.rect",
+    "params": {
+      "x": 360,
+      "y": 392,
+      "w": 240,
+      "h": 2,
+      "fill": "#9b783c"
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "SHAPE BASTION \u00b7 34-TOWER ARMAMENT PARADE",
+      "x": 120,
+      "y": 26,
+      "width": 720,
+      "font": "Menlo",
+      "size": 18,
+      "bold": true,
+      "color": "#c8a462",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "VECTORCRAFT MEDALLIONS \u00b7 ANICRAFT REEL \u00b7 NO AI IMAGE GENERATION",
+      "x": 100,
+      "y": 504,
+      "width": 760,
+      "font": "Menlo",
+      "size": 12,
+      "color": "#9a886c",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 1,
+      "frame": 0,
+      "count": 135
+    }
+  },
+  {
+    "cmd": "timeline.goto",
+    "params": {
+      "frame": 0
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 2
+    }
+  },
+  {
+    "cmd": "file.import",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_dart.png",
+      "layer": "active",
+      "cx": 480,
+      "cy": 226
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 2,
+      "frame": 0,
+      "count": 3
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 3
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "01/34 \u00b7 Triangle Dart \u00b7 50g",
+      "x": 120,
+      "y": 402,
+      "width": 720,
+      "font": "Georgia",
+      "size": 30,
+      "bold": true,
+      "color": "#f2ead8",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "PAGE 1 \u00b7 SLOT 01 \u00b7 RAPID SHARDS \u00b7 RNG 145",
+      "x": 100,
+      "y": 448,
+      "width": 760,
+      "font": "Menlo",
+      "size": 14,
+      "color": "#b8a88e",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 3,
+      "frame": 0,
+      "count": 3
+    }
+  },
+  {
+    "cmd": "timeline.insert_blank_keyframe",
+    "params": {
+      "layer": 2,
+      "frame": 4
+    }
+  },
+  {
+    "cmd": "timeline.insert_blank_keyframe",
+    "params": {
+      "layer": 3,
+      "frame": 4
+    }
+  },
+  {
+    "cmd": "timeline.goto",
+    "params": {
+      "frame": 4
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 2
+    }
+  },
+  {
+    "cmd": "file.import",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_cannon.png",
+      "layer": "active",
+      "cx": 480,
+      "cy": 226
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 2,
+      "frame": 4,
+      "count": 3
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 3
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "02/34 \u00b7 Square Cannon \u00b7 85g",
+      "x": 120,
+      "y": 402,
+      "width": 720,
+      "font": "Georgia",
+      "size": 30,
+      "bold": true,
+      "color": "#f2ead8",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "PAGE 1 \u00b7 SLOT 02 \u00b7 SPLASH MORTAR \u00b7 AOE 68",
+      "x": 100,
+      "y": 448,
+      "width": 760,
+      "font": "Menlo",
+      "size": 14,
+      "color": "#b8a88e",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 3,
+      "frame": 4,
+      "count": 3
+    }
+  },
+  {
+    "cmd": "timeline.insert_blank_keyframe",
+    "params": {
+      "layer": 2,
+      "frame": 8
+    }
+  },
+  {
+    "cmd": "timeline.insert_blank_keyframe",
+    "params": {
+      "layer": 3,
+      "frame": 8
+    }
+  },
+  {
+    "cmd": "timeline.goto",
+    "params": {
+      "frame": 8
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 2
+    }
+  },
+  {
+    "cmd": "file.import",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_frost.png",
+      "layer": "active",
+      "cx": 480,
+      "cy": 226
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 2,
+      "frame": 8,
+      "count": 3
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 3
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "03/34 \u00b7 Hexagon Frost \u00b7 75g",
+      "x": 120,
+      "y": 402,
+      "width": 720,
+      "font": "Georgia",
+      "size": 30,
+      "bold": true,
+      "color": "#f2ead8",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "PAGE 1 \u00b7 SLOT 03 \u00b7 CRYO PULSE \u00b7 SLOW 48%",
+      "x": 100,
+      "y": 448,
+      "width": 760,
+      "font": "Menlo",
+      "size": 14,
+      "color": "#b8a88e",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 3,
+      "frame": 8,
+      "count": 3
+    }
+  },
+  {
+    "cmd": "timeline.insert_blank_keyframe",
+    "params": {
+      "layer": 2,
+      "frame": 12
+    }
+  },
+  {
+    "cmd": "timeline.insert_blank_keyframe",
+    "params": {
+      "layer": 3,
+      "frame": 12
+    }
+  },
+  {
+    "cmd": "timeline.goto",
+    "params": {
+      "frame": 12
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 2
+    }
+  },
+  {
+    "cmd": "file.import",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_sniper.png",
+      "layer": "active",
+      "cx": 480,
+      "cy": 226
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 2,
+      "frame": 12,
+      "count": 3
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 3
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "04/34 \u00b7 Diamond Sniper \u00b7 110g",
+      "x": 120,
+      "y": 402,
+      "width": 720,
+      "font": "Georgia",
+      "size": 30,
+      "bold": true,
+      "color": "#f2ead8",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "PAGE 1 \u00b7 SLOT 04 \u00b7 RAIL LANCE \u00b7 RNG 265",
+      "x": 100,
+      "y": 448,
+      "width": 760,
+      "font": "Menlo",
+      "size": 14,
+      "color": "#b8a88e",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 3,
+      "frame": 12,
+      "count": 3
+    }
+  },
+  {
+    "cmd": "timeline.insert_blank_keyframe",
+    "params": {
+      "layer": 2,
+      "frame": 16
+    }
+  },
+  {
+    "cmd": "timeline.insert_blank_keyframe",
+    "params": {
+      "layer": 3,
+      "frame": 16
+    }
+  },
+  {
+    "cmd": "timeline.goto",
+    "params": {
+      "frame": 16
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 2
+    }
+  },
+  {
+    "cmd": "file.import",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_repeater.png",
+      "layer": "active",
+      "cx": 480,
+      "cy": 226
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 2,
+      "frame": 16,
+      "count": 3
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 3
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "05/34 \u00b7 Circle Repeater \u00b7 65g",
+      "x": 120,
+      "y": 402,
+      "width": 720,
+      "font": "Georgia",
+      "size": 30,
+      "bold": true,
+      "color": "#f2ead8",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "PAGE 1 \u00b7 SLOT 05 \u00b7 3-SHARD VOLLEY \u00b7 RNG 128",
+      "x": 100,
+      "y": 448,
+      "width": 760,
+      "font": "Menlo",
+      "size": 14,
+      "color": "#b8a88e",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 3,
+      "frame": 16,
+      "count": 3
+    }
+  },
+  {
+    "cmd": "timeline.insert_blank_keyframe",
+    "params": {
+      "layer": 2,
+      "frame": 20
+    }
+  },
+  {
+    "cmd": "timeline.insert_blank_keyframe",
+    "params": {
+      "layer": 3,
+      "frame": 20
+    }
+  },
+  {
+    "cmd": "timeline.goto",
+    "params": {
+      "frame": 20
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 2
+    }
+  },
+  {
+    "cmd": "file.import",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_chevron.png",
+      "layer": "active",
+      "cx": 480,
+      "cy": 226
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 2,
+      "frame": 20,
+      "count": 3
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 3
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "06/34 \u00b7 Chevron Chaser \u00b7 52g",
+      "x": 120,
+      "y": 402,
+      "width": 720,
+      "font": "Georgia",
+      "size": 30,
+      "bold": true,
+      "color": "#f2ead8",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "PAGE 1 \u00b7 SLOT 06 \u00b7 ANTI-SWIFT +55% \u00b7 RNG 122",
+      "x": 100,
+      "y": 448,
+      "width": 760,
+      "font": "Menlo",
+      "size": 14,
+      "color": "#b8a88e",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 3,
+      "frame": 20,
+      "count": 3
+    }
+  },
+  {
+    "cmd": "timeline.insert_blank_keyframe",
+    "params": {
+      "layer": 2,
+      "frame": 24
+    }
+  },
+  {
+    "cmd": "timeline.insert_blank_keyframe",
+    "params": {
+      "layer": 3,
+      "frame": 24
+    }
+  },
+  {
+    "cmd": "timeline.goto",
+    "params": {
+      "frame": 24
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 2
+    }
+  },
+  {
+    "cmd": "file.import",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_pulse.png",
+      "layer": "active",
+      "cx": 480,
+      "cy": 226
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 2,
+      "frame": 24,
+      "count": 3
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 3
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "07/34 \u00b7 Pentagon Pulse \u00b7 80g",
+      "x": 120,
+      "y": 402,
+      "width": 720,
+      "font": "Georgia",
+      "size": 30,
+      "bold": true,
+      "color": "#f2ead8",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "PAGE 2 \u00b7 SLOT 01 \u00b7 RADIAL NOVA \u00b7 RNG 105",
+      "x": 100,
+      "y": 448,
+      "width": 760,
+      "font": "Menlo",
+      "size": 14,
+      "color": "#b8a88e",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 3,
+      "frame": 24,
+      "count": 3
+    }
+  },
+  {
+    "cmd": "timeline.insert_blank_keyframe",
+    "params": {
+      "layer": 2,
+      "frame": 28
+    }
+  },
+  {
+    "cmd": "timeline.insert_blank_keyframe",
+    "params": {
+      "layer": 3,
+      "frame": 28
+    }
+  },
+  {
+    "cmd": "timeline.goto",
+    "params": {
+      "frame": 28
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 2
+    }
+  },
+  {
+    "cmd": "file.import",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_hive.png",
+      "layer": "active",
+      "cx": 480,
+      "cy": 226
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 2,
+      "frame": 28,
+      "count": 3
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 3
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "08/34 \u00b7 Hexagram Hive \u00b7 104g",
+      "x": 120,
+      "y": 402,
+      "width": 720,
+      "font": "Georgia",
+      "size": 30,
+      "bold": true,
+      "color": "#f2ead8",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "PAGE 2 \u00b7 SLOT 02 \u00b7 4-SHARD SPLASH \u00b7 AOE 28",
+      "x": 100,
+      "y": 448,
+      "width": 760,
+      "font": "Menlo",
+      "size": 14,
+      "color": "#b8a88e",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 3,
+      "frame": 28,
+      "count": 3
+    }
+  },
+  {
+    "cmd": "timeline.insert_blank_keyframe",
+    "params": {
+      "layer": 2,
+      "frame": 32
+    }
+  },
+  {
+    "cmd": "timeline.insert_blank_keyframe",
+    "params": {
+      "layer": 3,
+      "frame": 32
+    }
+  },
+  {
+    "cmd": "timeline.goto",
+    "params": {
+      "frame": 32
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 2
+    }
+  },
+  {
+    "cmd": "file.import",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_hammer.png",
+      "layer": "active",
+      "cx": 480,
+      "cy": 226
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 2,
+      "frame": 32,
+      "count": 3
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 3
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "09/34 \u00b7 Heptagon Hammer \u00b7 118g",
+      "x": 120,
+      "y": 402,
+      "width": 720,
+      "font": "Georgia",
+      "size": 30,
+      "bold": true,
+      "color": "#f2ead8",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "PAGE 2 \u00b7 SLOT 03 \u00b7 STUN MORTAR \u00b7 AOE 86",
+      "x": 100,
+      "y": 448,
+      "width": 760,
+      "font": "Menlo",
+      "size": 14,
+      "color": "#b8a88e",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 3,
+      "frame": 32,
+      "count": 3
+    }
+  },
+  {
+    "cmd": "timeline.insert_blank_keyframe",
+    "params": {
+      "layer": 2,
+      "frame": 36
+    }
+  },
+  {
+    "cmd": "timeline.insert_blank_keyframe",
+    "params": {
+      "layer": 3,
+      "frame": 36
+    }
+  },
+  {
+    "cmd": "timeline.goto",
+    "params": {
+      "frame": 36
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 2
+    }
+  },
+  {
+    "cmd": "file.import",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_obelisk.png",
+      "layer": "active",
+      "cx": 480,
+      "cy": 226
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 2,
+      "frame": 36,
+      "count": 3
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 3
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "10/34 \u00b7 Octagon Obelisk \u00b7 80g",
+      "x": 120,
+      "y": 402,
+      "width": 720,
+      "font": "Georgia",
+      "size": 30,
+      "bold": true,
+      "color": "#f2ead8",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "PAGE 2 \u00b7 SLOT 04 \u00b7 AURA +18% DMG \u00b7 RNG 150",
+      "x": 100,
+      "y": 448,
+      "width": 760,
+      "font": "Menlo",
+      "size": 14,
+      "color": "#b8a88e",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 3,
+      "frame": 36,
+      "count": 3
+    }
+  },
+  {
+    "cmd": "timeline.insert_blank_keyframe",
+    "params": {
+      "layer": 2,
+      "frame": 40
+    }
+  },
+  {
+    "cmd": "timeline.insert_blank_keyframe",
+    "params": {
+      "layer": 3,
+      "frame": 40
+    }
+  },
+  {
+    "cmd": "timeline.goto",
+    "params": {
+      "frame": 40
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 2
+    }
+  },
+  {
+    "cmd": "file.import",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_needle.png",
+      "layer": "active",
+      "cx": 480,
+      "cy": 226
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 2,
+      "frame": 40,
+      "count": 3
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 3
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "11/34 \u00b7 Nonagon Needle \u00b7 88g",
+      "x": 120,
+      "y": 402,
+      "width": 720,
+      "font": "Georgia",
+      "size": 30,
+      "bold": true,
+      "color": "#f2ead8",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "PAGE 2 \u00b7 SLOT 05 \u00b7 CRIT 25% x2 \u00b7 RNG 185",
+      "x": 100,
+      "y": 448,
+      "width": 760,
+      "font": "Menlo",
+      "size": 14,
+      "color": "#b8a88e",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 3,
+      "frame": 40,
+      "count": 3
+    }
+  },
+  {
+    "cmd": "timeline.insert_blank_keyframe",
+    "params": {
+      "layer": 2,
+      "frame": 44
+    }
+  },
+  {
+    "cmd": "timeline.insert_blank_keyframe",
+    "params": {
+      "layer": 3,
+      "frame": 44
+    }
+  },
+  {
+    "cmd": "timeline.goto",
+    "params": {
+      "frame": 44
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 2
+    }
+  },
+  {
+    "cmd": "file.import",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_dynamo.png",
+      "layer": "active",
+      "cx": 480,
+      "cy": 226
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 2,
+      "frame": 44,
+      "count": 3
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 3
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "12/34 \u00b7 Decagon Dynamo \u00b7 122g",
+      "x": 120,
+      "y": 402,
+      "width": 720,
+      "font": "Georgia",
+      "size": 30,
+      "bold": true,
+      "color": "#f2ead8",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "PAGE 2 \u00b7 SLOT 06 \u00b7 CHAIN x4 \u00b7 RNG 160",
+      "x": 100,
+      "y": 448,
+      "width": 760,
+      "font": "Menlo",
+      "size": 14,
+      "color": "#b8a88e",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 3,
+      "frame": 44,
+      "count": 3
+    }
+  },
+  {
+    "cmd": "timeline.insert_blank_keyframe",
+    "params": {
+      "layer": 2,
+      "frame": 48
+    }
+  },
+  {
+    "cmd": "timeline.insert_blank_keyframe",
+    "params": {
+      "layer": 3,
+      "frame": 48
+    }
+  },
+  {
+    "cmd": "timeline.goto",
+    "params": {
+      "frame": 48
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 2
+    }
+  },
+  {
+    "cmd": "file.import",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_pentagram.png",
+      "layer": "active",
+      "cx": 480,
+      "cy": 226
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 2,
+      "frame": 48,
+      "count": 3
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 3
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "13/34 \u00b7 Star Pentagram \u00b7 108g",
+      "x": 120,
+      "y": 402,
+      "width": 720,
+      "font": "Georgia",
+      "size": 30,
+      "bold": true,
+      "color": "#f2ead8",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "PAGE 3 \u00b7 SLOT 01 \u00b7 MARK BEAM +18% \u00b7 RNG 210",
+      "x": 100,
+      "y": 448,
+      "width": 760,
+      "font": "Menlo",
+      "size": 14,
+      "color": "#b8a88e",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 3,
+      "frame": 48,
+      "count": 3
+    }
+  },
+  {
+    "cmd": "timeline.insert_blank_keyframe",
+    "params": {
+      "layer": 2,
+      "frame": 52
+    }
+  },
+  {
+    "cmd": "timeline.insert_blank_keyframe",
+    "params": {
+      "layer": 3,
+      "frame": 52
+    }
+  },
+  {
+    "cmd": "timeline.goto",
+    "params": {
+      "frame": 52
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 2
+    }
+  },
+  {
+    "cmd": "file.import",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_cardinal.png",
+      "layer": "active",
+      "cx": 480,
+      "cy": 226
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 2,
+      "frame": 52,
+      "count": 3
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 3
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "14/34 \u00b7 Cross Cardinal \u00b7 78g",
+      "x": 120,
+      "y": 402,
+      "width": 720,
+      "font": "Georgia",
+      "size": 30,
+      "bold": true,
+      "color": "#f2ead8",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "PAGE 3 \u00b7 SLOT 02 \u00b7 AURA +15% HASTE \u00b7 RNG 138",
+      "x": 100,
+      "y": 448,
+      "width": 760,
+      "font": "Menlo",
+      "size": 14,
+      "color": "#b8a88e",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 3,
+      "frame": 52,
+      "count": 3
+    }
+  },
+  {
+    "cmd": "timeline.insert_blank_keyframe",
+    "params": {
+      "layer": 2,
+      "frame": 56
+    }
+  },
+  {
+    "cmd": "timeline.insert_blank_keyframe",
+    "params": {
+      "layer": 3,
+      "frame": 56
+    }
+  },
+  {
+    "cmd": "timeline.goto",
+    "params": {
+      "frame": 56
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 2
+    }
+  },
+  {
+    "cmd": "file.import",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_reaper.png",
+      "layer": "active",
+      "cx": 480,
+      "cy": 226
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 2,
+      "frame": 56,
+      "count": 3
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 3
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "15/34 \u00b7 Crescent Reaper \u00b7 86g",
+      "x": 120,
+      "y": 402,
+      "width": 720,
+      "font": "Georgia",
+      "size": 30,
+      "bold": true,
+      "color": "#f2ead8",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "PAGE 3 \u00b7 SLOT 03 \u00b7 EXECUTE +90% \u00b7 RNG 152",
+      "x": 100,
+      "y": 448,
+      "width": 760,
+      "font": "Menlo",
+      "size": 14,
+      "color": "#b8a88e",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 3,
+      "frame": 56,
+      "count": 3
+    }
+  },
+  {
+    "cmd": "timeline.insert_blank_keyframe",
+    "params": {
+      "layer": 2,
+      "frame": 60
+    }
+  },
+  {
+    "cmd": "timeline.insert_blank_keyframe",
+    "params": {
+      "layer": 3,
+      "frame": 60
+    }
+  },
+  {
+    "cmd": "timeline.goto",
+    "params": {
+      "frame": 60
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 2
+    }
+  },
+  {
+    "cmd": "file.import",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_tar.png",
+      "layer": "active",
+      "cx": 480,
+      "cy": 226
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 2,
+      "frame": 60,
+      "count": 3
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 3
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "16/34 \u00b7 Trapezoid Tar \u00b7 72g",
+      "x": 120,
+      "y": 402,
+      "width": 720,
+      "font": "Georgia",
+      "size": 30,
+      "bold": true,
+      "color": "#f2ead8",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "PAGE 3 \u00b7 SLOT 04 \u00b7 TAR SLOW 58% \u00b7 AOE 62",
+      "x": 100,
+      "y": 448,
+      "width": 760,
+      "font": "Menlo",
+      "size": 14,
+      "color": "#b8a88e",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 3,
+      "frame": 60,
+      "count": 3
+    }
+  },
+  {
+    "cmd": "timeline.insert_blank_keyframe",
+    "params": {
+      "layer": 2,
+      "frame": 64
+    }
+  },
+  {
+    "cmd": "timeline.insert_blank_keyframe",
+    "params": {
+      "layer": 3,
+      "frame": 64
+    }
+  },
+  {
+    "cmd": "timeline.goto",
+    "params": {
+      "frame": 64
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 2
+    }
+  },
+  {
+    "cmd": "file.import",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_ricochet.png",
+      "layer": "active",
+      "cx": 480,
+      "cy": 226
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 2,
+      "frame": 64,
+      "count": 3
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 3
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "17/34 \u00b7 Rhombus Ricochet \u00b7 94g",
+      "x": 120,
+      "y": 402,
+      "width": 720,
+      "font": "Georgia",
+      "size": 30,
+      "bold": true,
+      "color": "#f2ead8",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "PAGE 3 \u00b7 SLOT 05 \u00b7 CHAIN x3 NO FALL \u00b7 RNG 128",
+      "x": 100,
+      "y": 448,
+      "width": 760,
+      "font": "Menlo",
+      "size": 14,
+      "color": "#b8a88e",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 3,
+      "frame": 64,
+      "count": 3
+    }
+  },
+  {
+    "cmd": "timeline.insert_blank_keyframe",
+    "params": {
+      "layer": 2,
+      "frame": 68
+    }
+  },
+  {
+    "cmd": "timeline.insert_blank_keyframe",
+    "params": {
+      "layer": 3,
+      "frame": 68
+    }
+  },
+  {
+    "cmd": "timeline.goto",
+    "params": {
+      "frame": 68
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 2
+    }
+  },
+  {
+    "cmd": "file.import",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_piercer.png",
+      "layer": "active",
+      "cx": 480,
+      "cy": 226
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 2,
+      "frame": 68,
+      "count": 3
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 3
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "18/34 \u00b7 Parallelogram Piercer \u00b7 90g",
+      "x": 120,
+      "y": 402,
+      "width": 720,
+      "font": "Georgia",
+      "size": 30,
+      "bold": true,
+      "color": "#f2ead8",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "PAGE 3 \u00b7 SLOT 06 \u00b7 PIERCE RAIL \u00b7 RNG 178",
+      "x": 100,
+      "y": 448,
+      "width": 760,
+      "font": "Menlo",
+      "size": 14,
+      "color": "#b8a88e",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 3,
+      "frame": 68,
+      "count": 3
+    }
+  },
+  {
+    "cmd": "timeline.insert_blank_keyframe",
+    "params": {
+      "layer": 2,
+      "frame": 72
+    }
+  },
+  {
+    "cmd": "timeline.insert_blank_keyframe",
+    "params": {
+      "layer": 3,
+      "frame": 72
+    }
+  },
+  {
+    "cmd": "timeline.goto",
+    "params": {
+      "frame": 72
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 2
+    }
+  },
+  {
+    "cmd": "file.import",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_ballista.png",
+      "layer": "active",
+      "cx": 480,
+      "cy": 226
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 2,
+      "frame": 72,
+      "count": 3
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 3
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "19/34 \u00b7 Arrow Ballista \u00b7 112g",
+      "x": 120,
+      "y": 402,
+      "width": 720,
+      "font": "Georgia",
+      "size": 30,
+      "bold": true,
+      "color": "#f2ead8",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "PAGE 4 \u00b7 SLOT 01 \u00b7 BOSS +65% \u00b7 RNG 225",
+      "x": 100,
+      "y": 448,
+      "width": 760,
+      "font": "Menlo",
+      "size": 14,
+      "color": "#b8a88e",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 3,
+      "frame": 72,
+      "count": 3
+    }
+  },
+  {
+    "cmd": "timeline.insert_blank_keyframe",
+    "params": {
+      "layer": 2,
+      "frame": 76
+    }
+  },
+  {
+    "cmd": "timeline.insert_blank_keyframe",
+    "params": {
+      "layer": 3,
+      "frame": 76
+    }
+  },
+  {
+    "cmd": "timeline.goto",
+    "params": {
+      "frame": 76
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 2
+    }
+  },
+  {
+    "cmd": "file.import",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_overwatch.png",
+      "layer": "active",
+      "cx": 480,
+      "cy": 226
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 2,
+      "frame": 76,
+      "count": 3
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 3
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "20/34 \u00b7 Oval Overwatch \u00b7 96g",
+      "x": 120,
+      "y": 402,
+      "width": 720,
+      "font": "Georgia",
+      "size": 30,
+      "bold": true,
+      "color": "#f2ead8",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "PAGE 4 \u00b7 SLOT 02 \u00b7 MARK +20% \u00b7 RNG 205",
+      "x": 100,
+      "y": 448,
+      "width": 760,
+      "font": "Menlo",
+      "size": 14,
+      "color": "#b8a88e",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 3,
+      "frame": 76,
+      "count": 3
+    }
+  },
+  {
+    "cmd": "timeline.insert_blank_keyframe",
+    "params": {
+      "layer": 2,
+      "frame": 80
+    }
+  },
+  {
+    "cmd": "timeline.insert_blank_keyframe",
+    "params": {
+      "layer": 3,
+      "frame": 80
+    }
+  },
+  {
+    "cmd": "timeline.goto",
+    "params": {
+      "frame": 80
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 2
+    }
+  },
+  {
+    "cmd": "file.import",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_toxin.png",
+      "layer": "active",
+      "cx": 480,
+      "cy": 226
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 2,
+      "frame": 80,
+      "count": 3
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 3
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "21/34 \u00b7 Teardrop Toxin \u00b7 62g",
+      "x": 120,
+      "y": 402,
+      "width": 720,
+      "font": "Georgia",
+      "size": 30,
+      "bold": true,
+      "color": "#f2ead8",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "PAGE 4 \u00b7 SLOT 03 \u00b7 TOXIN 20/s \u00b7 RNG 136",
+      "x": 100,
+      "y": 448,
+      "width": 760,
+      "font": "Menlo",
+      "size": 14,
+      "color": "#b8a88e",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 3,
+      "frame": 80,
+      "count": 3
+    }
+  },
+  {
+    "cmd": "timeline.insert_blank_keyframe",
+    "params": {
+      "layer": 2,
+      "frame": 84
+    }
+  },
+  {
+    "cmd": "timeline.insert_blank_keyframe",
+    "params": {
+      "layer": 3,
+      "frame": 84
+    }
+  },
+  {
+    "cmd": "timeline.goto",
+    "params": {
+      "frame": 84
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 2
+    }
+  },
+  {
+    "cmd": "file.import",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_vortex.png",
+      "layer": "active",
+      "cx": 480,
+      "cy": 226
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 2,
+      "frame": 84,
+      "count": 3
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 3
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "22/34 \u00b7 Spiral Vortex \u00b7 105g",
+      "x": 120,
+      "y": 402,
+      "width": 720,
+      "font": "Georgia",
+      "size": 30,
+      "bold": true,
+      "color": "#f2ead8",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "PAGE 4 \u00b7 SLOT 04 \u00b7 VORTEX SLOW 54% \u00b7 RNG 118",
+      "x": 100,
+      "y": 448,
+      "width": 760,
+      "font": "Menlo",
+      "size": 14,
+      "color": "#b8a88e",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 3,
+      "frame": 84,
+      "count": 3
+    }
+  },
+  {
+    "cmd": "timeline.insert_blank_keyframe",
+    "params": {
+      "layer": 2,
+      "frame": 88
+    }
+  },
+  {
+    "cmd": "timeline.insert_blank_keyframe",
+    "params": {
+      "layer": 3,
+      "frame": 88
+    }
+  },
+  {
+    "cmd": "timeline.goto",
+    "params": {
+      "frame": 88
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 2
+    }
+  },
+  {
+    "cmd": "file.import",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_compass.png",
+      "layer": "active",
+      "cx": 480,
+      "cy": 226
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 2,
+      "frame": 88,
+      "count": 3
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 3
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "23/34 \u00b7 Ring Compass \u00b7 72g",
+      "x": 120,
+      "y": 402,
+      "width": 720,
+      "font": "Georgia",
+      "size": 30,
+      "bold": true,
+      "color": "#f2ead8",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "PAGE 4 \u00b7 SLOT 05 \u00b7 AURA +22% RNG \u00b7 RNG 165",
+      "x": 100,
+      "y": 448,
+      "width": 760,
+      "font": "Menlo",
+      "size": 14,
+      "color": "#b8a88e",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 3,
+      "frame": 88,
+      "count": 3
+    }
+  },
+  {
+    "cmd": "timeline.insert_blank_keyframe",
+    "params": {
+      "layer": 2,
+      "frame": 92
+    }
+  },
+  {
+    "cmd": "timeline.insert_blank_keyframe",
+    "params": {
+      "layer": 3,
+      "frame": 92
+    }
+  },
+  {
+    "cmd": "timeline.goto",
+    "params": {
+      "frame": 92
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 2
+    }
+  },
+  {
+    "cmd": "file.import",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_aegis.png",
+      "layer": "active",
+      "cx": 480,
+      "cy": 226
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 2,
+      "frame": 92,
+      "count": 3
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 3
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "24/34 \u00b7 Shield Aegis \u00b7 118g",
+      "x": 120,
+      "y": 402,
+      "width": 720,
+      "font": "Georgia",
+      "size": 30,
+      "bold": true,
+      "color": "#f2ead8",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "PAGE 4 \u00b7 SLOT 06 \u00b7 AURA +12%D +9%H \u00b7 RNG 155",
+      "x": 100,
+      "y": 448,
+      "width": 760,
+      "font": "Menlo",
+      "size": 14,
+      "color": "#b8a88e",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 3,
+      "frame": 92,
+      "count": 3
+    }
+  },
+  {
+    "cmd": "timeline.insert_blank_keyframe",
+    "params": {
+      "layer": 2,
+      "frame": 96
+    }
+  },
+  {
+    "cmd": "timeline.insert_blank_keyframe",
+    "params": {
+      "layer": 3,
+      "frame": 96
+    }
+  },
+  {
+    "cmd": "timeline.goto",
+    "params": {
+      "frame": 96
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 2
+    }
+  },
+  {
+    "cmd": "file.import",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_hydra.png",
+      "layer": "active",
+      "cx": 480,
+      "cy": 226
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 2,
+      "frame": 96,
+      "count": 3
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 3
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "25/34 \u00b7 Hendecagon Hydra \u00b7 150g",
+      "x": 120,
+      "y": 402,
+      "width": 720,
+      "font": "Georgia",
+      "size": 30,
+      "bold": true,
+      "color": "#f2ead8",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "PAGE 5 \u00b7 SLOT 01 \u00b7 CHAIN x6 \u00b7 RNG 170",
+      "x": 100,
+      "y": 448,
+      "width": 760,
+      "font": "Menlo",
+      "size": 14,
+      "color": "#b8a88e",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 3,
+      "frame": 96,
+      "count": 3
+    }
+  },
+  {
+    "cmd": "timeline.insert_blank_keyframe",
+    "params": {
+      "layer": 2,
+      "frame": 100
+    }
+  },
+  {
+    "cmd": "timeline.insert_blank_keyframe",
+    "params": {
+      "layer": 3,
+      "frame": 100
+    }
+  },
+  {
+    "cmd": "timeline.goto",
+    "params": {
+      "frame": 100
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 2
+    }
+  },
+  {
+    "cmd": "file.import",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_dirge.png",
+      "layer": "active",
+      "cx": 480,
+      "cy": 226
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 2,
+      "frame": 100,
+      "count": 3
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 3
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "26/34 \u00b7 Dodecagon Dirge \u00b7 155g",
+      "x": 120,
+      "y": 402,
+      "width": 720,
+      "font": "Georgia",
+      "size": 30,
+      "bold": true,
+      "color": "#f2ead8",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "PAGE 5 \u00b7 SLOT 02 \u00b7 DIRGE NOVA +SLOW \u00b7 RNG 140",
+      "x": 100,
+      "y": 448,
+      "width": 760,
+      "font": "Menlo",
+      "size": 14,
+      "color": "#b8a88e",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 3,
+      "frame": 100,
+      "count": 3
+    }
+  },
+  {
+    "cmd": "timeline.insert_blank_keyframe",
+    "params": {
+      "layer": 2,
+      "frame": 104
+    }
+  },
+  {
+    "cmd": "timeline.insert_blank_keyframe",
+    "params": {
+      "layer": 3,
+      "frame": 104
+    }
+  },
+  {
+    "cmd": "timeline.goto",
+    "params": {
+      "frame": 104
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 2
+    }
+  },
+  {
+    "cmd": "file.import",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_hail.png",
+      "layer": "active",
+      "cx": 480,
+      "cy": 226
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 2,
+      "frame": 104,
+      "count": 3
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 3
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "27/34 \u00b7 Heptagram Hail \u00b7 108g",
+      "x": 120,
+      "y": 402,
+      "width": 720,
+      "font": "Georgia",
+      "size": 30,
+      "bold": true,
+      "color": "#f2ead8",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "PAGE 5 \u00b7 SLOT 03 \u00b7 FREEZE MORTAR \u00b7 AOE 60",
+      "x": 100,
+      "y": 448,
+      "width": 760,
+      "font": "Menlo",
+      "size": 14,
+      "color": "#b8a88e",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 3,
+      "frame": 104,
+      "count": 3
+    }
+  },
+  {
+    "cmd": "timeline.insert_blank_keyframe",
+    "params": {
+      "layer": 2,
+      "frame": 108
+    }
+  },
+  {
+    "cmd": "timeline.insert_blank_keyframe",
+    "params": {
+      "layer": 3,
+      "frame": 108
+    }
+  },
+  {
+    "cmd": "timeline.goto",
+    "params": {
+      "frame": 108
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 2
+    }
+  },
+  {
+    "cmd": "file.import",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_overdrive.png",
+      "layer": "active",
+      "cx": 480,
+      "cy": 226
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 2,
+      "frame": 108,
+      "count": 3
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 3
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "28/34 \u00b7 Octagram Overdrive \u00b7 168g",
+      "x": 120,
+      "y": 402,
+      "width": 720,
+      "font": "Georgia",
+      "size": 30,
+      "bold": true,
+      "color": "#f2ead8",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "PAGE 5 \u00b7 SLOT 04 \u00b7 OVERDRIVE CRIT \u00b7 RNG 195",
+      "x": 100,
+      "y": 448,
+      "width": 760,
+      "font": "Menlo",
+      "size": 14,
+      "color": "#b8a88e",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 3,
+      "frame": 108,
+      "count": 3
+    }
+  },
+  {
+    "cmd": "timeline.insert_blank_keyframe",
+    "params": {
+      "layer": 2,
+      "frame": 112
+    }
+  },
+  {
+    "cmd": "timeline.insert_blank_keyframe",
+    "params": {
+      "layer": 3,
+      "frame": 112
+    }
+  },
+  {
+    "cmd": "timeline.goto",
+    "params": {
+      "frame": 112
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 2
+    }
+  },
+  {
+    "cmd": "file.import",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_echo.png",
+      "layer": "active",
+      "cx": 480,
+      "cy": 226
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 2,
+      "frame": 112,
+      "count": 3
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 3
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "29/34 \u00b7 Enneagram Echo \u00b7 134g",
+      "x": 120,
+      "y": 402,
+      "width": 720,
+      "font": "Georgia",
+      "size": 30,
+      "bold": true,
+      "color": "#f2ead8",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "PAGE 5 \u00b7 SLOT 05 \u00b7 2-SHARD ECHO \u00b7 AOE 38",
+      "x": 100,
+      "y": 448,
+      "width": 760,
+      "font": "Menlo",
+      "size": 14,
+      "color": "#b8a88e",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 3,
+      "frame": 112,
+      "count": 3
+    }
+  },
+  {
+    "cmd": "timeline.insert_blank_keyframe",
+    "params": {
+      "layer": 2,
+      "frame": 116
+    }
+  },
+  {
+    "cmd": "timeline.insert_blank_keyframe",
+    "params": {
+      "layer": 3,
+      "frame": 116
+    }
+  },
+  {
+    "cmd": "timeline.goto",
+    "params": {
+      "frame": 116
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 2
+    }
+  },
+  {
+    "cmd": "file.import",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_doom.png",
+      "layer": "active",
+      "cx": 480,
+      "cy": 226
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 2,
+      "frame": 116,
+      "count": 3
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 3
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "30/34 \u00b7 Decagram Doom \u00b7 145g",
+      "x": 120,
+      "y": 402,
+      "width": 720,
+      "font": "Georgia",
+      "size": 30,
+      "bold": true,
+      "color": "#f2ead8",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "PAGE 5 \u00b7 SLOT 06 \u00b7 DOOM BEAM +30% BOSS \u00b7 230",
+      "x": 100,
+      "y": 448,
+      "width": 760,
+      "font": "Menlo",
+      "size": 14,
+      "color": "#b8a88e",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 3,
+      "frame": 116,
+      "count": 3
+    }
+  },
+  {
+    "cmd": "timeline.insert_blank_keyframe",
+    "params": {
+      "layer": 2,
+      "frame": 120
+    }
+  },
+  {
+    "cmd": "timeline.insert_blank_keyframe",
+    "params": {
+      "layer": 3,
+      "frame": 120
+    }
+  },
+  {
+    "cmd": "timeline.goto",
+    "params": {
+      "frame": 120
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 2
+    }
+  },
+  {
+    "cmd": "file.import",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_mint.png",
+      "layer": "active",
+      "cx": 480,
+      "cy": 226
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 2,
+      "frame": 120,
+      "count": 3
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 3
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "31/34 \u00b7 Quatrefoil Mint \u00b7 100g",
+      "x": 120,
+      "y": 402,
+      "width": 720,
+      "font": "Georgia",
+      "size": 30,
+      "bold": true,
+      "color": "#f2ead8",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "PAGE 6 \u00b7 SLOT 01 \u00b7 MINT +20g/WAVE \u00b7 RNG 132",
+      "x": 100,
+      "y": 448,
+      "width": 760,
+      "font": "Menlo",
+      "size": 14,
+      "color": "#b8a88e",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 3,
+      "frame": 120,
+      "count": 3
+    }
+  },
+  {
+    "cmd": "timeline.insert_blank_keyframe",
+    "params": {
+      "layer": 2,
+      "frame": 124
+    }
+  },
+  {
+    "cmd": "timeline.insert_blank_keyframe",
+    "params": {
+      "layer": 3,
+      "frame": 124
+    }
+  },
+  {
+    "cmd": "timeline.goto",
+    "params": {
+      "frame": 124
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 2
+    }
+  },
+  {
+    "cmd": "file.import",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_scald.png",
+      "layer": "active",
+      "cx": 480,
+      "cy": 226
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 2,
+      "frame": 124,
+      "count": 3
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 3
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "32/34 \u00b7 Semicircle Scald \u00b7 102g",
+      "x": 120,
+      "y": 402,
+      "width": 720,
+      "font": "Georgia",
+      "size": 30,
+      "bold": true,
+      "color": "#f2ead8",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "PAGE 6 \u00b7 SLOT 02 \u00b7 SCALD BURN AOE \u00b7 AOE 44",
+      "x": 100,
+      "y": 448,
+      "width": 760,
+      "font": "Menlo",
+      "size": 14,
+      "color": "#b8a88e",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 3,
+      "frame": 124,
+      "count": 3
+    }
+  },
+  {
+    "cmd": "timeline.insert_blank_keyframe",
+    "params": {
+      "layer": 2,
+      "frame": 128
+    }
+  },
+  {
+    "cmd": "timeline.insert_blank_keyframe",
+    "params": {
+      "layer": 3,
+      "frame": 128
+    }
+  },
+  {
+    "cmd": "timeline.goto",
+    "params": {
+      "frame": 128
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 2
+    }
+  },
+  {
+    "cmd": "file.import",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_larcenist.png",
+      "layer": "active",
+      "cx": 480,
+      "cy": 226
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 2,
+      "frame": 128,
+      "count": 3
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 3
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "33/34 \u00b7 Lozenge Larcenist \u00b7 78g",
+      "x": 120,
+      "y": 402,
+      "width": 720,
+      "font": "Georgia",
+      "size": 30,
+      "bold": true,
+      "color": "#f2ead8",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "PAGE 6 \u00b7 SLOT 03 \u00b7 BOUNTY +50% \u00b7 RNG 158",
+      "x": 100,
+      "y": 448,
+      "width": 760,
+      "font": "Menlo",
+      "size": 14,
+      "color": "#b8a88e",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 3,
+      "frame": 128,
+      "count": 3
+    }
+  },
+  {
+    "cmd": "timeline.insert_blank_keyframe",
+    "params": {
+      "layer": 2,
+      "frame": 132
+    }
+  },
+  {
+    "cmd": "timeline.insert_blank_keyframe",
+    "params": {
+      "layer": 3,
+      "frame": 132
+    }
+  },
+  {
+    "cmd": "timeline.goto",
+    "params": {
+      "frame": 132
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 2
+    }
+  },
+  {
+    "cmd": "file.import",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_cataclysm.png",
+      "layer": "active",
+      "cx": 480,
+      "cy": 226
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 2,
+      "frame": 132,
+      "count": 3
+    }
+  },
+  {
+    "cmd": "layer.select",
+    "params": {
+      "layer": 3
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "34/34 \u00b7 Crown Cataclysm \u00b7 200g",
+      "x": 120,
+      "y": 402,
+      "width": 720,
+      "font": "Georgia",
+      "size": 30,
+      "bold": true,
+      "color": "#f2ead8",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "text.create",
+    "params": {
+      "text": "PAGE 6 \u00b7 SLOT 04 \u00b7 CATACLYSM NOVA \u00b7 RNG 152",
+      "x": 100,
+      "y": 448,
+      "width": 760,
+      "font": "Menlo",
+      "size": 14,
+      "color": "#b8a88e",
+      "align": "center"
+    }
+  },
+  {
+    "cmd": "timeline.insert_frame",
+    "params": {
+      "layer": 3,
+      "frame": 132,
+      "count": 3
+    }
+  }
+]

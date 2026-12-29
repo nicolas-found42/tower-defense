@@ -1,0 +1,5839 @@
+[
+  {
+    "command": "frame.create",
+    "params": {
+      "x": 0,
+      "y": 0,
+      "width": 1800,
+      "height": 2280,
+      "name": "Armament Compendium",
+      "props": {
+        "fill": "#17130f"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 0,
+      "y": 0,
+      "width": 1800,
+      "height": 198,
+      "name": "Masthead",
+      "parent": 2,
+      "props": {
+        "fill": "#1b1612"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 0,
+      "y": 196,
+      "width": 1800,
+      "height": 3,
+      "name": "Masthead rule",
+      "parent": 2,
+      "props": {
+        "fill": "#7c6138"
+      }
+    }
+  },
+  {
+    "command": "image.place",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/emblem_crest.png",
+      "x": 70,
+      "y": 42,
+      "width": 112,
+      "height": 112,
+      "name": "Bastion crest",
+      "parent": 2
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "SHAPE BASTION",
+      "x": 206,
+      "y": 38,
+      "width": 760,
+      "name": "Title",
+      "parent": 2,
+      "props": {
+        "fontSize": 62,
+        "fontFamily": "Georgia",
+        "fontWeight": 700,
+        "fill": "#f2ead8",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "ARMAMENT COMPENDIUM \u00b7 34 TOWERS \u00b7 SIX FOLIO PAGES",
+      "x": 210,
+      "y": 120,
+      "width": 900,
+      "name": "Subtitle",
+      "parent": 2,
+      "props": {
+        "fontSize": 20,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#c8a462",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "4 FOUNDERS + 30 ADDED",
+      "x": 1120,
+      "y": 58,
+      "width": 610,
+      "name": "Header right 1",
+      "parent": 2,
+      "props": {
+        "fontSize": 21,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#e8c068",
+        "textAlign": "right"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "NO AI IMAGE GENERATION",
+      "x": 1120,
+      "y": 94,
+      "width": 610,
+      "name": "Header right 2",
+      "parent": 2,
+      "props": {
+        "fontSize": 18,
+        "fontFamily": "Menlo",
+        "fontWeight": 400,
+        "fill": "#b8a88e",
+        "textAlign": "right"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "BALANCE LEDGER \u00b7 TIER I\u2013III",
+      "x": 1120,
+      "y": 126,
+      "width": 610,
+      "name": "Header right 3",
+      "parent": 2,
+      "props": {
+        "fontSize": 16,
+        "fontFamily": "Menlo",
+        "fontWeight": 400,
+        "fill": "#b8a88e",
+        "textAlign": "right"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 70,
+      "y": 244,
+      "width": 260,
+      "height": 300,
+      "name": "Card 00 Triangle Dart",
+      "parent": 2,
+      "props": {
+        "fill": "#f2ead8",
+        "cornerRadius": 10,
+        "stroke": "#9b783c",
+        "strokeWeight": 2
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 80,
+      "y": 254,
+      "width": 44,
+      "height": 5,
+      "name": "Accent 00",
+      "parent": 2,
+      "props": {
+        "fill": "#2b6a94",
+        "cornerRadius": 2
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "P1 \u00b7 01",
+      "x": 82,
+      "y": 262,
+      "width": 60,
+      "name": "Page 00",
+      "parent": 2,
+      "props": {
+        "fontSize": 12,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#705f49",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "50g",
+      "x": 246,
+      "y": 258,
+      "width": 72,
+      "name": "Cost 00",
+      "parent": 2,
+      "props": {
+        "fontSize": 16,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#7d4c0e",
+        "textAlign": "right"
+      }
+    }
+  },
+  {
+    "command": "image.place",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_dart.png",
+      "x": 139.0,
+      "y": 282,
+      "width": 122,
+      "height": 122,
+      "name": "Medallion Dart",
+      "parent": 2
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Triangle Dart",
+      "x": 82,
+      "y": 412,
+      "width": 236,
+      "name": "Name 00",
+      "parent": 2,
+      "props": {
+        "fontSize": 19,
+        "fontFamily": "Georgia",
+        "fontWeight": 700,
+        "fill": "#1f1914",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 146,
+      "y": 444,
+      "width": 108,
+      "height": 2,
+      "name": "Rule 00",
+      "parent": 2,
+      "props": {
+        "fill": "#2b6a94"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "RAPID SHARDS \u00b7 RNG 145",
+      "x": 80,
+      "y": 454,
+      "width": 240,
+      "name": "Desc 00",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#5a4b39",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "RNG 145 \u00b7 PROJECTILE",
+      "x": 80,
+      "y": 484,
+      "width": 240,
+      "name": "Meta 00",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 400,
+        "fill": "#7a6a56",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Rapid Single-Target",
+      "x": 80,
+      "y": 508,
+      "width": 240,
+      "name": "Role 00",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#2c5a50",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 350,
+      "y": 244,
+      "width": 260,
+      "height": 300,
+      "name": "Card 01 Square Cannon",
+      "parent": 2,
+      "props": {
+        "fill": "#f2ead8",
+        "cornerRadius": 10,
+        "stroke": "#9b783c",
+        "strokeWeight": 2
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 360,
+      "y": 254,
+      "width": 44,
+      "height": 5,
+      "name": "Accent 01",
+      "parent": 2,
+      "props": {
+        "fill": "#2b6a94",
+        "cornerRadius": 2
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "P1 \u00b7 02",
+      "x": 362,
+      "y": 262,
+      "width": 60,
+      "name": "Page 01",
+      "parent": 2,
+      "props": {
+        "fontSize": 12,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#705f49",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "85g",
+      "x": 526,
+      "y": 258,
+      "width": 72,
+      "name": "Cost 01",
+      "parent": 2,
+      "props": {
+        "fontSize": 16,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#7d4c0e",
+        "textAlign": "right"
+      }
+    }
+  },
+  {
+    "command": "image.place",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_cannon.png",
+      "x": 419.0,
+      "y": 282,
+      "width": 122,
+      "height": 122,
+      "name": "Medallion Cannon",
+      "parent": 2
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Square Cannon",
+      "x": 362,
+      "y": 412,
+      "width": 236,
+      "name": "Name 01",
+      "parent": 2,
+      "props": {
+        "fontSize": 19,
+        "fontFamily": "Georgia",
+        "fontWeight": 700,
+        "fill": "#1f1914",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 426,
+      "y": 444,
+      "width": 108,
+      "height": 2,
+      "name": "Rule 01",
+      "parent": 2,
+      "props": {
+        "fill": "#2b6a94"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "SPLASH MORTAR \u00b7 AOE 68",
+      "x": 360,
+      "y": 454,
+      "width": 240,
+      "name": "Desc 01",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#5a4b39",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "RNG 138 \u00b7 PROJECTILE",
+      "x": 360,
+      "y": 484,
+      "width": 240,
+      "name": "Meta 01",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 400,
+        "fill": "#7a6a56",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Splash 68",
+      "x": 360,
+      "y": 508,
+      "width": 240,
+      "name": "Role 01",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#2c5a50",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 630,
+      "y": 244,
+      "width": 260,
+      "height": 300,
+      "name": "Card 02 Hexagon Frost",
+      "parent": 2,
+      "props": {
+        "fill": "#f2ead8",
+        "cornerRadius": 10,
+        "stroke": "#9b783c",
+        "strokeWeight": 2
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 640,
+      "y": 254,
+      "width": 44,
+      "height": 5,
+      "name": "Accent 02",
+      "parent": 2,
+      "props": {
+        "fill": "#2b6a94",
+        "cornerRadius": 2
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "P1 \u00b7 03",
+      "x": 642,
+      "y": 262,
+      "width": 60,
+      "name": "Page 02",
+      "parent": 2,
+      "props": {
+        "fontSize": 12,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#705f49",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "75g",
+      "x": 806,
+      "y": 258,
+      "width": 72,
+      "name": "Cost 02",
+      "parent": 2,
+      "props": {
+        "fontSize": 16,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#7d4c0e",
+        "textAlign": "right"
+      }
+    }
+  },
+  {
+    "command": "image.place",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_frost.png",
+      "x": 699.0,
+      "y": 282,
+      "width": 122,
+      "height": 122,
+      "name": "Medallion Frost",
+      "parent": 2
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Hexagon Frost",
+      "x": 642,
+      "y": 412,
+      "width": 236,
+      "name": "Name 02",
+      "parent": 2,
+      "props": {
+        "fontSize": 19,
+        "fontFamily": "Georgia",
+        "fontWeight": 700,
+        "fill": "#1f1914",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 706,
+      "y": 444,
+      "width": 108,
+      "height": 2,
+      "name": "Rule 02",
+      "parent": 2,
+      "props": {
+        "fill": "#2b6a94"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "CRYO PULSE \u00b7 SLOW 48%",
+      "x": 640,
+      "y": 454,
+      "width": 240,
+      "name": "Desc 02",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#5a4b39",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "RNG 130 \u00b7 PROJECTILE",
+      "x": 640,
+      "y": 484,
+      "width": 240,
+      "name": "Meta 02",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 400,
+        "fill": "#7a6a56",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Splash 50",
+      "x": 640,
+      "y": 508,
+      "width": 240,
+      "name": "Role 02",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#2c5a50",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 910,
+      "y": 244,
+      "width": 260,
+      "height": 300,
+      "name": "Card 03 Diamond Sniper",
+      "parent": 2,
+      "props": {
+        "fill": "#f2ead8",
+        "cornerRadius": 10,
+        "stroke": "#9b783c",
+        "strokeWeight": 2
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 920,
+      "y": 254,
+      "width": 44,
+      "height": 5,
+      "name": "Accent 03",
+      "parent": 2,
+      "props": {
+        "fill": "#2b6a94",
+        "cornerRadius": 2
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "P1 \u00b7 04",
+      "x": 922,
+      "y": 262,
+      "width": 60,
+      "name": "Page 03",
+      "parent": 2,
+      "props": {
+        "fontSize": 12,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#705f49",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "110g",
+      "x": 1086,
+      "y": 258,
+      "width": 72,
+      "name": "Cost 03",
+      "parent": 2,
+      "props": {
+        "fontSize": 16,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#7d4c0e",
+        "textAlign": "right"
+      }
+    }
+  },
+  {
+    "command": "image.place",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_sniper.png",
+      "x": 979.0,
+      "y": 282,
+      "width": 122,
+      "height": 122,
+      "name": "Medallion Sniper",
+      "parent": 2
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Diamond Sniper",
+      "x": 922,
+      "y": 412,
+      "width": 236,
+      "name": "Name 03",
+      "parent": 2,
+      "props": {
+        "fontSize": 19,
+        "fontFamily": "Georgia",
+        "fontWeight": 700,
+        "fill": "#1f1914",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 986,
+      "y": 444,
+      "width": 108,
+      "height": 2,
+      "name": "Rule 03",
+      "parent": 2,
+      "props": {
+        "fill": "#2b6a94"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "RAIL LANCE \u00b7 RNG 265",
+      "x": 920,
+      "y": 454,
+      "width": 240,
+      "name": "Desc 03",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#5a4b39",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "RNG 265 \u00b7 BEAM",
+      "x": 920,
+      "y": 484,
+      "width": 240,
+      "name": "Meta 03",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 400,
+        "fill": "#7a6a56",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Pierce Beam",
+      "x": 920,
+      "y": 508,
+      "width": 240,
+      "name": "Role 03",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#2c5a50",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 1190,
+      "y": 244,
+      "width": 260,
+      "height": 300,
+      "name": "Card 04 Circle Repeater",
+      "parent": 2,
+      "props": {
+        "fill": "#f2ead8",
+        "cornerRadius": 10,
+        "stroke": "#9b783c",
+        "strokeWeight": 2
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 1200,
+      "y": 254,
+      "width": 44,
+      "height": 5,
+      "name": "Accent 04",
+      "parent": 2,
+      "props": {
+        "fill": "#2b6a94",
+        "cornerRadius": 2
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "P1 \u00b7 05",
+      "x": 1202,
+      "y": 262,
+      "width": 60,
+      "name": "Page 04",
+      "parent": 2,
+      "props": {
+        "fontSize": 12,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#705f49",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "65g",
+      "x": 1366,
+      "y": 258,
+      "width": 72,
+      "name": "Cost 04",
+      "parent": 2,
+      "props": {
+        "fontSize": 16,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#7d4c0e",
+        "textAlign": "right"
+      }
+    }
+  },
+  {
+    "command": "image.place",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_repeater.png",
+      "x": 1259.0,
+      "y": 282,
+      "width": 122,
+      "height": 122,
+      "name": "Medallion Repeater",
+      "parent": 2
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Circle Repeater",
+      "x": 1202,
+      "y": 412,
+      "width": 236,
+      "name": "Name 04",
+      "parent": 2,
+      "props": {
+        "fontSize": 19,
+        "fontFamily": "Georgia",
+        "fontWeight": 700,
+        "fill": "#1f1914",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 1266,
+      "y": 444,
+      "width": 108,
+      "height": 2,
+      "name": "Rule 04",
+      "parent": 2,
+      "props": {
+        "fill": "#2b6a94"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "3-SHARD VOLLEY \u00b7 RNG 128",
+      "x": 1200,
+      "y": 454,
+      "width": 240,
+      "name": "Desc 04",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#5a4b39",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "RNG 128 \u00b7 PROJECTILE",
+      "x": 1200,
+      "y": 484,
+      "width": 240,
+      "name": "Meta 04",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 400,
+        "fill": "#7a6a56",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Volley x3",
+      "x": 1200,
+      "y": 508,
+      "width": 240,
+      "name": "Role 04",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#2c5a50",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 1470,
+      "y": 244,
+      "width": 260,
+      "height": 300,
+      "name": "Card 05 Chevron Chaser",
+      "parent": 2,
+      "props": {
+        "fill": "#f2ead8",
+        "cornerRadius": 10,
+        "stroke": "#9b783c",
+        "strokeWeight": 2
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 1480,
+      "y": 254,
+      "width": 44,
+      "height": 5,
+      "name": "Accent 05",
+      "parent": 2,
+      "props": {
+        "fill": "#2b6a94",
+        "cornerRadius": 2
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "P1 \u00b7 06",
+      "x": 1482,
+      "y": 262,
+      "width": 60,
+      "name": "Page 05",
+      "parent": 2,
+      "props": {
+        "fontSize": 12,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#705f49",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "52g",
+      "x": 1646,
+      "y": 258,
+      "width": 72,
+      "name": "Cost 05",
+      "parent": 2,
+      "props": {
+        "fontSize": 16,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#7d4c0e",
+        "textAlign": "right"
+      }
+    }
+  },
+  {
+    "command": "image.place",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_chevron.png",
+      "x": 1539.0,
+      "y": 282,
+      "width": 122,
+      "height": 122,
+      "name": "Medallion Chaser",
+      "parent": 2
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Chevron Chaser",
+      "x": 1482,
+      "y": 412,
+      "width": 236,
+      "name": "Name 05",
+      "parent": 2,
+      "props": {
+        "fontSize": 19,
+        "fontFamily": "Georgia",
+        "fontWeight": 700,
+        "fill": "#1f1914",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 1546,
+      "y": 444,
+      "width": 108,
+      "height": 2,
+      "name": "Rule 05",
+      "parent": 2,
+      "props": {
+        "fill": "#2b6a94"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "ANTI-SWIFT +55% \u00b7 RNG 122",
+      "x": 1480,
+      "y": 454,
+      "width": 240,
+      "name": "Desc 05",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#5a4b39",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "RNG 122 \u00b7 PROJECTILE",
+      "x": 1480,
+      "y": 484,
+      "width": 240,
+      "name": "Meta 05",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 400,
+        "fill": "#7a6a56",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Swift +55%",
+      "x": 1480,
+      "y": 508,
+      "width": 240,
+      "name": "Role 05",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#2c5a50",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 70,
+      "y": 562,
+      "width": 260,
+      "height": 300,
+      "name": "Card 06 Pentagon Pulse",
+      "parent": 2,
+      "props": {
+        "fill": "#f2ead8",
+        "cornerRadius": 10,
+        "stroke": "#9b783c",
+        "strokeWeight": 2
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 80,
+      "y": 572,
+      "width": 44,
+      "height": 5,
+      "name": "Accent 06",
+      "parent": 2,
+      "props": {
+        "fill": "#b35c3a",
+        "cornerRadius": 2
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "P2 \u00b7 01",
+      "x": 82,
+      "y": 580,
+      "width": 60,
+      "name": "Page 06",
+      "parent": 2,
+      "props": {
+        "fontSize": 12,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#705f49",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "80g",
+      "x": 246,
+      "y": 576,
+      "width": 72,
+      "name": "Cost 06",
+      "parent": 2,
+      "props": {
+        "fontSize": 16,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#7d4c0e",
+        "textAlign": "right"
+      }
+    }
+  },
+  {
+    "command": "image.place",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_pulse.png",
+      "x": 139.0,
+      "y": 600,
+      "width": 122,
+      "height": 122,
+      "name": "Medallion Pulse",
+      "parent": 2
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Pentagon Pulse",
+      "x": 82,
+      "y": 730,
+      "width": 236,
+      "name": "Name 06",
+      "parent": 2,
+      "props": {
+        "fontSize": 19,
+        "fontFamily": "Georgia",
+        "fontWeight": 700,
+        "fill": "#1f1914",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 146,
+      "y": 762,
+      "width": 108,
+      "height": 2,
+      "name": "Rule 06",
+      "parent": 2,
+      "props": {
+        "fill": "#b35c3a"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "RADIAL NOVA \u00b7 RNG 105",
+      "x": 80,
+      "y": 772,
+      "width": 240,
+      "name": "Desc 06",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#5a4b39",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "RNG 105 \u00b7 NOVA",
+      "x": 80,
+      "y": 802,
+      "width": 240,
+      "name": "Meta 06",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 400,
+        "fill": "#7a6a56",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Nova",
+      "x": 80,
+      "y": 826,
+      "width": 240,
+      "name": "Role 06",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#2c5a50",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 350,
+      "y": 562,
+      "width": 260,
+      "height": 300,
+      "name": "Card 07 Hexagram Hive",
+      "parent": 2,
+      "props": {
+        "fill": "#f2ead8",
+        "cornerRadius": 10,
+        "stroke": "#9b783c",
+        "strokeWeight": 2
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 360,
+      "y": 572,
+      "width": 44,
+      "height": 5,
+      "name": "Accent 07",
+      "parent": 2,
+      "props": {
+        "fill": "#b35c3a",
+        "cornerRadius": 2
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "P2 \u00b7 02",
+      "x": 362,
+      "y": 580,
+      "width": 60,
+      "name": "Page 07",
+      "parent": 2,
+      "props": {
+        "fontSize": 12,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#705f49",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "104g",
+      "x": 526,
+      "y": 576,
+      "width": 72,
+      "name": "Cost 07",
+      "parent": 2,
+      "props": {
+        "fontSize": 16,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#7d4c0e",
+        "textAlign": "right"
+      }
+    }
+  },
+  {
+    "command": "image.place",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_hive.png",
+      "x": 419.0,
+      "y": 600,
+      "width": 122,
+      "height": 122,
+      "name": "Medallion Hive",
+      "parent": 2
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Hexagram Hive",
+      "x": 362,
+      "y": 730,
+      "width": 236,
+      "name": "Name 07",
+      "parent": 2,
+      "props": {
+        "fontSize": 19,
+        "fontFamily": "Georgia",
+        "fontWeight": 700,
+        "fill": "#1f1914",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 426,
+      "y": 762,
+      "width": 108,
+      "height": 2,
+      "name": "Rule 07",
+      "parent": 2,
+      "props": {
+        "fill": "#b35c3a"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "4-SHARD SPLASH \u00b7 AOE 28",
+      "x": 360,
+      "y": 772,
+      "width": 240,
+      "name": "Desc 07",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#5a4b39",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "RNG 142 \u00b7 PROJECTILE",
+      "x": 360,
+      "y": 802,
+      "width": 240,
+      "name": "Meta 07",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 400,
+        "fill": "#7a6a56",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Splash 28",
+      "x": 360,
+      "y": 826,
+      "width": 240,
+      "name": "Role 07",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#2c5a50",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 630,
+      "y": 562,
+      "width": 260,
+      "height": 300,
+      "name": "Card 08 Heptagon Hammer",
+      "parent": 2,
+      "props": {
+        "fill": "#f2ead8",
+        "cornerRadius": 10,
+        "stroke": "#9b783c",
+        "strokeWeight": 2
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 640,
+      "y": 572,
+      "width": 44,
+      "height": 5,
+      "name": "Accent 08",
+      "parent": 2,
+      "props": {
+        "fill": "#b35c3a",
+        "cornerRadius": 2
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "P2 \u00b7 03",
+      "x": 642,
+      "y": 580,
+      "width": 60,
+      "name": "Page 08",
+      "parent": 2,
+      "props": {
+        "fontSize": 12,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#705f49",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "118g",
+      "x": 806,
+      "y": 576,
+      "width": 72,
+      "name": "Cost 08",
+      "parent": 2,
+      "props": {
+        "fontSize": 16,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#7d4c0e",
+        "textAlign": "right"
+      }
+    }
+  },
+  {
+    "command": "image.place",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_hammer.png",
+      "x": 699.0,
+      "y": 600,
+      "width": 122,
+      "height": 122,
+      "name": "Medallion Hammer",
+      "parent": 2
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Heptagon Hammer",
+      "x": 642,
+      "y": 730,
+      "width": 236,
+      "name": "Name 08",
+      "parent": 2,
+      "props": {
+        "fontSize": 19,
+        "fontFamily": "Georgia",
+        "fontWeight": 700,
+        "fill": "#1f1914",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 706,
+      "y": 762,
+      "width": 108,
+      "height": 2,
+      "name": "Rule 08",
+      "parent": 2,
+      "props": {
+        "fill": "#b35c3a"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "STUN MORTAR \u00b7 AOE 86",
+      "x": 640,
+      "y": 772,
+      "width": 240,
+      "name": "Desc 08",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#5a4b39",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "RNG 132 \u00b7 PROJECTILE",
+      "x": 640,
+      "y": 802,
+      "width": 240,
+      "name": "Meta 08",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 400,
+        "fill": "#7a6a56",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Splash 86",
+      "x": 640,
+      "y": 826,
+      "width": 240,
+      "name": "Role 08",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#2c5a50",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 910,
+      "y": 562,
+      "width": 260,
+      "height": 300,
+      "name": "Card 09 Octagon Obelisk",
+      "parent": 2,
+      "props": {
+        "fill": "#f2ead8",
+        "cornerRadius": 10,
+        "stroke": "#9b783c",
+        "strokeWeight": 2
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 920,
+      "y": 572,
+      "width": 44,
+      "height": 5,
+      "name": "Accent 09",
+      "parent": 2,
+      "props": {
+        "fill": "#b35c3a",
+        "cornerRadius": 2
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "P2 \u00b7 04",
+      "x": 922,
+      "y": 580,
+      "width": 60,
+      "name": "Page 09",
+      "parent": 2,
+      "props": {
+        "fontSize": 12,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#705f49",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "80g",
+      "x": 1086,
+      "y": 576,
+      "width": 72,
+      "name": "Cost 09",
+      "parent": 2,
+      "props": {
+        "fontSize": 16,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#7d4c0e",
+        "textAlign": "right"
+      }
+    }
+  },
+  {
+    "command": "image.place",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_obelisk.png",
+      "x": 979.0,
+      "y": 600,
+      "width": 122,
+      "height": 122,
+      "name": "Medallion Obelisk",
+      "parent": 2
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Octagon Obelisk",
+      "x": 922,
+      "y": 730,
+      "width": 236,
+      "name": "Name 09",
+      "parent": 2,
+      "props": {
+        "fontSize": 19,
+        "fontFamily": "Georgia",
+        "fontWeight": 700,
+        "fill": "#1f1914",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 986,
+      "y": 762,
+      "width": 108,
+      "height": 2,
+      "name": "Rule 09",
+      "parent": 2,
+      "props": {
+        "fill": "#b35c3a"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "AURA +18% DMG \u00b7 RNG 150",
+      "x": 920,
+      "y": 772,
+      "width": 240,
+      "name": "Desc 09",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#5a4b39",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "RNG 150 \u00b7 AURA",
+      "x": 920,
+      "y": 802,
+      "width": 240,
+      "name": "Meta 09",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 400,
+        "fill": "#7a6a56",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Support",
+      "x": 920,
+      "y": 826,
+      "width": 240,
+      "name": "Role 09",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#2c5a50",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 1190,
+      "y": 562,
+      "width": 260,
+      "height": 300,
+      "name": "Card 10 Nonagon Needle",
+      "parent": 2,
+      "props": {
+        "fill": "#f2ead8",
+        "cornerRadius": 10,
+        "stroke": "#9b783c",
+        "strokeWeight": 2
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 1200,
+      "y": 572,
+      "width": 44,
+      "height": 5,
+      "name": "Accent 10",
+      "parent": 2,
+      "props": {
+        "fill": "#b35c3a",
+        "cornerRadius": 2
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "P2 \u00b7 05",
+      "x": 1202,
+      "y": 580,
+      "width": 60,
+      "name": "Page 10",
+      "parent": 2,
+      "props": {
+        "fontSize": 12,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#705f49",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "88g",
+      "x": 1366,
+      "y": 576,
+      "width": 72,
+      "name": "Cost 10",
+      "parent": 2,
+      "props": {
+        "fontSize": 16,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#7d4c0e",
+        "textAlign": "right"
+      }
+    }
+  },
+  {
+    "command": "image.place",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_needle.png",
+      "x": 1259.0,
+      "y": 600,
+      "width": 122,
+      "height": 122,
+      "name": "Medallion Needle",
+      "parent": 2
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Nonagon Needle",
+      "x": 1202,
+      "y": 730,
+      "width": 236,
+      "name": "Name 10",
+      "parent": 2,
+      "props": {
+        "fontSize": 19,
+        "fontFamily": "Georgia",
+        "fontWeight": 700,
+        "fill": "#1f1914",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 1266,
+      "y": 762,
+      "width": 108,
+      "height": 2,
+      "name": "Rule 10",
+      "parent": 2,
+      "props": {
+        "fill": "#b35c3a"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "CRIT 25% x2 \u00b7 RNG 185",
+      "x": 1200,
+      "y": 772,
+      "width": 240,
+      "name": "Desc 10",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#5a4b39",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "RNG 185 \u00b7 PROJECTILE",
+      "x": 1200,
+      "y": 802,
+      "width": 240,
+      "name": "Meta 10",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 400,
+        "fill": "#7a6a56",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Crit 25% x2",
+      "x": 1200,
+      "y": 826,
+      "width": 240,
+      "name": "Role 10",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#2c5a50",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 1470,
+      "y": 562,
+      "width": 260,
+      "height": 300,
+      "name": "Card 11 Decagon Dynamo",
+      "parent": 2,
+      "props": {
+        "fill": "#f2ead8",
+        "cornerRadius": 10,
+        "stroke": "#9b783c",
+        "strokeWeight": 2
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 1480,
+      "y": 572,
+      "width": 44,
+      "height": 5,
+      "name": "Accent 11",
+      "parent": 2,
+      "props": {
+        "fill": "#b35c3a",
+        "cornerRadius": 2
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "P2 \u00b7 06",
+      "x": 1482,
+      "y": 580,
+      "width": 60,
+      "name": "Page 11",
+      "parent": 2,
+      "props": {
+        "fontSize": 12,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#705f49",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "122g",
+      "x": 1646,
+      "y": 576,
+      "width": 72,
+      "name": "Cost 11",
+      "parent": 2,
+      "props": {
+        "fontSize": 16,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#7d4c0e",
+        "textAlign": "right"
+      }
+    }
+  },
+  {
+    "command": "image.place",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_dynamo.png",
+      "x": 1539.0,
+      "y": 600,
+      "width": 122,
+      "height": 122,
+      "name": "Medallion Dynamo",
+      "parent": 2
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Decagon Dynamo",
+      "x": 1482,
+      "y": 730,
+      "width": 236,
+      "name": "Name 11",
+      "parent": 2,
+      "props": {
+        "fontSize": 19,
+        "fontFamily": "Georgia",
+        "fontWeight": 700,
+        "fill": "#1f1914",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 1546,
+      "y": 762,
+      "width": 108,
+      "height": 2,
+      "name": "Rule 11",
+      "parent": 2,
+      "props": {
+        "fill": "#b35c3a"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "CHAIN x4 \u00b7 RNG 160",
+      "x": 1480,
+      "y": 772,
+      "width": 240,
+      "name": "Desc 11",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#5a4b39",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "RNG 160 \u00b7 CHAIN",
+      "x": 1480,
+      "y": 802,
+      "width": 240,
+      "name": "Meta 11",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 400,
+        "fill": "#7a6a56",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Chain x4",
+      "x": 1480,
+      "y": 826,
+      "width": 240,
+      "name": "Role 11",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#2c5a50",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 70,
+      "y": 880,
+      "width": 260,
+      "height": 300,
+      "name": "Card 12 Star Pentagram",
+      "parent": 2,
+      "props": {
+        "fill": "#f2ead8",
+        "cornerRadius": 10,
+        "stroke": "#9b783c",
+        "strokeWeight": 2
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 80,
+      "y": 890,
+      "width": 44,
+      "height": 5,
+      "name": "Accent 12",
+      "parent": 2,
+      "props": {
+        "fill": "#a6345a",
+        "cornerRadius": 2
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "P3 \u00b7 01",
+      "x": 82,
+      "y": 898,
+      "width": 60,
+      "name": "Page 12",
+      "parent": 2,
+      "props": {
+        "fontSize": 12,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#705f49",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "108g",
+      "x": 246,
+      "y": 894,
+      "width": 72,
+      "name": "Cost 12",
+      "parent": 2,
+      "props": {
+        "fontSize": 16,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#7d4c0e",
+        "textAlign": "right"
+      }
+    }
+  },
+  {
+    "command": "image.place",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_pentagram.png",
+      "x": 139.0,
+      "y": 918,
+      "width": 122,
+      "height": 122,
+      "name": "Medallion Pentagram",
+      "parent": 2
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Star Pentagram",
+      "x": 82,
+      "y": 1048,
+      "width": 236,
+      "name": "Name 12",
+      "parent": 2,
+      "props": {
+        "fontSize": 19,
+        "fontFamily": "Georgia",
+        "fontWeight": 700,
+        "fill": "#1f1914",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 146,
+      "y": 1080,
+      "width": 108,
+      "height": 2,
+      "name": "Rule 12",
+      "parent": 2,
+      "props": {
+        "fill": "#a6345a"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "MARK BEAM +18% \u00b7 RNG 210",
+      "x": 80,
+      "y": 1090,
+      "width": 240,
+      "name": "Desc 12",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#5a4b39",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "RNG 210 \u00b7 BEAM",
+      "x": 80,
+      "y": 1120,
+      "width": 240,
+      "name": "Meta 12",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 400,
+        "fill": "#7a6a56",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Pierce Beam",
+      "x": 80,
+      "y": 1144,
+      "width": 240,
+      "name": "Role 12",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#2c5a50",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 350,
+      "y": 880,
+      "width": 260,
+      "height": 300,
+      "name": "Card 13 Cross Cardinal",
+      "parent": 2,
+      "props": {
+        "fill": "#f2ead8",
+        "cornerRadius": 10,
+        "stroke": "#9b783c",
+        "strokeWeight": 2
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 360,
+      "y": 890,
+      "width": 44,
+      "height": 5,
+      "name": "Accent 13",
+      "parent": 2,
+      "props": {
+        "fill": "#a6345a",
+        "cornerRadius": 2
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "P3 \u00b7 02",
+      "x": 362,
+      "y": 898,
+      "width": 60,
+      "name": "Page 13",
+      "parent": 2,
+      "props": {
+        "fontSize": 12,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#705f49",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "78g",
+      "x": 526,
+      "y": 894,
+      "width": 72,
+      "name": "Cost 13",
+      "parent": 2,
+      "props": {
+        "fontSize": 16,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#7d4c0e",
+        "textAlign": "right"
+      }
+    }
+  },
+  {
+    "command": "image.place",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_cardinal.png",
+      "x": 419.0,
+      "y": 918,
+      "width": 122,
+      "height": 122,
+      "name": "Medallion Cardinal",
+      "parent": 2
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Cross Cardinal",
+      "x": 362,
+      "y": 1048,
+      "width": 236,
+      "name": "Name 13",
+      "parent": 2,
+      "props": {
+        "fontSize": 19,
+        "fontFamily": "Georgia",
+        "fontWeight": 700,
+        "fill": "#1f1914",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 426,
+      "y": 1080,
+      "width": 108,
+      "height": 2,
+      "name": "Rule 13",
+      "parent": 2,
+      "props": {
+        "fill": "#a6345a"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "AURA +15% HASTE \u00b7 RNG 138",
+      "x": 360,
+      "y": 1090,
+      "width": 240,
+      "name": "Desc 13",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#5a4b39",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "RNG 138 \u00b7 AURA",
+      "x": 360,
+      "y": 1120,
+      "width": 240,
+      "name": "Meta 13",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 400,
+        "fill": "#7a6a56",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Support",
+      "x": 360,
+      "y": 1144,
+      "width": 240,
+      "name": "Role 13",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#2c5a50",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 630,
+      "y": 880,
+      "width": 260,
+      "height": 300,
+      "name": "Card 14 Crescent Reaper",
+      "parent": 2,
+      "props": {
+        "fill": "#f2ead8",
+        "cornerRadius": 10,
+        "stroke": "#9b783c",
+        "strokeWeight": 2
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 640,
+      "y": 890,
+      "width": 44,
+      "height": 5,
+      "name": "Accent 14",
+      "parent": 2,
+      "props": {
+        "fill": "#a6345a",
+        "cornerRadius": 2
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "P3 \u00b7 03",
+      "x": 642,
+      "y": 898,
+      "width": 60,
+      "name": "Page 14",
+      "parent": 2,
+      "props": {
+        "fontSize": 12,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#705f49",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "86g",
+      "x": 806,
+      "y": 894,
+      "width": 72,
+      "name": "Cost 14",
+      "parent": 2,
+      "props": {
+        "fontSize": 16,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#7d4c0e",
+        "textAlign": "right"
+      }
+    }
+  },
+  {
+    "command": "image.place",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_reaper.png",
+      "x": 699.0,
+      "y": 918,
+      "width": 122,
+      "height": 122,
+      "name": "Medallion Reaper",
+      "parent": 2
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Crescent Reaper",
+      "x": 642,
+      "y": 1048,
+      "width": 236,
+      "name": "Name 14",
+      "parent": 2,
+      "props": {
+        "fontSize": 19,
+        "fontFamily": "Georgia",
+        "fontWeight": 700,
+        "fill": "#1f1914",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 706,
+      "y": 1080,
+      "width": 108,
+      "height": 2,
+      "name": "Rule 14",
+      "parent": 2,
+      "props": {
+        "fill": "#a6345a"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "EXECUTE +90% \u00b7 RNG 152",
+      "x": 640,
+      "y": 1090,
+      "width": 240,
+      "name": "Desc 14",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#5a4b39",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "RNG 152 \u00b7 PROJECTILE",
+      "x": 640,
+      "y": 1120,
+      "width": 240,
+      "name": "Meta 14",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 400,
+        "fill": "#7a6a56",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Execute +90%",
+      "x": 640,
+      "y": 1144,
+      "width": 240,
+      "name": "Role 14",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#2c5a50",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 910,
+      "y": 880,
+      "width": 260,
+      "height": 300,
+      "name": "Card 15 Trapezoid Tar",
+      "parent": 2,
+      "props": {
+        "fill": "#f2ead8",
+        "cornerRadius": 10,
+        "stroke": "#9b783c",
+        "strokeWeight": 2
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 920,
+      "y": 890,
+      "width": 44,
+      "height": 5,
+      "name": "Accent 15",
+      "parent": 2,
+      "props": {
+        "fill": "#a6345a",
+        "cornerRadius": 2
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "P3 \u00b7 04",
+      "x": 922,
+      "y": 898,
+      "width": 60,
+      "name": "Page 15",
+      "parent": 2,
+      "props": {
+        "fontSize": 12,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#705f49",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "72g",
+      "x": 1086,
+      "y": 894,
+      "width": 72,
+      "name": "Cost 15",
+      "parent": 2,
+      "props": {
+        "fontSize": 16,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#7d4c0e",
+        "textAlign": "right"
+      }
+    }
+  },
+  {
+    "command": "image.place",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_tar.png",
+      "x": 979.0,
+      "y": 918,
+      "width": 122,
+      "height": 122,
+      "name": "Medallion Tar",
+      "parent": 2
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Trapezoid Tar",
+      "x": 922,
+      "y": 1048,
+      "width": 236,
+      "name": "Name 15",
+      "parent": 2,
+      "props": {
+        "fontSize": 19,
+        "fontFamily": "Georgia",
+        "fontWeight": 700,
+        "fill": "#1f1914",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 986,
+      "y": 1080,
+      "width": 108,
+      "height": 2,
+      "name": "Rule 15",
+      "parent": 2,
+      "props": {
+        "fill": "#a6345a"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "TAR SLOW 58% \u00b7 AOE 62",
+      "x": 920,
+      "y": 1090,
+      "width": 240,
+      "name": "Desc 15",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#5a4b39",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "RNG 118 \u00b7 PROJECTILE",
+      "x": 920,
+      "y": 1120,
+      "width": 240,
+      "name": "Meta 15",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 400,
+        "fill": "#7a6a56",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Splash 62",
+      "x": 920,
+      "y": 1144,
+      "width": 240,
+      "name": "Role 15",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#2c5a50",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 1190,
+      "y": 880,
+      "width": 260,
+      "height": 300,
+      "name": "Card 16 Rhombus Ricochet",
+      "parent": 2,
+      "props": {
+        "fill": "#f2ead8",
+        "cornerRadius": 10,
+        "stroke": "#9b783c",
+        "strokeWeight": 2
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 1200,
+      "y": 890,
+      "width": 44,
+      "height": 5,
+      "name": "Accent 16",
+      "parent": 2,
+      "props": {
+        "fill": "#a6345a",
+        "cornerRadius": 2
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "P3 \u00b7 05",
+      "x": 1202,
+      "y": 898,
+      "width": 60,
+      "name": "Page 16",
+      "parent": 2,
+      "props": {
+        "fontSize": 12,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#705f49",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "94g",
+      "x": 1366,
+      "y": 894,
+      "width": 72,
+      "name": "Cost 16",
+      "parent": 2,
+      "props": {
+        "fontSize": 16,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#7d4c0e",
+        "textAlign": "right"
+      }
+    }
+  },
+  {
+    "command": "image.place",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_ricochet.png",
+      "x": 1259.0,
+      "y": 918,
+      "width": 122,
+      "height": 122,
+      "name": "Medallion Ricochet",
+      "parent": 2
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Rhombus Ricochet",
+      "x": 1202,
+      "y": 1048,
+      "width": 236,
+      "name": "Name 16",
+      "parent": 2,
+      "props": {
+        "fontSize": 19,
+        "fontFamily": "Georgia",
+        "fontWeight": 700,
+        "fill": "#1f1914",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 1266,
+      "y": 1080,
+      "width": 108,
+      "height": 2,
+      "name": "Rule 16",
+      "parent": 2,
+      "props": {
+        "fill": "#a6345a"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "CHAIN x3 NO FALL \u00b7 RNG 128",
+      "x": 1200,
+      "y": 1090,
+      "width": 240,
+      "name": "Desc 16",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#5a4b39",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "RNG 128 \u00b7 CHAIN",
+      "x": 1200,
+      "y": 1120,
+      "width": 240,
+      "name": "Meta 16",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 400,
+        "fill": "#7a6a56",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Chain x3",
+      "x": 1200,
+      "y": 1144,
+      "width": 240,
+      "name": "Role 16",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#2c5a50",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 1470,
+      "y": 880,
+      "width": 260,
+      "height": 300,
+      "name": "Card 17 Parallelogram Piercer",
+      "parent": 2,
+      "props": {
+        "fill": "#f2ead8",
+        "cornerRadius": 10,
+        "stroke": "#9b783c",
+        "strokeWeight": 2
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 1480,
+      "y": 890,
+      "width": 44,
+      "height": 5,
+      "name": "Accent 17",
+      "parent": 2,
+      "props": {
+        "fill": "#a6345a",
+        "cornerRadius": 2
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "P3 \u00b7 06",
+      "x": 1482,
+      "y": 898,
+      "width": 60,
+      "name": "Page 17",
+      "parent": 2,
+      "props": {
+        "fontSize": 12,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#705f49",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "90g",
+      "x": 1646,
+      "y": 894,
+      "width": 72,
+      "name": "Cost 17",
+      "parent": 2,
+      "props": {
+        "fontSize": 16,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#7d4c0e",
+        "textAlign": "right"
+      }
+    }
+  },
+  {
+    "command": "image.place",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_piercer.png",
+      "x": 1539.0,
+      "y": 918,
+      "width": 122,
+      "height": 122,
+      "name": "Medallion Piercer",
+      "parent": 2
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Parallelogram Piercer",
+      "x": 1482,
+      "y": 1048,
+      "width": 236,
+      "name": "Name 17",
+      "parent": 2,
+      "props": {
+        "fontSize": 19,
+        "fontFamily": "Georgia",
+        "fontWeight": 700,
+        "fill": "#1f1914",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 1546,
+      "y": 1080,
+      "width": 108,
+      "height": 2,
+      "name": "Rule 17",
+      "parent": 2,
+      "props": {
+        "fill": "#a6345a"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "PIERCE RAIL \u00b7 RNG 178",
+      "x": 1480,
+      "y": 1090,
+      "width": 240,
+      "name": "Desc 17",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#5a4b39",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "RNG 178 \u00b7 BEAM",
+      "x": 1480,
+      "y": 1120,
+      "width": 240,
+      "name": "Meta 17",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 400,
+        "fill": "#7a6a56",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Pierce Beam",
+      "x": 1480,
+      "y": 1144,
+      "width": 240,
+      "name": "Role 17",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#2c5a50",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 70,
+      "y": 1198,
+      "width": 260,
+      "height": 300,
+      "name": "Card 18 Arrow Ballista",
+      "parent": 2,
+      "props": {
+        "fill": "#f2ead8",
+        "cornerRadius": 10,
+        "stroke": "#9b783c",
+        "strokeWeight": 2
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 80,
+      "y": 1208,
+      "width": 44,
+      "height": 5,
+      "name": "Accent 18",
+      "parent": 2,
+      "props": {
+        "fill": "#3d6f78",
+        "cornerRadius": 2
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "P4 \u00b7 01",
+      "x": 82,
+      "y": 1216,
+      "width": 60,
+      "name": "Page 18",
+      "parent": 2,
+      "props": {
+        "fontSize": 12,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#705f49",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "112g",
+      "x": 246,
+      "y": 1212,
+      "width": 72,
+      "name": "Cost 18",
+      "parent": 2,
+      "props": {
+        "fontSize": 16,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#7d4c0e",
+        "textAlign": "right"
+      }
+    }
+  },
+  {
+    "command": "image.place",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_ballista.png",
+      "x": 139.0,
+      "y": 1236,
+      "width": 122,
+      "height": 122,
+      "name": "Medallion Ballista",
+      "parent": 2
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Arrow Ballista",
+      "x": 82,
+      "y": 1366,
+      "width": 236,
+      "name": "Name 18",
+      "parent": 2,
+      "props": {
+        "fontSize": 19,
+        "fontFamily": "Georgia",
+        "fontWeight": 700,
+        "fill": "#1f1914",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 146,
+      "y": 1398,
+      "width": 108,
+      "height": 2,
+      "name": "Rule 18",
+      "parent": 2,
+      "props": {
+        "fill": "#3d6f78"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "BOSS +65% \u00b7 RNG 225",
+      "x": 80,
+      "y": 1408,
+      "width": 240,
+      "name": "Desc 18",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#5a4b39",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "RNG 225 \u00b7 PROJECTILE",
+      "x": 80,
+      "y": 1438,
+      "width": 240,
+      "name": "Meta 18",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 400,
+        "fill": "#7a6a56",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Boss +65%",
+      "x": 80,
+      "y": 1462,
+      "width": 240,
+      "name": "Role 18",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#2c5a50",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 350,
+      "y": 1198,
+      "width": 260,
+      "height": 300,
+      "name": "Card 19 Oval Overwatch",
+      "parent": 2,
+      "props": {
+        "fill": "#f2ead8",
+        "cornerRadius": 10,
+        "stroke": "#9b783c",
+        "strokeWeight": 2
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 360,
+      "y": 1208,
+      "width": 44,
+      "height": 5,
+      "name": "Accent 19",
+      "parent": 2,
+      "props": {
+        "fill": "#3d6f78",
+        "cornerRadius": 2
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "P4 \u00b7 02",
+      "x": 362,
+      "y": 1216,
+      "width": 60,
+      "name": "Page 19",
+      "parent": 2,
+      "props": {
+        "fontSize": 12,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#705f49",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "96g",
+      "x": 526,
+      "y": 1212,
+      "width": 72,
+      "name": "Cost 19",
+      "parent": 2,
+      "props": {
+        "fontSize": 16,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#7d4c0e",
+        "textAlign": "right"
+      }
+    }
+  },
+  {
+    "command": "image.place",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_overwatch.png",
+      "x": 419.0,
+      "y": 1236,
+      "width": 122,
+      "height": 122,
+      "name": "Medallion Overwatch",
+      "parent": 2
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Oval Overwatch",
+      "x": 362,
+      "y": 1366,
+      "width": 236,
+      "name": "Name 19",
+      "parent": 2,
+      "props": {
+        "fontSize": 19,
+        "fontFamily": "Georgia",
+        "fontWeight": 700,
+        "fill": "#1f1914",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 426,
+      "y": 1398,
+      "width": 108,
+      "height": 2,
+      "name": "Rule 19",
+      "parent": 2,
+      "props": {
+        "fill": "#3d6f78"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "MARK +20% \u00b7 RNG 205",
+      "x": 360,
+      "y": 1408,
+      "width": 240,
+      "name": "Desc 19",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#5a4b39",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "RNG 205 \u00b7 PROJECTILE",
+      "x": 360,
+      "y": 1438,
+      "width": 240,
+      "name": "Meta 19",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 400,
+        "fill": "#7a6a56",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Mark +20%",
+      "x": 360,
+      "y": 1462,
+      "width": 240,
+      "name": "Role 19",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#2c5a50",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 630,
+      "y": 1198,
+      "width": 260,
+      "height": 300,
+      "name": "Card 20 Teardrop Toxin",
+      "parent": 2,
+      "props": {
+        "fill": "#f2ead8",
+        "cornerRadius": 10,
+        "stroke": "#9b783c",
+        "strokeWeight": 2
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 640,
+      "y": 1208,
+      "width": 44,
+      "height": 5,
+      "name": "Accent 20",
+      "parent": 2,
+      "props": {
+        "fill": "#3d6f78",
+        "cornerRadius": 2
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "P4 \u00b7 03",
+      "x": 642,
+      "y": 1216,
+      "width": 60,
+      "name": "Page 20",
+      "parent": 2,
+      "props": {
+        "fontSize": 12,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#705f49",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "62g",
+      "x": 806,
+      "y": 1212,
+      "width": 72,
+      "name": "Cost 20",
+      "parent": 2,
+      "props": {
+        "fontSize": 16,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#7d4c0e",
+        "textAlign": "right"
+      }
+    }
+  },
+  {
+    "command": "image.place",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_toxin.png",
+      "x": 699.0,
+      "y": 1236,
+      "width": 122,
+      "height": 122,
+      "name": "Medallion Toxin",
+      "parent": 2
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Teardrop Toxin",
+      "x": 642,
+      "y": 1366,
+      "width": 236,
+      "name": "Name 20",
+      "parent": 2,
+      "props": {
+        "fontSize": 19,
+        "fontFamily": "Georgia",
+        "fontWeight": 700,
+        "fill": "#1f1914",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 706,
+      "y": 1398,
+      "width": 108,
+      "height": 2,
+      "name": "Rule 20",
+      "parent": 2,
+      "props": {
+        "fill": "#3d6f78"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "TOXIN 20/s \u00b7 RNG 136",
+      "x": 640,
+      "y": 1408,
+      "width": 240,
+      "name": "Desc 20",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#5a4b39",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "RNG 136 \u00b7 PROJECTILE",
+      "x": 640,
+      "y": 1438,
+      "width": 240,
+      "name": "Meta 20",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 400,
+        "fill": "#7a6a56",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Burn 20/s",
+      "x": 640,
+      "y": 1462,
+      "width": 240,
+      "name": "Role 20",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#2c5a50",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 910,
+      "y": 1198,
+      "width": 260,
+      "height": 300,
+      "name": "Card 21 Spiral Vortex",
+      "parent": 2,
+      "props": {
+        "fill": "#f2ead8",
+        "cornerRadius": 10,
+        "stroke": "#9b783c",
+        "strokeWeight": 2
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 920,
+      "y": 1208,
+      "width": 44,
+      "height": 5,
+      "name": "Accent 21",
+      "parent": 2,
+      "props": {
+        "fill": "#3d6f78",
+        "cornerRadius": 2
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "P4 \u00b7 04",
+      "x": 922,
+      "y": 1216,
+      "width": 60,
+      "name": "Page 21",
+      "parent": 2,
+      "props": {
+        "fontSize": 12,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#705f49",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "105g",
+      "x": 1086,
+      "y": 1212,
+      "width": 72,
+      "name": "Cost 21",
+      "parent": 2,
+      "props": {
+        "fontSize": 16,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#7d4c0e",
+        "textAlign": "right"
+      }
+    }
+  },
+  {
+    "command": "image.place",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_vortex.png",
+      "x": 979.0,
+      "y": 1236,
+      "width": 122,
+      "height": 122,
+      "name": "Medallion Vortex",
+      "parent": 2
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Spiral Vortex",
+      "x": 922,
+      "y": 1366,
+      "width": 236,
+      "name": "Name 21",
+      "parent": 2,
+      "props": {
+        "fontSize": 19,
+        "fontFamily": "Georgia",
+        "fontWeight": 700,
+        "fill": "#1f1914",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 986,
+      "y": 1398,
+      "width": 108,
+      "height": 2,
+      "name": "Rule 21",
+      "parent": 2,
+      "props": {
+        "fill": "#3d6f78"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "VORTEX SLOW 54% \u00b7 RNG 118",
+      "x": 920,
+      "y": 1408,
+      "width": 240,
+      "name": "Desc 21",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#5a4b39",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "RNG 118 \u00b7 NOVA",
+      "x": 920,
+      "y": 1438,
+      "width": 240,
+      "name": "Meta 21",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 400,
+        "fill": "#7a6a56",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Nova",
+      "x": 920,
+      "y": 1462,
+      "width": 240,
+      "name": "Role 21",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#2c5a50",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 1190,
+      "y": 1198,
+      "width": 260,
+      "height": 300,
+      "name": "Card 22 Ring Compass",
+      "parent": 2,
+      "props": {
+        "fill": "#f2ead8",
+        "cornerRadius": 10,
+        "stroke": "#9b783c",
+        "strokeWeight": 2
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 1200,
+      "y": 1208,
+      "width": 44,
+      "height": 5,
+      "name": "Accent 22",
+      "parent": 2,
+      "props": {
+        "fill": "#3d6f78",
+        "cornerRadius": 2
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "P4 \u00b7 05",
+      "x": 1202,
+      "y": 1216,
+      "width": 60,
+      "name": "Page 22",
+      "parent": 2,
+      "props": {
+        "fontSize": 12,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#705f49",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "72g",
+      "x": 1366,
+      "y": 1212,
+      "width": 72,
+      "name": "Cost 22",
+      "parent": 2,
+      "props": {
+        "fontSize": 16,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#7d4c0e",
+        "textAlign": "right"
+      }
+    }
+  },
+  {
+    "command": "image.place",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_compass.png",
+      "x": 1259.0,
+      "y": 1236,
+      "width": 122,
+      "height": 122,
+      "name": "Medallion Compass",
+      "parent": 2
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Ring Compass",
+      "x": 1202,
+      "y": 1366,
+      "width": 236,
+      "name": "Name 22",
+      "parent": 2,
+      "props": {
+        "fontSize": 19,
+        "fontFamily": "Georgia",
+        "fontWeight": 700,
+        "fill": "#1f1914",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 1266,
+      "y": 1398,
+      "width": 108,
+      "height": 2,
+      "name": "Rule 22",
+      "parent": 2,
+      "props": {
+        "fill": "#3d6f78"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "AURA +22% RNG \u00b7 RNG 165",
+      "x": 1200,
+      "y": 1408,
+      "width": 240,
+      "name": "Desc 22",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#5a4b39",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "RNG 165 \u00b7 AURA",
+      "x": 1200,
+      "y": 1438,
+      "width": 240,
+      "name": "Meta 22",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 400,
+        "fill": "#7a6a56",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Support",
+      "x": 1200,
+      "y": 1462,
+      "width": 240,
+      "name": "Role 22",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#2c5a50",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 1470,
+      "y": 1198,
+      "width": 260,
+      "height": 300,
+      "name": "Card 23 Shield Aegis",
+      "parent": 2,
+      "props": {
+        "fill": "#f2ead8",
+        "cornerRadius": 10,
+        "stroke": "#9b783c",
+        "strokeWeight": 2
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 1480,
+      "y": 1208,
+      "width": 44,
+      "height": 5,
+      "name": "Accent 23",
+      "parent": 2,
+      "props": {
+        "fill": "#3d6f78",
+        "cornerRadius": 2
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "P4 \u00b7 06",
+      "x": 1482,
+      "y": 1216,
+      "width": 60,
+      "name": "Page 23",
+      "parent": 2,
+      "props": {
+        "fontSize": 12,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#705f49",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "118g",
+      "x": 1646,
+      "y": 1212,
+      "width": 72,
+      "name": "Cost 23",
+      "parent": 2,
+      "props": {
+        "fontSize": 16,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#7d4c0e",
+        "textAlign": "right"
+      }
+    }
+  },
+  {
+    "command": "image.place",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_aegis.png",
+      "x": 1539.0,
+      "y": 1236,
+      "width": 122,
+      "height": 122,
+      "name": "Medallion Aegis",
+      "parent": 2
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Shield Aegis",
+      "x": 1482,
+      "y": 1366,
+      "width": 236,
+      "name": "Name 23",
+      "parent": 2,
+      "props": {
+        "fontSize": 19,
+        "fontFamily": "Georgia",
+        "fontWeight": 700,
+        "fill": "#1f1914",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 1546,
+      "y": 1398,
+      "width": 108,
+      "height": 2,
+      "name": "Rule 23",
+      "parent": 2,
+      "props": {
+        "fill": "#3d6f78"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "AURA +12%D +9%H \u00b7 RNG 155",
+      "x": 1480,
+      "y": 1408,
+      "width": 240,
+      "name": "Desc 23",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#5a4b39",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "RNG 155 \u00b7 AURA",
+      "x": 1480,
+      "y": 1438,
+      "width": 240,
+      "name": "Meta 23",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 400,
+        "fill": "#7a6a56",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Support",
+      "x": 1480,
+      "y": 1462,
+      "width": 240,
+      "name": "Role 23",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#2c5a50",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 70,
+      "y": 1516,
+      "width": 260,
+      "height": 300,
+      "name": "Card 24 Hendecagon Hydra",
+      "parent": 2,
+      "props": {
+        "fill": "#f2ead8",
+        "cornerRadius": 10,
+        "stroke": "#9b783c",
+        "strokeWeight": 2
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 80,
+      "y": 1526,
+      "width": 44,
+      "height": 5,
+      "name": "Accent 24",
+      "parent": 2,
+      "props": {
+        "fill": "#7d4f9e",
+        "cornerRadius": 2
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "P5 \u00b7 01",
+      "x": 82,
+      "y": 1534,
+      "width": 60,
+      "name": "Page 24",
+      "parent": 2,
+      "props": {
+        "fontSize": 12,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#705f49",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "150g",
+      "x": 246,
+      "y": 1530,
+      "width": 72,
+      "name": "Cost 24",
+      "parent": 2,
+      "props": {
+        "fontSize": 16,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#7d4c0e",
+        "textAlign": "right"
+      }
+    }
+  },
+  {
+    "command": "image.place",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_hydra.png",
+      "x": 139.0,
+      "y": 1554,
+      "width": 122,
+      "height": 122,
+      "name": "Medallion Hydra",
+      "parent": 2
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Hendecagon Hydra",
+      "x": 82,
+      "y": 1684,
+      "width": 236,
+      "name": "Name 24",
+      "parent": 2,
+      "props": {
+        "fontSize": 19,
+        "fontFamily": "Georgia",
+        "fontWeight": 700,
+        "fill": "#1f1914",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 146,
+      "y": 1716,
+      "width": 108,
+      "height": 2,
+      "name": "Rule 24",
+      "parent": 2,
+      "props": {
+        "fill": "#7d4f9e"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "CHAIN x6 \u00b7 RNG 170",
+      "x": 80,
+      "y": 1726,
+      "width": 240,
+      "name": "Desc 24",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#5a4b39",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "RNG 170 \u00b7 CHAIN",
+      "x": 80,
+      "y": 1756,
+      "width": 240,
+      "name": "Meta 24",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 400,
+        "fill": "#7a6a56",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Chain x6",
+      "x": 80,
+      "y": 1780,
+      "width": 240,
+      "name": "Role 24",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#2c5a50",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 350,
+      "y": 1516,
+      "width": 260,
+      "height": 300,
+      "name": "Card 25 Dodecagon Dirge",
+      "parent": 2,
+      "props": {
+        "fill": "#f2ead8",
+        "cornerRadius": 10,
+        "stroke": "#9b783c",
+        "strokeWeight": 2
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 360,
+      "y": 1526,
+      "width": 44,
+      "height": 5,
+      "name": "Accent 25",
+      "parent": 2,
+      "props": {
+        "fill": "#7d4f9e",
+        "cornerRadius": 2
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "P5 \u00b7 02",
+      "x": 362,
+      "y": 1534,
+      "width": 60,
+      "name": "Page 25",
+      "parent": 2,
+      "props": {
+        "fontSize": 12,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#705f49",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "155g",
+      "x": 526,
+      "y": 1530,
+      "width": 72,
+      "name": "Cost 25",
+      "parent": 2,
+      "props": {
+        "fontSize": 16,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#7d4c0e",
+        "textAlign": "right"
+      }
+    }
+  },
+  {
+    "command": "image.place",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_dirge.png",
+      "x": 419.0,
+      "y": 1554,
+      "width": 122,
+      "height": 122,
+      "name": "Medallion Dirge",
+      "parent": 2
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Dodecagon Dirge",
+      "x": 362,
+      "y": 1684,
+      "width": 236,
+      "name": "Name 25",
+      "parent": 2,
+      "props": {
+        "fontSize": 19,
+        "fontFamily": "Georgia",
+        "fontWeight": 700,
+        "fill": "#1f1914",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 426,
+      "y": 1716,
+      "width": 108,
+      "height": 2,
+      "name": "Rule 25",
+      "parent": 2,
+      "props": {
+        "fill": "#7d4f9e"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "DIRGE NOVA +SLOW \u00b7 RNG 140",
+      "x": 360,
+      "y": 1726,
+      "width": 240,
+      "name": "Desc 25",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#5a4b39",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "RNG 140 \u00b7 NOVA",
+      "x": 360,
+      "y": 1756,
+      "width": 240,
+      "name": "Meta 25",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 400,
+        "fill": "#7a6a56",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Nova",
+      "x": 360,
+      "y": 1780,
+      "width": 240,
+      "name": "Role 25",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#2c5a50",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 630,
+      "y": 1516,
+      "width": 260,
+      "height": 300,
+      "name": "Card 26 Heptagram Hail",
+      "parent": 2,
+      "props": {
+        "fill": "#f2ead8",
+        "cornerRadius": 10,
+        "stroke": "#9b783c",
+        "strokeWeight": 2
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 640,
+      "y": 1526,
+      "width": 44,
+      "height": 5,
+      "name": "Accent 26",
+      "parent": 2,
+      "props": {
+        "fill": "#7d4f9e",
+        "cornerRadius": 2
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "P5 \u00b7 03",
+      "x": 642,
+      "y": 1534,
+      "width": 60,
+      "name": "Page 26",
+      "parent": 2,
+      "props": {
+        "fontSize": 12,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#705f49",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "108g",
+      "x": 806,
+      "y": 1530,
+      "width": 72,
+      "name": "Cost 26",
+      "parent": 2,
+      "props": {
+        "fontSize": 16,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#7d4c0e",
+        "textAlign": "right"
+      }
+    }
+  },
+  {
+    "command": "image.place",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_hail.png",
+      "x": 699.0,
+      "y": 1554,
+      "width": 122,
+      "height": 122,
+      "name": "Medallion Hail",
+      "parent": 2
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Heptagram Hail",
+      "x": 642,
+      "y": 1684,
+      "width": 236,
+      "name": "Name 26",
+      "parent": 2,
+      "props": {
+        "fontSize": 19,
+        "fontFamily": "Georgia",
+        "fontWeight": 700,
+        "fill": "#1f1914",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 706,
+      "y": 1716,
+      "width": 108,
+      "height": 2,
+      "name": "Rule 26",
+      "parent": 2,
+      "props": {
+        "fill": "#7d4f9e"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "FREEZE MORTAR \u00b7 AOE 60",
+      "x": 640,
+      "y": 1726,
+      "width": 240,
+      "name": "Desc 26",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#5a4b39",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "RNG 146 \u00b7 PROJECTILE",
+      "x": 640,
+      "y": 1756,
+      "width": 240,
+      "name": "Meta 26",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 400,
+        "fill": "#7a6a56",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Splash 60",
+      "x": 640,
+      "y": 1780,
+      "width": 240,
+      "name": "Role 26",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#2c5a50",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 910,
+      "y": 1516,
+      "width": 260,
+      "height": 300,
+      "name": "Card 27 Octagram Overdrive",
+      "parent": 2,
+      "props": {
+        "fill": "#f2ead8",
+        "cornerRadius": 10,
+        "stroke": "#9b783c",
+        "strokeWeight": 2
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 920,
+      "y": 1526,
+      "width": 44,
+      "height": 5,
+      "name": "Accent 27",
+      "parent": 2,
+      "props": {
+        "fill": "#7d4f9e",
+        "cornerRadius": 2
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "P5 \u00b7 04",
+      "x": 922,
+      "y": 1534,
+      "width": 60,
+      "name": "Page 27",
+      "parent": 2,
+      "props": {
+        "fontSize": 12,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#705f49",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "168g",
+      "x": 1086,
+      "y": 1530,
+      "width": 72,
+      "name": "Cost 27",
+      "parent": 2,
+      "props": {
+        "fontSize": 16,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#7d4c0e",
+        "textAlign": "right"
+      }
+    }
+  },
+  {
+    "command": "image.place",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_overdrive.png",
+      "x": 979.0,
+      "y": 1554,
+      "width": 122,
+      "height": 122,
+      "name": "Medallion Overdrive",
+      "parent": 2
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Octagram Overdrive",
+      "x": 922,
+      "y": 1684,
+      "width": 236,
+      "name": "Name 27",
+      "parent": 2,
+      "props": {
+        "fontSize": 19,
+        "fontFamily": "Georgia",
+        "fontWeight": 700,
+        "fill": "#1f1914",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 986,
+      "y": 1716,
+      "width": 108,
+      "height": 2,
+      "name": "Rule 27",
+      "parent": 2,
+      "props": {
+        "fill": "#7d4f9e"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "OVERDRIVE CRIT \u00b7 RNG 195",
+      "x": 920,
+      "y": 1726,
+      "width": 240,
+      "name": "Desc 27",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#5a4b39",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "RNG 195 \u00b7 PROJECTILE",
+      "x": 920,
+      "y": 1756,
+      "width": 240,
+      "name": "Meta 27",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 400,
+        "fill": "#7a6a56",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Crit 20% x2.2",
+      "x": 920,
+      "y": 1780,
+      "width": 240,
+      "name": "Role 27",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#2c5a50",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 1190,
+      "y": 1516,
+      "width": 260,
+      "height": 300,
+      "name": "Card 28 Enneagram Echo",
+      "parent": 2,
+      "props": {
+        "fill": "#f2ead8",
+        "cornerRadius": 10,
+        "stroke": "#9b783c",
+        "strokeWeight": 2
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 1200,
+      "y": 1526,
+      "width": 44,
+      "height": 5,
+      "name": "Accent 28",
+      "parent": 2,
+      "props": {
+        "fill": "#7d4f9e",
+        "cornerRadius": 2
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "P5 \u00b7 05",
+      "x": 1202,
+      "y": 1534,
+      "width": 60,
+      "name": "Page 28",
+      "parent": 2,
+      "props": {
+        "fontSize": 12,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#705f49",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "134g",
+      "x": 1366,
+      "y": 1530,
+      "width": 72,
+      "name": "Cost 28",
+      "parent": 2,
+      "props": {
+        "fontSize": 16,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#7d4c0e",
+        "textAlign": "right"
+      }
+    }
+  },
+  {
+    "command": "image.place",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_echo.png",
+      "x": 1259.0,
+      "y": 1554,
+      "width": 122,
+      "height": 122,
+      "name": "Medallion Echo",
+      "parent": 2
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Enneagram Echo",
+      "x": 1202,
+      "y": 1684,
+      "width": 236,
+      "name": "Name 28",
+      "parent": 2,
+      "props": {
+        "fontSize": 19,
+        "fontFamily": "Georgia",
+        "fontWeight": 700,
+        "fill": "#1f1914",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 1266,
+      "y": 1716,
+      "width": 108,
+      "height": 2,
+      "name": "Rule 28",
+      "parent": 2,
+      "props": {
+        "fill": "#7d4f9e"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "2-SHARD ECHO \u00b7 AOE 38",
+      "x": 1200,
+      "y": 1726,
+      "width": 240,
+      "name": "Desc 28",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#5a4b39",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "RNG 158 \u00b7 PROJECTILE",
+      "x": 1200,
+      "y": 1756,
+      "width": 240,
+      "name": "Meta 28",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 400,
+        "fill": "#7a6a56",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Splash 38",
+      "x": 1200,
+      "y": 1780,
+      "width": 240,
+      "name": "Role 28",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#2c5a50",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 1470,
+      "y": 1516,
+      "width": 260,
+      "height": 300,
+      "name": "Card 29 Decagram Doom",
+      "parent": 2,
+      "props": {
+        "fill": "#f2ead8",
+        "cornerRadius": 10,
+        "stroke": "#9b783c",
+        "strokeWeight": 2
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 1480,
+      "y": 1526,
+      "width": 44,
+      "height": 5,
+      "name": "Accent 29",
+      "parent": 2,
+      "props": {
+        "fill": "#7d4f9e",
+        "cornerRadius": 2
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "P5 \u00b7 06",
+      "x": 1482,
+      "y": 1534,
+      "width": 60,
+      "name": "Page 29",
+      "parent": 2,
+      "props": {
+        "fontSize": 12,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#705f49",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "145g",
+      "x": 1646,
+      "y": 1530,
+      "width": 72,
+      "name": "Cost 29",
+      "parent": 2,
+      "props": {
+        "fontSize": 16,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#7d4c0e",
+        "textAlign": "right"
+      }
+    }
+  },
+  {
+    "command": "image.place",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_doom.png",
+      "x": 1539.0,
+      "y": 1554,
+      "width": 122,
+      "height": 122,
+      "name": "Medallion Doom",
+      "parent": 2
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Decagram Doom",
+      "x": 1482,
+      "y": 1684,
+      "width": 236,
+      "name": "Name 29",
+      "parent": 2,
+      "props": {
+        "fontSize": 19,
+        "fontFamily": "Georgia",
+        "fontWeight": 700,
+        "fill": "#1f1914",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 1546,
+      "y": 1716,
+      "width": 108,
+      "height": 2,
+      "name": "Rule 29",
+      "parent": 2,
+      "props": {
+        "fill": "#7d4f9e"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "DOOM BEAM +30% BOSS \u00b7 230",
+      "x": 1480,
+      "y": 1726,
+      "width": 240,
+      "name": "Desc 29",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#5a4b39",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "RNG 230 \u00b7 BEAM",
+      "x": 1480,
+      "y": 1756,
+      "width": 240,
+      "name": "Meta 29",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 400,
+        "fill": "#7a6a56",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Pierce Beam",
+      "x": 1480,
+      "y": 1780,
+      "width": 240,
+      "name": "Role 29",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#2c5a50",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 70,
+      "y": 1834,
+      "width": 260,
+      "height": 300,
+      "name": "Card 30 Quatrefoil Mint",
+      "parent": 2,
+      "props": {
+        "fill": "#f2ead8",
+        "cornerRadius": 10,
+        "stroke": "#9b783c",
+        "strokeWeight": 2
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 80,
+      "y": 1844,
+      "width": 44,
+      "height": 5,
+      "name": "Accent 30",
+      "parent": 2,
+      "props": {
+        "fill": "#8c2c8a",
+        "cornerRadius": 2
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "P6 \u00b7 01",
+      "x": 82,
+      "y": 1852,
+      "width": 60,
+      "name": "Page 30",
+      "parent": 2,
+      "props": {
+        "fontSize": 12,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#705f49",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "100g",
+      "x": 246,
+      "y": 1848,
+      "width": 72,
+      "name": "Cost 30",
+      "parent": 2,
+      "props": {
+        "fontSize": 16,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#7d4c0e",
+        "textAlign": "right"
+      }
+    }
+  },
+  {
+    "command": "image.place",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_mint.png",
+      "x": 139.0,
+      "y": 1872,
+      "width": 122,
+      "height": 122,
+      "name": "Medallion Mint",
+      "parent": 2
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Quatrefoil Mint",
+      "x": 82,
+      "y": 2002,
+      "width": 236,
+      "name": "Name 30",
+      "parent": 2,
+      "props": {
+        "fontSize": 19,
+        "fontFamily": "Georgia",
+        "fontWeight": 700,
+        "fill": "#1f1914",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 146,
+      "y": 2034,
+      "width": 108,
+      "height": 2,
+      "name": "Rule 30",
+      "parent": 2,
+      "props": {
+        "fill": "#8c2c8a"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "MINT +20g/WAVE \u00b7 RNG 132",
+      "x": 80,
+      "y": 2044,
+      "width": 240,
+      "name": "Desc 30",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#5a4b39",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "RNG 132 \u00b7 PROJECTILE",
+      "x": 80,
+      "y": 2074,
+      "width": 240,
+      "name": "Meta 30",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 400,
+        "fill": "#7a6a56",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Economy",
+      "x": 80,
+      "y": 2098,
+      "width": 240,
+      "name": "Role 30",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#2c5a50",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 350,
+      "y": 1834,
+      "width": 260,
+      "height": 300,
+      "name": "Card 31 Semicircle Scald",
+      "parent": 2,
+      "props": {
+        "fill": "#f2ead8",
+        "cornerRadius": 10,
+        "stroke": "#9b783c",
+        "strokeWeight": 2
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 360,
+      "y": 1844,
+      "width": 44,
+      "height": 5,
+      "name": "Accent 31",
+      "parent": 2,
+      "props": {
+        "fill": "#8c2c8a",
+        "cornerRadius": 2
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "P6 \u00b7 02",
+      "x": 362,
+      "y": 1852,
+      "width": 60,
+      "name": "Page 31",
+      "parent": 2,
+      "props": {
+        "fontSize": 12,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#705f49",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "102g",
+      "x": 526,
+      "y": 1848,
+      "width": 72,
+      "name": "Cost 31",
+      "parent": 2,
+      "props": {
+        "fontSize": 16,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#7d4c0e",
+        "textAlign": "right"
+      }
+    }
+  },
+  {
+    "command": "image.place",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_scald.png",
+      "x": 419.0,
+      "y": 1872,
+      "width": 122,
+      "height": 122,
+      "name": "Medallion Scald",
+      "parent": 2
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Semicircle Scald",
+      "x": 362,
+      "y": 2002,
+      "width": 236,
+      "name": "Name 31",
+      "parent": 2,
+      "props": {
+        "fontSize": 19,
+        "fontFamily": "Georgia",
+        "fontWeight": 700,
+        "fill": "#1f1914",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 426,
+      "y": 2034,
+      "width": 108,
+      "height": 2,
+      "name": "Rule 31",
+      "parent": 2,
+      "props": {
+        "fill": "#8c2c8a"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "SCALD BURN AOE \u00b7 AOE 44",
+      "x": 360,
+      "y": 2044,
+      "width": 240,
+      "name": "Desc 31",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#5a4b39",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "RNG 135 \u00b7 PROJECTILE",
+      "x": 360,
+      "y": 2074,
+      "width": 240,
+      "name": "Meta 31",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 400,
+        "fill": "#7a6a56",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Splash 44",
+      "x": 360,
+      "y": 2098,
+      "width": 240,
+      "name": "Role 31",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#2c5a50",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 630,
+      "y": 1834,
+      "width": 260,
+      "height": 300,
+      "name": "Card 32 Lozenge Larcenist",
+      "parent": 2,
+      "props": {
+        "fill": "#f2ead8",
+        "cornerRadius": 10,
+        "stroke": "#9b783c",
+        "strokeWeight": 2
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 640,
+      "y": 1844,
+      "width": 44,
+      "height": 5,
+      "name": "Accent 32",
+      "parent": 2,
+      "props": {
+        "fill": "#8c2c8a",
+        "cornerRadius": 2
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "P6 \u00b7 03",
+      "x": 642,
+      "y": 1852,
+      "width": 60,
+      "name": "Page 32",
+      "parent": 2,
+      "props": {
+        "fontSize": 12,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#705f49",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "78g",
+      "x": 806,
+      "y": 1848,
+      "width": 72,
+      "name": "Cost 32",
+      "parent": 2,
+      "props": {
+        "fontSize": 16,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#7d4c0e",
+        "textAlign": "right"
+      }
+    }
+  },
+  {
+    "command": "image.place",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_larcenist.png",
+      "x": 699.0,
+      "y": 1872,
+      "width": 122,
+      "height": 122,
+      "name": "Medallion Larcenist",
+      "parent": 2
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Lozenge Larcenist",
+      "x": 642,
+      "y": 2002,
+      "width": 236,
+      "name": "Name 32",
+      "parent": 2,
+      "props": {
+        "fontSize": 19,
+        "fontFamily": "Georgia",
+        "fontWeight": 700,
+        "fill": "#1f1914",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 706,
+      "y": 2034,
+      "width": 108,
+      "height": 2,
+      "name": "Rule 32",
+      "parent": 2,
+      "props": {
+        "fill": "#8c2c8a"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "BOUNTY +50% \u00b7 RNG 158",
+      "x": 640,
+      "y": 2044,
+      "width": 240,
+      "name": "Desc 32",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#5a4b39",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "RNG 158 \u00b7 PROJECTILE",
+      "x": 640,
+      "y": 2074,
+      "width": 240,
+      "name": "Meta 32",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 400,
+        "fill": "#7a6a56",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Bounty +50%",
+      "x": 640,
+      "y": 2098,
+      "width": 240,
+      "name": "Role 32",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#2c5a50",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 910,
+      "y": 1834,
+      "width": 260,
+      "height": 300,
+      "name": "Card 33 Crown Cataclysm",
+      "parent": 2,
+      "props": {
+        "fill": "#f2ead8",
+        "cornerRadius": 10,
+        "stroke": "#9b783c",
+        "strokeWeight": 2
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 920,
+      "y": 1844,
+      "width": 44,
+      "height": 5,
+      "name": "Accent 33",
+      "parent": 2,
+      "props": {
+        "fill": "#8c2c8a",
+        "cornerRadius": 2
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "P6 \u00b7 04",
+      "x": 922,
+      "y": 1852,
+      "width": 60,
+      "name": "Page 33",
+      "parent": 2,
+      "props": {
+        "fontSize": 12,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#705f49",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "200g",
+      "x": 1086,
+      "y": 1848,
+      "width": 72,
+      "name": "Cost 33",
+      "parent": 2,
+      "props": {
+        "fontSize": 16,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#7d4c0e",
+        "textAlign": "right"
+      }
+    }
+  },
+  {
+    "command": "image.place",
+    "params": {
+      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_cataclysm.png",
+      "x": 979.0,
+      "y": 1872,
+      "width": 122,
+      "height": 122,
+      "name": "Medallion Cataclysm",
+      "parent": 2
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Crown Cataclysm",
+      "x": 922,
+      "y": 2002,
+      "width": 236,
+      "name": "Name 33",
+      "parent": 2,
+      "props": {
+        "fontSize": 19,
+        "fontFamily": "Georgia",
+        "fontWeight": 700,
+        "fill": "#1f1914",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 986,
+      "y": 2034,
+      "width": 108,
+      "height": 2,
+      "name": "Rule 33",
+      "parent": 2,
+      "props": {
+        "fill": "#8c2c8a"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "CATACLYSM NOVA \u00b7 RNG 152",
+      "x": 920,
+      "y": 2044,
+      "width": 240,
+      "name": "Desc 33",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#5a4b39",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "RNG 152 \u00b7 NOVA",
+      "x": 920,
+      "y": 2074,
+      "width": 240,
+      "name": "Meta 33",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 400,
+        "fill": "#7a6a56",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "Nova",
+      "x": 920,
+      "y": 2098,
+      "width": 240,
+      "name": "Role 33",
+      "parent": 2,
+      "props": {
+        "fontSize": 11,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#2c5a50",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "shape.rectangle",
+    "params": {
+      "x": 70,
+      "y": 2176,
+      "width": 1660,
+      "height": 2,
+      "name": "Footer rule",
+      "parent": 2,
+      "props": {
+        "fill": "#7c6138"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "SHAPE BASTION \u00b7 CARTOGRAPHER'S WAR-TABLE \u00b7 PLATE IV",
+      "x": 70,
+      "y": 2200,
+      "width": 900,
+      "name": "Footer left",
+      "parent": 2,
+      "props": {
+        "fontSize": 16,
+        "fontFamily": "Menlo",
+        "fontWeight": 700,
+        "fill": "#c8a462",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "text.create",
+    "params": {
+      "text": "MEDALLIONS: VECTORCRAFT \u00b7 GRADING: PHOTOCRAFT \u00b7 LAYOUT: FIGCRAFT",
+      "x": 900,
+      "y": 2200,
+      "width": 830,
+      "name": "Footer right",
+      "parent": 2,
+      "props": {
+        "fontSize": 15,
+        "fontFamily": "Menlo",
+        "fontWeight": 400,
+        "fill": "#9a886c",
+        "textAlign": "right"
+      }
+    }
+  }
+]
