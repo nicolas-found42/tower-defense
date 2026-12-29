@@ -1,220 +1,276 @@
-/// Native GPU UI layout, HUD, Tower Shop, Inspector, Playfield input routing,
-/// and Victory / Game Over overlays for Shape Bastion.
+/// Tactile Cartographer's War-Table UI for Shape Bastion:
+/// - Smoked walnut drafting table backdrop (PhotoCraft + LightCraft)
+/// - Oiled-walnut & burnished-brass top masthead with Storytold Source Serif 4 & Liberation Mono
+/// - Hairline-ruled tabular ledger telemetry (zero floating pill bubbles)
+/// - Framed archival cotton-rag vellum battlefield plate (MaterialCraft + CADCraft + VectorCraft + PhotoCraft + LightCraft)
+/// - Warm ivory parchment Armament Folio with machined octagonal brass medallions
+/// - Engraved FigCraft commemorative Victory / Breached plaque
 namespace tower_defense
 
-priv fn pill_style(mut v: ui.View<Msg>, bg_rgb: u32, border_rgb: u32) -> ui.StyleId {
-    v.style(ui.Style {
-        bg: .Some(ui.Color.from_rgb(bg_rgb, 1.0))
-        border: .Some(ui.Color.from_rgb(border_rgb, 1.0))
-        border_w: 1.0
-        radius: 8.0
-        pad: ui.Insets.xy(10.0, 5.0)
-    })
+priv fn serif_font(g: Game, pt: f32) -> ui.Font {
+    ui.Font { size_pt: pt, face: g.art.serif_face, explicit_face: true }
 }
 
-priv fn action_btn_style(mut v: ui.View<Msg>, bg_rgb: u32, hover_rgb: u32, border_rgb: u32, text_rgb: u32) -> ui.StyleId {
+priv fn sans_font(g: Game, pt: f32) -> ui.Font {
+    ui.Font { size_pt: pt, face: g.art.sans_face, explicit_face: true }
+}
+
+priv fn mono_font(g: Game, pt: f32) -> ui.Font {
+    ui.Font { size_pt: pt, face: g.art.mono_face, explicit_face: true, tabular_digits: true }
+}
+
+/// Tactile sharp-cornered machined switch button (2.5pt bevel radius, hairline brass/ink frame).
+priv fn switch_btn_style(g: Game, mut v: ui.View<Msg>, bg_rgb: u32, hover_rgb: u32, border_rgb: u32, text_rgb: u32) -> ui.StyleId {
     v.style(ui.Style {
         bg: .Some(ui.Color.from_rgb(bg_rgb, 1.0))
         hover_bg: .Some(ui.Color.from_rgb(hover_rgb, 1.0))
         pressed_bg: .Some(ui.Color.from_rgb(bg_rgb, 0.85))
         border: .Some(ui.Color.from_rgb(border_rgb, 1.0))
-        border_w: 1.0
-        radius: 8.0
-        pad: ui.Insets.xy(12.0, 6.0)
+        border_w: 1.2
+        radius: 3.0
+        pad: ui.Insets.xy(11.0, 5.0)
         color: .Some(ui.Color.from_rgb(text_rgb, 1.0))
-        font: ui.Font { size_pt: 13.0, tabular_digits: true }
+        font: mono_font(g, 11.5)
     })
 }
 
-priv fn draw_stat_pill(mut v: ui.View<Msg>, key: str, label: str, value: str, value_rgb: u32) {
-    let st = pill_style(mut v, 0x131b2au32, 0x25324au32)
+priv fn draw_ledger_cell(g: Game, mut v: ui.View<Msg>, key: str, label: str, value: str, val_rgb: u32) {
     let lbl_st = v.style(ui.Style {
-        color: .Some(ui.Color.from_rgb(0x94a3b8u32, 1.0))
-        font: ui.Font { size_pt: 11.0 }
+        color: .Some(ui.Color.from_rgb(0x9a886cu32, 1.0))
+        font: mono_font(g, 9.0)
     })
     let val_st = v.style(ui.Style {
-        color: .Some(ui.Color.from_rgb(value_rgb, 1.0))
-        font: ui.Font { size_pt: 14.0, tabular_digits: true }
+        color: .Some(ui.Color.from_rgb(val_rgb, 1.0))
+        font: mono_font(g, 14.0)
     })
-    v.row(key, ui.Box { w: .Hug, h: .Hug, gap: 6.0, align: .Center, style: st }) { mut v =>
+    v.col(key, ui.Box { w: .Hug, h: .Hug, gap: 1.0, align: .Start }) { mut v =>
         v.text("lbl", label, lbl_st)
         v.text("val", value, val_st)
     }
 }
 
-priv fn draw_top_bar(g: Game, mut v: ui.View<Msg>) {
+priv fn draw_vrule(mut v: ui.View<Msg>, key: str, h_pt: f32, rgb: u32) {
+    let st = v.style(ui.Style { bg: .Some(ui.Color.from_rgb(rgb, 0.65)) })
+    v.rect(key, ui.Box { w: .Fixed { pt: 1.0 }, h: .Fixed { pt: h_pt }, style: st })
+}
+
+priv fn draw_hrule(mut v: ui.View<Msg>, key: str, rgb: u32, alpha: f32) {
+    let st = v.style(ui.Style { bg: .Some(ui.Color.from_rgb(rgb, alpha)) })
+    v.rect(key, ui.Box { w: .Fill, h: .Fixed { pt: 1.0 }, style: st })
+}
+
+priv fn draw_masthead(g: Game, mut v: ui.View<Msg>) {
     let bar_st = v.style(ui.Style {
-        bg: .Some(ui.Color.from_rgb(0x0f1522u32, 1.0))
-        border: .Some(ui.Color.from_rgb(0x1f2b3fu32, 1.0))
-        border_w: 1.0
-        radius: 10.0
-        pad: ui.Insets.xy(14.0, 8.0)
+        bg: .Some(ui.Color.from_rgb(0x1b1612u32, 0.96))
+        border: .Some(ui.Color.from_rgb(0x7c6138u32, 0.85))
+        border_w: 1.2
+        radius: 3.0
+        pad: ui.Insets.xy(14.0, 7.0)
     })
     let title_st = v.style(ui.Style {
-        color: .Some(ui.Color.from_rgb(0xf8fafcu32, 1.0))
-        font: ui.Font { size_pt: 16.0 }
+        color: .Some(ui.Color.from_rgb(0xf2ead8u32, 1.0))
+        font: serif_font(g, 18.0)
     })
-    let badge_box_st = v.style(ui.Style {
-        bg: .Some(ui.Color.from_rgb(0x3b0f1cu32, 1.0))
-        border: .Some(ui.Color.from_rgb(0xf43f5eu32, 0.75))
-        border_w: 1.0
-        radius: 6.0
-        pad: ui.Insets.xy(7.0, 2.0)
-    })
-    let badge_txt_st = v.style(ui.Style {
-        color: .Some(ui.Color.from_rgb(0xfda4afu32, 1.0))
-        font: ui.Font { size_pt: 11.0 }
+    let sub_st = v.style(ui.Style {
+        color: .Some(ui.Color.from_rgb(0xb6955au32, 1.0))
+        font: mono_font(g, 9.0)
     })
 
-    v.row("topbar", ui.Box { h: .Fixed { pt: 48.0 }, align: .Center, justify: .SpaceBetween, gap: 12.0, style: bar_st }) { mut v =>
-        v.row("brand", ui.Box { w: .Hug, align: .Center, gap: 8.0 }) { mut v =>
-            v.text("title", "SHAPE BASTION", title_st)
-            v.row("lang_pill", ui.Box { w: .Hug, h: .Hug, style: badge_box_st }) { mut v =>
-                v.text("lang", "BLOOD", badge_txt_st)
+    v.row("topbar", ui.Box { h: .Fixed { pt: 52.0 }, align: .Center, justify: .SpaceBetween, gap: 14.0, style: bar_st }) { mut v =>
+        // Left: Crafted Brass Bastion Crest + Serif Masthead
+        v.row("brand", ui.Box { w: .Hug, align: .Center, gap: 10.0 }) { mut v =>
+            if !g.art.emblem_crest.is_none() {
+                v.image("crest", ui.Size { w: 34.0, h: 34.0 }, g.art.emblem_crest)
+            }
+            v.col("titles", ui.Box { w: .Hug, h: .Hug, gap: 1.0 }) { mut v =>
+                v.text("title", "SHAPE BASTION", title_st)
+                v.text("sub", "PLATE IV · CARTOGRAPHIC DEFENSE", sub_st)
             }
         }
 
-        v.row("stats", ui.Box { w: .Hug, align: .Center, gap: 8.0 }) { mut v =>
-            draw_stat_pill(mut v, "wave", "WAVE", "${g.wave}/${MAX_WAVES}", 0x38bdf8u32)
-            draw_stat_pill(mut v, "gold", "GOLD", "${g.gold}g", 0xfbbf24u32)
-            let lives_rgb = if g.lives <= 5u64 { 0xf43f5eu32 } else { 0x34d399u32 }
-            draw_stat_pill(mut v, "lives", "LIVES", "${g.lives}", lives_rgb)
-            draw_stat_pill(mut v, "score", "SCORE", "${g.score}", 0xe2e8f0u32)
+        // Center: Engraved hairline-ruled tabular ledger strip (no floating pill bubbles)
+        v.row("stats", ui.Box { w: .Hug, align: .Center, gap: 14.0 }) { mut v =>
+            draw_vrule(mut v, "vr0", 26.0, 0x5c482bu32)
+            let w_txt = if g.wave < 10u64 { "0${g.wave}/${MAX_WAVES}" } else { "${g.wave}/${MAX_WAVES}" }
+            draw_ledger_cell(g, mut v, "wave", "WAVE", w_txt, 0xf2ead8u32)
+            draw_vrule(mut v, "vr1", 26.0, 0x5c482bu32)
+            draw_ledger_cell(g, mut v, "gold", "TREASURY", "${g.gold}g", 0xe8c068u32)
+            draw_vrule(mut v, "vr2", 26.0, 0x5c482bu32)
+            let lives_rgb = if g.lives <= 5u64 { 0xe05a47u32 } else { 0x62be9fu32 }
+            draw_ledger_cell(g, mut v, "lives", "NEXUS", "${g.lives}", lives_rgb)
+            draw_vrule(mut v, "vr3", 26.0, 0x5c482bu32)
+            draw_ledger_cell(g, mut v, "score", "SCORE", "${g.score}", 0xdfd3bcu32)
+            draw_vrule(mut v, "vr4", 26.0, 0x5c482bu32)
         }
 
+        // Right: Tactile brass-trimmed command switches
         v.row("controls", ui.Box { w: .Hug, align: .Center, gap: 6.0 }) { mut v =>
             let wave_btn_st = if g.phase is .Ready {
-                action_btn_style(mut v, 0x0284c7u32, 0x0ea5e9u32, 0x38bdf8u32, 0xf8fafcu32)
+                switch_btn_style(g, mut v, 0xa83626u32, 0xc04230u32, 0xe09f7eu32, 0xfaf3e4u32)
             } else {
-                action_btn_style(mut v, 0x1e293bu32, 0x1e293bu32, 0x334155u32, 0x94a3b8u32)
+                switch_btn_style(g, mut v, 0x26201bu32, 0x26201bu32, 0x4d4032u32, 0x8f806bu32)
             }
             let wave_label = if g.phase is .InWave {
-                "Wave ${g.wave} Live"
+                "WAVE ${g.wave} ACTIVE"
             } else if g.wave == 0u64 {
-                "Start Wave 1"
+                "LAUNCH WAVE 1"
             } else if g.wave < MAX_WAVES {
-                "Next Wave ${g.wave + 1u64}"
+                "NEXT WAVE ${g.wave + 1u64}"
             } else {
-                "Cleared"
+                "SECURED"
             }
             v.button_styled("start_wave", wave_label, wave_btn_st, .StartWave)
 
             let spd_st = if g.fast_forward {
-                action_btn_style(mut v, 0x92400eu32, 0xb45309u32, 0xf59e0bu32, 0xfef3c7u32)
+                switch_btn_style(g, mut v, 0x8f621eu32, 0xa87526u32, 0xe4c278u32, 0xfff6e0u32)
             } else {
-                action_btn_style(mut v, 0x162032u32, 0x1e2c44u32, 0x334155u32, 0xe2e8f0u32)
+                switch_btn_style(g, mut v, 0x26201bu32, 0x332b23u32, 0x5c4c3au32, 0xe6dac4u32)
             }
-            v.button_styled("speed", if g.fast_forward { "2x" } else { "1x" }, spd_st, .ToggleSpeed)
+            v.button_styled("speed", if g.fast_forward { "2X" } else { "1X" }, spd_st, .ToggleSpeed)
 
             let pause_st = if g.paused {
-                action_btn_style(mut v, 0x7f1d1du32, 0x991b1bu32, 0xf43f5eu32, 0xffe4e6u32)
+                switch_btn_style(g, mut v, 0x7c281du32, 0x943124u32, 0xdd7b6bu32, 0xfff0e8u32)
             } else {
-                action_btn_style(mut v, 0x162032u32, 0x1e2c44u32, 0x334155u32, 0xe2e8f0u32)
+                switch_btn_style(g, mut v, 0x26201bu32, 0x332b23u32, 0x5c4c3au32, 0xe6dac4u32)
             }
-            v.button_styled("pause", if g.paused { "Resume" } else { "Pause" }, pause_st, .TogglePause)
+            v.button_styled("pause", if g.paused { "RESUME" } else { "HOLD" }, pause_st, .TogglePause)
 
             let auto_st = if g.auto_wave {
-                action_btn_style(mut v, 0x065f46u32, 0x047857u32, 0x34d399u32, 0xd1fae5u32)
+                switch_btn_style(g, mut v, 0x1e5c4du32, 0x267360u32, 0x78c8b3u32, 0xeafaf4u32)
             } else {
-                action_btn_style(mut v, 0x162032u32, 0x1e2c44u32, 0x334155u32, 0x94a3b8u32)
+                switch_btn_style(g, mut v, 0x26201bu32, 0x332b23u32, 0x5c4c3au32, 0xa89882u32)
             }
-            v.button_styled("auto", if g.auto_wave { "Auto: ON" } else { "Auto: OFF" }, auto_st, .ToggleAutoWave)
+            v.button_styled("auto", if g.auto_wave { "AUTO:ON" } else { "AUTO" }, auto_st, .ToggleAutoWave)
 
-            let reset_st = action_btn_style(mut v, 0x162032u32, 0x26344du32, 0x334155u32, 0xcbd5e1u32)
-            v.button_styled("restart", "Reset", reset_st, .Restart)
+            let reset_st = switch_btn_style(g, mut v, 0x26201bu32, 0x332b23u32, 0x5c4c3au32, 0xcabca6u32)
+            v.button_styled("restart", "RESET", reset_st, .Restart)
         }
     }
 }
 
-priv fn draw_tower_card(g: Game, kind: TowerKind, key: str, mut v: ui.View<Msg>) {
+priv fn draw_tower_entry(g: Game, kind: TowerKind, key: str, mut v: ui.View<Msg>) {
     let spec = tower_spec(kind)
     let is_selected = g.selected_build == kind
     let can_afford = g.gold >= spec.cost
     let tc = tower_color(kind)
-    let card_st = v.style(ui.Style {
+
+    let row_st = v.style(ui.Style {
         bg: .Some(if is_selected {
-            ui.Color.from_rgb(0x18253au32, 1.0)
+            ui.Color.from_rgb(0xfaf4e6u32, 1.0)
         } else {
-            ui.Color.from_rgb(0x111827u32, 1.0)
+            ui.Color.from_rgb(0xeee5d2u32, 1.0)
         })
-        hover_bg: .Some(ui.Color.from_rgb(0x1c2b43u32, 1.0))
-        border: .Some(if is_selected { tc } else { ui.Color.from_rgb(0x243147u32, 1.0) })
+        hover_bg: .Some(ui.Color.from_rgb(0xf7f0e0u32, 1.0))
+        border: .Some(if is_selected {
+            ui.Color.from_rgb(0x231d17u32, 1.0)
+        } else {
+            ui.Color.from_rgb(0xcbc0a9u32, 0.9)
+        })
         border_w: if is_selected { 1.6 } else { 1.0 }
-        radius: 9.0
-        pad: ui.Insets.xy(10.0, 8.0)
-        opacity: if can_afford || is_selected { 1.0 } else { 0.65 }
+        radius: 2.0
+        pad: ui.Insets.xy(8.0, 7.0)
+        opacity: if can_afford || is_selected { 1.0 } else { 0.62 }
+    })
+    let accent_st = v.style(ui.Style {
+        bg: .Some(if is_selected { tc } else { ui.Color.from_rgb(0xbfae92u32, 0.6) })
     })
     let name_st = v.style(ui.Style {
-        color: .Some(ui.Color.from_rgb(0xf1f5f9u32, 1.0))
-        font: ui.Font { size_pt: 13.0 }
+        color: .Some(ui.Color.from_rgb(0x1f1914u32, 1.0))
+        font: serif_font(g, 13.5)
     })
     let desc_st = v.style(ui.Style {
-        color: .Some(ui.Color.from_rgb(0x94a3b8u32, 1.0))
-        font: ui.Font { size_pt: 11.0 }
+        color: .Some(ui.Color.from_rgb(0x635542u32, 1.0))
+        font: mono_font(g, 9.2)
     })
     let cost_st = v.style(ui.Style {
         color: .Some(if can_afford {
-            ui.Color.from_rgb(0xfbbf24u32, 1.0)
+            ui.Color.from_rgb(0x7d4c0eu32, 1.0)
         } else {
-            ui.Color.from_rgb(0xf87171u32, 1.0)
+            ui.Color.from_rgb(0xb03020u32, 1.0)
         })
-        font: ui.Font { size_pt: 12.5, tabular_digits: true }
+        font: mono_font(g, 12.5)
     })
-    let key_box_st = v.style(ui.Style {
-        bg: .Some(ui.Color.from_rgb(0x1e293bu32, 1.0))
-        border: .Some(ui.Color.from_rgb(0x334155u32, 1.0))
+    let hk_box_st = v.style(ui.Style {
+        bg: .Some(if is_selected {
+            ui.Color.from_rgb(0x231d17u32, 1.0)
+        } else {
+            ui.Color.from_rgb(0xdfd4beu32, 1.0)
+        })
+        border: .Some(ui.Color.from_rgb(0x6b5a43u32, 0.8))
         border_w: 1.0
-        radius: 4.0
+        radius: 2.0
         pad: ui.Insets.xy(5.0, 1.0)
     })
-    let key_txt_st = v.style(ui.Style {
-        color: .Some(ui.Color.from_rgb(0x94a3b8u32, 1.0))
-        font: ui.Font { size_pt: 10.5 }
+    let hk_txt_st = v.style(ui.Style {
+        color: .Some(if is_selected {
+            ui.Color.from_rgb(0xf4ecdau32, 1.0)
+        } else {
+            ui.Color.from_rgb(0x3a3025u32, 1.0)
+        })
+        font: mono_font(g, 9.5)
     })
 
-    let icon_tris = build_tower_icon_tris(kind, g.elapsed)
-    v.row(key, ui.Box { gap: 10.0, align: .Center, style: card_st }) { mut v =>
+    let med_id = g.art.tower_icon(kind)
+    v.row(key, ui.Box { gap: 8.0, align: .Center, style: row_st }) { mut v =>
         v.on_click(.SelectBuild(kind))
-        v.stack("icon", ui.Box { w: .Fixed { pt: 32.0 }, h: .Fixed { pt: 32.0 } }) { mut v =>
-            v.tris(icon_tris.view_of())
+        v.rect("stripe", ui.Box { w: .Fixed { pt: 3.0 }, h: .Fixed { pt: 38.0 }, style: accent_st })
+        if !med_id.is_none() {
+            v.image("med", ui.Size { w: 40.0, h: 40.0 }, med_id)
+        } else {
+            let icon_tris = build_tower_icon_tris(kind, g.elapsed)
+            v.stack("icon", ui.Box { w: .Fixed { pt: 36.0 }, h: .Fixed { pt: 36.0 } }) { mut v =>
+                v.tris(icon_tris.view_of())
+            }
         }
-        v.col("meta", ui.Box { gap: 2.0 }) { mut v =>
+        v.col("meta", ui.Box { gap: 3.0 }) { mut v =>
             v.row("top", ui.Box { justify: .SpaceBetween, align: .Center }) { mut v =>
                 v.text("name", tower_name(kind), name_st)
                 v.text("cost", "${spec.cost}g", cost_st)
             }
             v.row("bot", ui.Box { justify: .SpaceBetween, align: .Center }) { mut v =>
                 v.text("desc", tower_short_desc(kind), desc_st)
-                v.row("hk_pill", ui.Box { w: .Hug, h: .Hug, style: key_box_st }) { mut v =>
-                    v.text("hk", tower_hotkey_label(kind), key_txt_st)
+                v.row("hk_box", ui.Box { w: .Hug, h: .Hug, style: hk_box_st }) { mut v =>
+                    v.text("hk", "0${tower_hotkey_label(kind)}", hk_txt_st)
                 }
             }
         }
     }
 }
 
-priv fn draw_inspector(g: Game, mut v: ui.View<Msg>) {
-    let panel_st = v.style(ui.Style {
-        bg: .Some(ui.Color.from_rgb(0x0f1522u32, 1.0))
-        border: .Some(ui.Color.from_rgb(0x1f2b3fu32, 1.0))
-        border_w: 1.0
-        radius: 10.0
-        pad: ui.Insets.all(12.0)
-    })
+priv fn draw_dossier(g: Game, mut v: ui.View<Msg>) {
     let sec_st = v.style(ui.Style {
-        color: .Some(ui.Color.from_rgb(0x64748bu32, 1.0))
-        font: ui.Font { size_pt: 11.0 }
-    })
-    let body_st = v.style(ui.Style {
-        color: .Some(ui.Color.from_rgb(0xcbd5e1u32, 1.0))
-        font: ui.Font { size_pt: 12.0, tabular_digits: true }
+        color: .Some(ui.Color.from_rgb(0x705f49u32, 1.0))
+        font: mono_font(g, 9.5)
     })
     let title_st = v.style(ui.Style {
-        color: .Some(ui.Color.from_rgb(0xf8fafcu32, 1.0))
-        font: ui.Font { size_pt: 14.0 }
+        color: .Some(ui.Color.from_rgb(0x1f1914u32, 1.0))
+        font: serif_font(g, 15.0)
+    })
+    let body_st = v.style(ui.Style {
+        color: .Some(ui.Color.from_rgb(0x4a3e30u32, 1.0))
+        font: sans_font(g, 11.5)
+    })
+    let mono_body_st = v.style(ui.Style {
+        color: .Some(ui.Color.from_rgb(0x3a3025u32, 1.0))
+        font: mono_font(g, 10.5)
+    })
+    let metric_lbl_st = v.style(ui.Style {
+        color: .Some(ui.Color.from_rgb(0x786752u32, 1.0))
+        font: mono_font(g, 8.5)
+    })
+    let metric_val_st = v.style(ui.Style {
+        color: .Some(ui.Color.from_rgb(0x1f1914u32, 1.0))
+        font: mono_font(g, 13.5)
+    })
+    let metric_box_st = v.style(ui.Style {
+        bg: .Some(ui.Color.from_rgb(0xe6dcc7u32, 1.0))
+        border: .Some(ui.Color.from_rgb(0xc1b298u32, 1.0))
+        border_w: 1.0
+        radius: 2.0
+        pad: ui.Insets.xy(8.0, 5.0)
     })
 
-    v.col("inspector", ui.Box { gap: 8.0, style: panel_st }) { mut v =>
+    v.col("inspector", ui.Box { gap: 8.0 }) { mut v =>
         if selected_tower_copy(g) is .Some(t) {
             let dmg = tower_effective_damage(t.kind, t.level).to_u64()
             let rng = tower_effective_range(t.kind, t.level).to_u64()
@@ -222,68 +278,162 @@ priv fn draw_inspector(g: Game, mut v: ui.View<Msg>) {
             let refund = tower_sell_refund(t.invested)
 
             v.row("hdr", ui.Box { justify: .SpaceBetween, align: .Center }) { mut v =>
-                v.text("sec", "SELECTED TOWER", sec_st)
-                v.text("lv", "Lv.${t.level}/${MAX_TOWER_LEVEL}", v.style(ui.Style {
-                    color: .Some(ui.Color.from_rgb(0xfef08au32, 1.0))
-                    font: ui.Font { size_pt: 12.0, tabular_digits: true }
+                v.text("sec", "FIELD DOSSIER · ${sector_code(t.col, t.row)}", sec_st)
+                v.text("lv", "TIER ${roman_level(t.level)}/III", v.style(ui.Style {
+                    color: .Some(ui.Color.from_rgb(0x8c5a10u32, 1.0))
+                    font: mono_font(g, 10.5)
                 }))
             }
-            v.text("name", tower_name(t.kind), title_st)
-            v.text("stats", "DMG ${dmg}  ·  RNG ${rng}  ·  Kills ${t.kills}", body_st)
+            v.row("id_row", ui.Box { gap: 8.0, align: .Center }) { mut v =>
+                let med_id = g.art.tower_icon(t.kind)
+                if !med_id.is_none() {
+                    v.image("sel_med", ui.Size { w: 32.0, h: 32.0 }, med_id)
+                }
+                v.text("name", tower_name(t.kind), title_st)
+            }
 
-            let mode_st = action_btn_style(mut v, 0x162032u32, 0x22314bu32, 0x334155u32, 0xe2e8f0u32)
-            v.button_styled("target_mode", "Target: ${target_mode_label(t.target_mode)}", mode_st, .CycleTargetMode)
+            // Crisp 3-cell engraved telemetry row
+            v.row("metrics", ui.Box { gap: 6.0 }) { mut v =>
+                v.col("m_dmg", ui.Box { gap: 1.0, style: metric_box_st }) { mut v =>
+                    v.text("l", "DMG", metric_lbl_st)
+                    v.text("v", "${dmg}", metric_val_st)
+                }
+                v.col("m_rng", ui.Box { gap: 1.0, style: metric_box_st }) { mut v =>
+                    v.text("l", "RNG", metric_lbl_st)
+                    v.text("v", "${rng}", metric_val_st)
+                }
+                v.col("m_k", ui.Box { gap: 1.0, style: metric_box_st }) { mut v =>
+                    v.text("l", "KILLS", metric_lbl_st)
+                    v.text("v", "${t.kills}", metric_val_st)
+                }
+            }
+
+            let mode_st = switch_btn_style(g, mut v, 0xe4dac4u32, 0xdad0b8u32, 0x8c7b63u32, 0x241e18u32)
+            let mode_lbl = match t.target_mode {
+                .First => "FIRST"
+                .Strongest => "STRONGEST"
+                .Closest => "CLOSEST"
+            }
+            v.button_styled("target_mode", "PRIORITY: ${mode_lbl}", mode_st, .CycleTargetMode)
 
             v.row("acts", ui.Box { gap: 6.0 }) { mut v =>
                 if t.level < MAX_TOWER_LEVEL {
                     let can_up = g.gold >= up_cost
                     let up_st = if can_up {
-                        action_btn_style(mut v, 0x065f46u32, 0x047857u32, 0x34d399u32, 0xecfdf5u32)
+                        switch_btn_style(g, mut v, 0x1e5c4du32, 0x267360u32, 0x123a30u32, 0xf2f7f4u32)
                     } else {
-                        action_btn_style(mut v, 0x1e293bu32, 0x1e293bu32, 0x334155u32, 0x64748bu32)
+                        switch_btn_style(g, mut v, 0xdad0bcu32, 0xdad0bcu32, 0xb8aa92u32, 0x7a6c58u32)
                     }
-                    v.button_styled("upgrade", "Upgrade (${up_cost}g)", up_st, .UpgradeSelected)
+                    v.button_styled("upgrade", "UPGRADE ${up_cost}g", up_st, .UpgradeSelected)
                 } else {
-                    let max_st = action_btn_style(mut v, 0x1e293bu32, 0x1e293bu32, 0x475569u32, 0xfef08au32)
-                    v.button_styled("upgrade", "MAX LV", max_st, .UpgradeSelected)
+                    let max_st = switch_btn_style(g, mut v, 0xdccaa4u32, 0xdccaa4u32, 0x9b793au32, 0x5c3e0eu32)
+                    v.button_styled("upgrade", "MAX TIER", max_st, .UpgradeSelected)
                 }
-                let sell_st = action_btn_style(mut v, 0x4c1d24u32, 0x7f1d1du32, 0xf43f5eu32, 0xffe4e6u32)
-                v.button_styled("sell", "Sell +${refund}g", sell_st, .SellSelected)
+                let sell_st = switch_btn_style(g, mut v, 0x9e3222u32, 0xb53c2au32, 0x591810u32, 0xfaf1e8u32)
+                v.button_styled("sell", "SALVAGE +${refund}g", sell_st, .SellSelected)
             }
         } else if g.phase is .Victory {
-            v.text("sec", "CAMPAIGN COMPLETE", sec_st)
-            v.text("next_w", "All ${MAX_WAVES} waves defeated!", title_st)
-            v.text("hint1", "Score: ${g.score} · Kills: ${g.kills}", body_st)
-            v.text("hint2", "Press R or click Play Again to restart.", body_st)
+            v.text("sec", "CAMPAIGN LEDGER", sec_st)
+            v.text("next_w", "All ${MAX_WAVES} Waves Repelled", title_st)
+            v.text("hint1", "Score ${g.score} · ${g.kills} shapes defeated", mono_body_st)
+            v.text("hint2", "Press R to commission a new survey.", body_st)
         } else if g.phase is .GameOver {
-            v.text("sec", "DEFENSE FALLEN", sec_st)
-            v.text("next_w", "Reached Wave ${g.wave}/${MAX_WAVES}", title_st)
-            v.text("hint1", "Score: ${g.score} · Kills: ${g.kills}", body_st)
-            v.text("hint2", "Press R or click Play Again to retry.", body_st)
+            v.text("sec", "CAMPAIGN LEDGER", sec_st)
+            v.text("next_w", "Fallen on Wave ${g.wave}/${MAX_WAVES}", title_st)
+            v.text("hint1", "Score ${g.score} · ${g.kills} shapes defeated", mono_body_st)
+            v.text("hint2", "Press R to reinforce and retry.", body_st)
         } else {
             let next_wave = if g.wave < MAX_WAVES { g.wave + 1u64 } else { MAX_WAVES }
-            v.text("sec", "NEXT WAVE PREVIEW", sec_st)
-            v.text("next_w", "Wave ${next_wave}: ${wave_preview_text(next_wave)}", title_st)
-            v.text("hint1", "Left-click tile: Build / Select tower", body_st)
-            v.text("hint2", "Keys 1-4: Tower · Space: Wave · F: 2x", body_st)
-            v.text("hint3", "U: Upgrade · S: Sell · Right-click: Clear", body_st)
+            v.text("sec", "NEXT DISPATCH", sec_st)
+            v.text("next_w", "Wave ${next_wave} Manifest", title_st)
+            v.text("manifest", wave_preview_text(next_wave), body_st)
+            draw_hrule(mut v, "hr_keys", 0x9b8970u32, 0.45)
+            v.text("hint1", "1-4 ARMAMENT · SPACE WAVE · F 2X", mono_body_st)
+            v.text("hint2", "U UPGRADE · S SALVAGE · RMB CLEAR", mono_body_st)
         }
     }
 }
 
-priv fn draw_enemy_legend(mut v: ui.View<Msg>) {
+priv fn draw_campaign_track(g: Game, mut v: ui.View<Msg>) {
+    let hdr_st = v.style(ui.Style {
+        color: .Some(ui.Color.from_rgb(0x705f49u32, 1.0))
+        font: mono_font(g, 8.5)
+    })
+    let romans: [str; 10] = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"]
+    v.col("campaign_track", ui.Box { gap: 5.0 }) { mut v =>
+        draw_hrule(mut v, "ct_rule", 0x9b8970u32, 0.45)
+        v.row("ct_hdr", ui.Box { justify: .SpaceBetween, align: .Center }) { mut v =>
+            v.text("ct_l", "CAMPAIGN TRACK", hdr_st)
+            v.text("ct_r", "BOSS: V · X", hdr_st)
+        }
+        v.row("ct_pips", ui.Box { gap: 3.0 }) { mut v =>
+            for i in 0u64..MAX_WAVES {
+                let w_num = i + 1u64
+                let is_boss = w_num == 5u64 || w_num == 10u64
+                let cleared = (g.phase is .Victory) || (w_num < g.wave) || (w_num == g.wave && g.phase is .Ready && g.wave > 0u64)
+                let active = w_num == g.wave && (g.phase is .InWave)
+                let bg_rgb: u32 = if active {
+                    if is_boss { 0x9e2a5cu32 } else { 0xb53a28u32 }
+                } else if cleared {
+                    0x266b5au32
+                } else if is_boss {
+                    0xe3d1b8u32
+                } else {
+                    0xe8dec9u32
+                }
+                let border_rgb: u32 = if active {
+                    0x1f1914u32
+                } else if cleared {
+                    0x164236u32
+                } else if is_boss {
+                    0x9e2a5cu32
+                } else {
+                    0xbca98eu32
+                }
+                let txt_rgb: u32 = if active || cleared {
+                    0xfaf3e4u32
+                } else if is_boss {
+                    0x8a204du32
+                } else {
+                    0x5c4d3au32
+                }
+                let pip_st = v.style(ui.Style {
+                    bg: .Some(ui.Color.from_rgb(bg_rgb, 1.0))
+                    border: .Some(ui.Color.from_rgb(border_rgb, 1.0))
+                    border_w: 1.0
+                    radius: 2.0
+                    pad: ui.Insets.xy(1.0, 4.0)
+                })
+                let txt_st = v.style(ui.Style {
+                    color: .Some(ui.Color.from_rgb(txt_rgb, 1.0))
+                    font: mono_font(g, 8.5)
+                })
+                v.row_ix(i, ui.Box { w: .Fill, h: .Hug, align: .Center, justify: .Center, style: pip_st }) { mut v =>
+                    v.text("r", romans[i], txt_st)
+                }
+            }
+        }
+    }
+}
+
+priv fn draw_unit_key(g: Game, mut v: ui.View<Msg>) {
     let lbl_st = v.style(ui.Style {
-        color: .Some(ui.Color.from_rgb(0x94a3b8u32, 1.0))
-        font: ui.Font { size_pt: 11.0 }
+        color: .Some(ui.Color.from_rgb(0xb8a88eu32, 1.0))
+        font: mono_font(g, 9.5)
     })
     let kinds: [EnemyKind; 5] = [.Circle, .Square, .Triangle, .Pentagon, .StarBoss]
-    let labels: [str; 5] = ["Scout", "Grunt", "Swarm", "Tank", "Boss"]
+    let labels: [str; 5] = ["SCOUT", "GRUNT", "SWARM", "TANK", "BOSS"]
     v.row("legend", ui.Box { w: .Hug, align: .Center, gap: 10.0 }) { mut v =>
         for i in 0u64..5u64 {
-            let icon_tris = build_enemy_icon_tris(kinds[i])
+            let tok_id = g.art.enemy_icon(kinds[i])
             v.row_ix(i, ui.Box { w: .Hug, align: .Center, gap: 4.0 }) { mut v =>
-                v.stack("sw", ui.Box { w: .Fixed { pt: 18.0 }, h: .Fixed { pt: 18.0 } }) { mut v =>
-                    v.tris(icon_tris.view_of())
+                if !tok_id.is_none() {
+                    v.image("tok", ui.Size { w: 18.0, h: 18.0 }, tok_id)
+                } else {
+                    let icon_tris = build_enemy_icon_tris(kinds[i])
+                    v.stack("sw", ui.Box { w: .Fixed { pt: 18.0 }, h: .Fixed { pt: 18.0 } }) { mut v =>
+                        v.tris(icon_tris.view_of())
+                    }
                 }
                 v.text("nm", labels[i], lbl_st)
             }
@@ -291,162 +441,217 @@ priv fn draw_enemy_legend(mut v: ui.View<Msg>) {
     }
 }
 
-priv fn draw_end_overlay(g: Game, mut v: ui.View<Msg>) {
+priv fn draw_commemorative_overlay(g: Game, mut v: ui.View<Msg>) {
     let is_win = g.phase is .Victory
     let backdrop = v.style(ui.Style {
-        bg: .Some(ui.Color.from_rgb(0x060a12u32, 0.72))
+        bg: .Some(ui.Color.from_rgb(0x140f0bu32, 0.72))
         overlay: true
         blocks_input: true
-        radius: 10.0
     })
-    let card_st = v.style(ui.Style {
-        bg: .Some(ui.Color.from_rgb(0x111827u32, 0.98))
-        border: .Some(if is_win {
-            ui.Color.from_rgb(0x34d399u32, 1.0)
-        } else {
-            ui.Color.from_rgb(0xf43f5eu32, 1.0)
-        })
+    let fallback_card = v.style(ui.Style {
+        bg: .Some(ui.Color.from_rgb(0xf2ead8u32, 1.0))
+        border: .Some(ui.Color.from_rgb(0x241e18u32, 1.0))
         border_w: 2.0
-        radius: 14.0
-        pad: ui.Insets.all(24.0)
+        radius: 3.0
     })
     let h1_st = v.style(ui.Style {
         color: .Some(if is_win {
-            ui.Color.from_rgb(0x34d399u32, 1.0)
+            ui.Color.from_rgb(0x1a5646u32, 1.0)
         } else {
-            ui.Color.from_rgb(0xfb7185u32, 1.0)
+            ui.Color.from_rgb(0x9e2c1du32, 1.0)
         })
-        font: ui.Font { size_pt: 24.0 }
+        font: serif_font(g, 24.0)
+    })
+    let sub_st = v.style(ui.Style {
+        color: .Some(ui.Color.from_rgb(0x705f49u32, 1.0))
+        font: mono_font(g, 10.0)
     })
     let stat_st = v.style(ui.Style {
-        color: .Some(ui.Color.from_rgb(0xe2e8f0u32, 1.0))
-        font: ui.Font { size_pt: 14.0, tabular_digits: true }
+        color: .Some(ui.Color.from_rgb(0x231d17u32, 1.0))
+        font: mono_font(g, 12.5)
     })
-    let btn_st = action_btn_style(mut v, 0x0284c7u32, 0x0ea5e9u32, 0x38bdf8u32, 0xf8fafcu32)
+    let btn_st = switch_btn_style(g, mut v, 0x241e18u32, 0x382f26u32, 0x9b783cu32, 0xf2ead8u32)
 
     v.col("end_overlay", ui.Box { w: .Fill, h: .Fill, align: .Center, justify: .Center, style: backdrop }) { mut v =>
-        v.col("card", ui.Box { w: .Fixed { pt: 360.0 }, gap: 12.0, align: .Center, style: card_st }) { mut v =>
-            v.text("heading", if is_win { "VICTORY!" } else { "CORE BREACHED" }, h1_st)
-            v.text("s1", "Score: ${g.score}  ·  Waves: ${g.wave}/${MAX_WAVES}", stat_st)
-            v.text("s2", "Shapes Defeated: ${g.kills}  ·  Towers Built: ${g.towers_built}", stat_st)
-            v.text("s3", "Lives Remaining: ${g.lives}", stat_st)
-            v.button_styled("play_again", "Play Again (R)", btn_st, .Restart)
+        v.stack("plaque_wrap", ui.Box { w: .Fixed { pt: 410.0 }, h: .Fixed { pt: 260.0 }, style: fallback_card }) { mut v =>
+            if !g.art.plaque_frame.is_none() {
+                v.image("plaque_bg", ui.Size { w: 410.0, h: 260.0 }, g.art.plaque_frame)
+            }
+            v.col("card", ui.Box { w: .Fill, h: .Fill, gap: 9.0, align: .Center, justify: .Center, pad: ui.Insets.xy(32.0, 22.0) }) { mut v =>
+                if !g.art.emblem_crest.is_none() {
+                    v.image("seal", ui.Size { w: 42.0, h: 42.0 }, g.art.emblem_crest)
+                }
+                v.text("kicker", if is_win { "SURVEY COMPLETE · SECTOR IV" } else { "CITADEL REPORT · SECTOR IV" }, sub_st)
+                v.text("heading", if is_win { "BASTION SECURED" } else { "NEXUS BREACHED" }, h1_st)
+                v.text("s1", "SCORE ${g.score}  ·  WAVES ${g.wave}/${MAX_WAVES}", stat_st)
+                v.text("s2", "DEFEATED ${g.kills}  ·  TOWERS ${g.towers_built}  ·  NEXUS ${g.lives}", stat_st)
+                v.button_styled("play_again", "NEW CAMPAIGN (R)", btn_st, .Restart)
+            }
         }
     }
 }
 
 /// Top-level `pkg/ui` declarative view for Shape Bastion.
 pub fn draw_game(g: Game, mut v: ui.View<Msg>) {
-    let root_st = v.style(ui.Style {
-        bg: .Some(ui.Color.from_rgb(0x090d16u32, 1.0))
-        pad: ui.Insets.all(14.0)
+    let desk_fallback_st = v.style(ui.Style {
+        bg: .Some(ui.Color.from_rgb(0x211b16u32, 1.0))
     })
     let board_frame_st = v.style(ui.Style {
-        bg: .Some(ui.Color.from_rgb(0x0b101au32, 1.0))
-        border: .Some(ui.Color.from_rgb(0x25324au32, 1.0))
-        border_w: 1.5
-        radius: 10.0
+        bg: .Some(ui.Color.from_rgb(0xede4d1u32, 1.0))
+        border: .Some(ui.Color.from_rgb(0x8c6f3eu32, 0.92))
+        border_w: 2.0
+        radius: 2.0
         clip_children: true
     })
     let status_st = v.style(ui.Style {
-        bg: .Some(ui.Color.from_rgb(0x0f1522u32, 1.0))
-        border: .Some(ui.Color.from_rgb(0x1f2b3fu32, 1.0))
+        bg: .Some(ui.Color.from_rgb(0x1b1612u32, 0.96))
+        border: .Some(ui.Color.from_rgb(0x5c482bu32, 0.85))
+        border_w: 1.2
+        radius: 3.0
+        pad: ui.Insets.xy(12.0, 7.0)
+    })
+    let coord_box_st = v.style(ui.Style {
+        bg: .Some(ui.Color.from_rgb(0x2a221bu32, 1.0))
+        border: .Some(ui.Color.from_rgb(0x7c6138u32, 0.85))
         border_w: 1.0
-        radius: 9.0
-        pad: ui.Insets.xy(12.0, 8.0)
+        radius: 2.0
+        pad: ui.Insets.xy(7.0, 2.0)
+    })
+    let coord_txt_st = v.style(ui.Style {
+        color: .Some(ui.Color.from_rgb(0xe8c068u32, 1.0))
+        font: mono_font(g, 10.5)
     })
     let banner_st = v.style(ui.Style {
-        color: .Some(ui.Color.from_rgb(0xcbd5e1u32, 1.0))
-        font: ui.Font { size_pt: 12.5 }
+        color: .Some(ui.Color.from_rgb(0xdfd3bcu32, 1.0))
+        font: sans_font(g, 11.5)
     })
-    let sidebar_panel_st = v.style(ui.Style {
-        bg: .Some(ui.Color.from_rgb(0x0f1522u32, 1.0))
-        border: .Some(ui.Color.from_rgb(0x1f2b3fu32, 1.0))
-        border_w: 1.0
-        radius: 10.0
-        pad: ui.Insets.all(12.0)
+    let folio_st = v.style(ui.Style {
+        bg: .Some(ui.Color.from_rgb(0xf2ead8u32, 1.0))
+        border: .Some(ui.Color.from_rgb(0x1b1612u32, 1.0))
+        border_w: 2.0
+        radius: 3.0
+        clip_children: true
     })
-    let sec_st = v.style(ui.Style {
-        color: .Some(ui.Color.from_rgb(0x64748bu32, 1.0))
-        font: ui.Font { size_pt: 11.0 }
+    let folio_hdr_st = v.style(ui.Style {
+        bg: .Some(ui.Color.from_rgb(0x231d17u32, 1.0))
+        pad: ui.Insets.xy(12.0, 8.0)
+    })
+    let folio_title_st = v.style(ui.Style {
+        color: .Some(ui.Color.from_rgb(0xf2ead8u32, 1.0))
+        font: serif_font(g, 13.0)
+    })
+    let folio_sub_st = v.style(ui.Style {
+        color: .Some(ui.Color.from_rgb(0xc8a462u32, 1.0))
+        font: mono_font(g, 9.5)
     })
 
     let board_tris = build_board_tris(g)
     let board_mask = ui.InputMask.of(.Down).with(.Move).with(.Leave)
 
-    v.col("root", ui.Box { h: .Fill, gap: 12.0, style: root_st }) { mut v =>
-        // Global hotkeys
-        v.key(ui.KeyIn.Char { ch: 49u32 }, ui.Mods {}, .SelectBuild(.Dart))
-        v.key(ui.KeyIn.Char { ch: 50u32 }, ui.Mods {}, .SelectBuild(.Cannon))
-        v.key(ui.KeyIn.Char { ch: 51u32 }, ui.Mods {}, .SelectBuild(.Frost))
-        v.key(ui.KeyIn.Char { ch: 52u32 }, ui.Mods {}, .SelectBuild(.Sniper))
-        v.key(ui.KeyIn.Space, ui.Mods {}, if g.phase is .Ready { Msg.StartWave } else { Msg.TogglePause })
-        v.key(ui.KeyIn.Char { ch: 112u32 }, ui.Mods {}, .TogglePause)
-        v.key(ui.KeyIn.Char { ch: 102u32 }, ui.Mods {}, .ToggleSpeed)
-        v.key(ui.KeyIn.Char { ch: 97u32 }, ui.Mods {}, .ToggleAutoWave)
-        v.key(ui.KeyIn.Char { ch: 117u32 }, ui.Mods {}, .UpgradeSelected)
-        v.key(ui.KeyIn.Char { ch: 115u32 }, ui.Mods {}, .SellSelected)
-        v.key(ui.KeyIn.Backspace, ui.Mods {}, .SellSelected)
-        v.key(ui.KeyIn.Char { ch: 114u32 }, ui.Mods {}, .Restart)
-        v.key(ui.KeyIn.Escape, ui.Mods {}, .BoardRightClick)
-        v.key(ui.KeyIn.Char { ch: 113u32 }, ui.Mods {}, .Quit)
+    v.stack("desk_root", ui.Box { w: .Fill, h: .Fill, style: desk_fallback_st }) { mut v =>
+        if !g.art.desk_bg.is_none() {
+            v.image("desk_tex", ui.Size { w: WINDOW_W, h: WINDOW_H }, g.art.desk_bg)
+        }
 
-        draw_top_bar(g, mut v)
+        v.col("root", ui.Box { w: .Fill, h: .Fill, gap: 11.0, pad: ui.Insets.all(13.0) }) { mut v =>
+            // Global hotkeys
+            v.key(ui.KeyIn.Char { ch: 49u32 }, ui.Mods {}, .SelectBuild(.Dart))
+            v.key(ui.KeyIn.Char { ch: 50u32 }, ui.Mods {}, .SelectBuild(.Cannon))
+            v.key(ui.KeyIn.Char { ch: 51u32 }, ui.Mods {}, .SelectBuild(.Frost))
+            v.key(ui.KeyIn.Char { ch: 52u32 }, ui.Mods {}, .SelectBuild(.Sniper))
+            v.key(ui.KeyIn.Space, ui.Mods {}, if g.phase is .Ready { Msg.StartWave } else { Msg.TogglePause })
+            v.key(ui.KeyIn.Char { ch: 112u32 }, ui.Mods {}, .TogglePause)
+            v.key(ui.KeyIn.Char { ch: 102u32 }, ui.Mods {}, .ToggleSpeed)
+            v.key(ui.KeyIn.Char { ch: 97u32 }, ui.Mods {}, .ToggleAutoWave)
+            v.key(ui.KeyIn.Char { ch: 117u32 }, ui.Mods {}, .UpgradeSelected)
+            v.key(ui.KeyIn.Char { ch: 115u32 }, ui.Mods {}, .SellSelected)
+            v.key(ui.KeyIn.Backspace, ui.Mods {}, .SellSelected)
+            v.key(ui.KeyIn.Char { ch: 114u32 }, ui.Mods {}, .Restart)
+            v.key(ui.KeyIn.Escape, ui.Mods {}, .BoardRightClick)
+            v.key(ui.KeyIn.Char { ch: 113u32 }, ui.Mods {}, .Quit)
 
-        v.row("main", ui.Box { h: .Fill, gap: 12.0 }) { mut v =>
-            // Left: Playfield + Bottom Banner/Legend
-            v.col("left", ui.Box { w: .Fixed { pt: BOARD_W }, h: .Fill, gap: 10.0 }) { mut v =>
-                v.stack("board", ui.Box { w: .Fixed { pt: BOARD_W }, h: .Fixed { pt: BOARD_H }, style: board_frame_st }) { mut v =>
-                    v.tris(board_tris.view_of())
-                    v.canvas("board_fx", ui.Size { w: BOARD_W, h: BOARD_H }) { mut c, _ =>
-                        paint_board_strokes(g, mut c)
-                    }
-                    v.on_input_masked(board_mask) { move ev =>
-                        let col_i: i64 = std.f32.floor(ev.x / TILE_PT).to_i64()
-                        let row_i: i64 = std.f32.floor(ev.y / TILE_PT).to_i64()
-                        let in_bounds = col_i >= 0 && row_i >= 0
-                            && col_i.to_u64() < GRID_COLS && row_i.to_u64() < GRID_ROWS
-                        match ev.kind {
-                            .Down { button: .Left, .. } => {
-                                if in_bounds {
-                                    ui.Reply.Send(.BoardClick { col: col_i.to_u64(), row: row_i.to_u64() })
-                                } else {
-                                    ui.Reply.Take
+            draw_masthead(g, mut v)
+
+            v.row("main", ui.Box { h: .Fill, gap: 12.0 }) { mut v =>
+                // Left: Archival Vellum Drafting Board + Bottom Dispatch & Unit Key
+                v.col("left", ui.Box { w: .Fixed { pt: BOARD_W }, h: .Fill, gap: 9.0 }) { mut v =>
+                    v.stack("board", ui.Box { w: .Fixed { pt: BOARD_W }, h: .Fixed { pt: BOARD_H }, style: board_frame_st }) { mut v =>
+                        if !g.art.board_plate.is_none() {
+                            v.image("board_plate", ui.Size { w: BOARD_W, h: BOARD_H }, g.art.board_plate)
+                        }
+                        v.stack("board_entities", ui.Box { w: .Fixed { pt: BOARD_W }, h: .Fixed { pt: BOARD_H } }) { mut v =>
+                            v.tris(board_tris.view_of())
+                        }
+                        v.canvas("board_fx", ui.Size { w: BOARD_W, h: BOARD_H }) { mut c, _ =>
+                            paint_board_strokes(g, mut c)
+                        }
+                        v.on_input_masked(board_mask) { move ev =>
+                            let col_i: i64 = std.f32.floor(ev.x / TILE_PT).to_i64()
+                            let row_i: i64 = std.f32.floor(ev.y / TILE_PT).to_i64()
+                            let in_bounds = col_i >= 0 && row_i >= 0
+                                && col_i.to_u64() < GRID_COLS && row_i.to_u64() < GRID_ROWS
+                            match ev.kind {
+                                .Down { button: .Left, .. } => {
+                                    if in_bounds {
+                                        ui.Reply.Send(.BoardClick { col: col_i.to_u64(), row: row_i.to_u64() })
+                                    } else {
+                                        ui.Reply.Take
+                                    }
                                 }
-                            }
-                            .Down { button: .Right, .. } => ui.Reply.Send(.BoardRightClick)
-                            .Move => {
-                                if in_bounds {
-                                    ui.Reply.Send(.BoardHover { col: col_i.to_u64(), row: row_i.to_u64() })
-                                } else {
-                                    ui.Reply.Send(.BoardLeave)
+                                .Down { button: .Right, .. } => ui.Reply.Send(.BoardRightClick)
+                                .Move => {
+                                    if in_bounds {
+                                        ui.Reply.Send(.BoardHover { col: col_i.to_u64(), row: row_i.to_u64() })
+                                    } else {
+                                        ui.Reply.Send(.BoardLeave)
+                                    }
                                 }
+                                .Leave => ui.Reply.Send(.BoardLeave)
+                                _ => ui.Reply.Pass
                             }
-                            .Leave => ui.Reply.Send(.BoardLeave)
-                            _ => ui.Reply.Pass
+                        }
+                        if g.phase is .Victory || g.phase is .GameOver {
+                            draw_commemorative_overlay(g, mut v)
                         }
                     }
-                    if g.phase is .Victory || g.phase is .GameOver {
-                        draw_end_overlay(g, mut v)
+
+                    v.row("status", ui.Box { h: .Fixed { pt: 40.0 }, align: .Center, justify: .SpaceBetween, gap: 10.0, style: status_st }) { mut v =>
+                        v.row("dispatch_l", ui.Box { w: .Hug, align: .Center, gap: 8.0 }) { mut v =>
+                            let coord_txt = if g.hover_cell is .Some(hc) {
+                                sector_code(hc.col, hc.row)
+                            } else {
+                                "----"
+                            }
+                            v.row("coord_box", ui.Box { w: .Hug, h: .Hug, style: coord_box_st }) { mut v =>
+                                v.text("coord", coord_txt, coord_txt_st)
+                            }
+                            v.text("banner", g.banner, banner_st)
+                        }
+                        draw_unit_key(g, mut v)
                     }
                 }
 
-                v.row("status", ui.Box { h: .Fixed { pt: 40.0 }, align: .Center, justify: .SpaceBetween, gap: 10.0, style: status_st }) { mut v =>
-                    v.text("banner", g.banner, banner_st)
-                    draw_enemy_legend(mut v)
+                // Right: Warm Ivory Parchment Armament Folio & Field Dossier
+                v.col("sidebar", ui.Box { w: .Fill, h: .Fill, style: folio_st }) { mut v =>
+                    v.row("folio_hdr", ui.Box { justify: .SpaceBetween, align: .Center, style: folio_hdr_st }) { mut v =>
+                        v.text("ft", "ARMAMENT FOLIO", folio_title_st)
+                        v.text("fk", "KEYS 01–04", folio_sub_st)
+                    }
+                    v.col("folio_body", ui.Box { h: .Fill, gap: 7.0, justify: .SpaceBetween, pad: ui.Insets.all(10.0) }) { mut v =>
+                        v.col("folio_upper", ui.Box { gap: 7.0 }) { mut v =>
+                            v.col("shop", ui.Box { gap: 6.0 }) { mut v =>
+                                draw_tower_entry(g, .Dart, "card_dart", mut v)
+                                draw_tower_entry(g, .Cannon, "card_cannon", mut v)
+                                draw_tower_entry(g, .Frost, "card_frost", mut v)
+                                draw_tower_entry(g, .Sniper, "card_sniper", mut v)
+                            }
+                            draw_hrule(mut v, "folio_div_1", 0x241e18u32, 0.85)
+                            draw_hrule(mut v, "folio_div_2", 0x9b783cu32, 0.70)
+                            draw_dossier(g, mut v)
+                        }
+                        draw_campaign_track(g, mut v)
+                    }
                 }
-            }
-
-            // Right: Tower Palette + Inspector
-            v.col("sidebar", ui.Box { w: .Fill, h: .Fill, gap: 10.0 }) { mut v =>
-                v.col("shop", ui.Box { gap: 7.0, style: sidebar_panel_st }) { mut v =>
-                    v.text("shop_title", "BUILD TOWERS (KEYS 1-4)", sec_st)
-                    draw_tower_card(g, .Dart, "card_dart", mut v)
-                    draw_tower_card(g, .Cannon, "card_cannon", mut v)
-                    draw_tower_card(g, .Frost, "card_frost", mut v)
-                    draw_tower_card(g, .Sniper, "card_sniper", mut v)
-                }
-                draw_inspector(g, mut v)
             }
         }
     }
@@ -461,11 +666,10 @@ pub fn on_game(mut g: Game, move msg: Msg, move cmds: ui.Cmds<Msg>) -> ui.Cmds<M
         }
         .SelectBuild(kind) => {
             g.selected_build = kind
-            g.banner = "Selected ${tower_name(kind)} (${tower_spec(kind).cost}g) — click a dark tile to place."
+            g.banner = "Armed ${tower_name(kind)} (${tower_spec(kind).cost}g) — click a survey sector."
         }
         .BoardHover { col, row } => {
-            let next = Option.Some(Cell { col, row })
-            g.hover_cell = next
+            g.hover_cell = .Some(Cell { col, row })
         }
         .BoardLeave => {
             g.hover_cell = .None
@@ -483,16 +687,16 @@ pub fn on_game(mut g: Game, move msg: Msg, move cmds: ui.Cmds<Msg>) -> ui.Cmds<M
         .TogglePause => {
             if g.phase is .InWave {
                 g.paused = !g.paused
-                g.banner = if g.paused { "Paused. Press Space or P to resume." } else { "Resumed Wave ${g.wave}." }
+                g.banner = if g.paused { "Simulation held. Press Space or P to resume." } else { "Resumed Wave ${g.wave}." }
             }
         }
         .ToggleSpeed => {
             g.fast_forward = !g.fast_forward
-            g.banner = if g.fast_forward { "Simulation speed: 2x." } else { "Simulation speed: 1x." }
+            g.banner = if g.fast_forward { "Tempo set to 2x." } else { "Tempo set to 1x." }
         }
         .ToggleAutoWave => {
             g.auto_wave = !g.auto_wave
-            g.banner = if g.auto_wave { "Auto-wave enabled." } else { "Auto-wave disabled." }
+            g.banner = if g.auto_wave { "Auto-dispatch enabled." } else { "Auto-dispatch disabled." }
         }
         .UpgradeSelected => {
             let _ = upgrade_selected_tower(mut g)

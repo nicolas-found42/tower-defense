@@ -1,42 +1,44 @@
 # Shape Bastion
 
-A geometric tower defense game written entirely in [Blood](https://blood-lang.org) (`v0.0.26`), rendered natively on the GPU via Blood's first-party `ui` package (`View.tris` vector triangle meshes + `View.canvas` anti-aliased strokes).
+A geometric tower defense game written entirely in [Blood](https://blood-lang.org) (`v0.0.26`), styled as a tactile **Cartographer's War-Table** (archival cotton-rag vellum, carved basalt track trench, smoked-walnut drafting desk, machined brass octagonal tower medallions, and editorial typography) with zero AI image generation.
+
+All static visual textures, survey blueprints, medallions, plaques, and fonts were authored using [Storytold's open-source Craft suite](https://github.com/storytold) (`materialcraft-cli`, `cadcraft-cli`, `vectorcraft-cli`, `figcraft-cli`, `effectcraft-cli`, `designcraft-cli`, `photocraft-cli`, `lightcraft-cli`, and OFL `craft-fonts`) and rendered natively on the GPU via Blood's first-party `ui` (`View.image` + `View.tris` + `View.canvas`) and `image` packages.
 
 ## Gameplay
 
-Defend the **Octagon Nexus** against **10 escalating waves** of geometric invaders marching down a winding 16×10 tactical grid.
+Defend the **Octagon Nexus** across **10 escalating waves** (`I`–`X`, with Star Boss encounters on Waves `V` and `X`) along a winding 16×10 cartographic survey grid (`A–P`, `01–10`).
 
-### Tower Shapes
+### Armament Folio (Tower Shapes)
 
 | Key | Shape | Tower | Cost | Role |
 | :-: | --- | --- | :-: | --- |
-| `1` | Cyan Triangle | **Triangle Dart** | 50g | Rapid single-target kinetic shards |
-| `2` | Amber Square | **Square Cannon** | 85g | Heavy mortar shells with circular splash AoE |
-| `3` | Ice Hexagon | **Hexagon Frost** | 75g | Chilling frost pulses that damage and slow enemies |
-| `4` | Crimson Diamond | **Diamond Sniper** | 110g | Ultra-long-range instant piercing railgun beam |
+| `1` | Prussian-Cobalt Triangle | **Triangle Dart** | 50g | Rapid single-target kinetic shards (`RNG 145`) |
+| `2` | Ochre-Brass Square | **Square Cannon** | 85g | Heavy mortar shells with circular splash AoE (`AOE 68`) |
+| `3` | Glacial-Verdigris Hexagon | **Hexagon Frost** | 75g | Chilling cryo pulses that damage and slow (`48%`) |
+| `4` | Cinnabar-Vermilion Diamond | **Diamond Sniper** | 110g | Ultra-long-range instant piercing rail lance (`RNG 265`) |
 
-Each tower can be upgraded up to **Lv.3** (`U`), switched between **First / Strongest / Closest** targeting priorities, or sold (`S`) for a **70%** gold refund.
+Each tower upgrades up to **Tier III** (`U`), cycles **FIRST / STRONGEST / CLOSEST** targeting priorities, and salvages (`S`) for a **70%** treasury refund.
 
 ### Enemy Shapes
 
-- **Circle Scout** — fast coral runner
-- **Square Grunt** — balanced orange-red trooper
-- **Triangle Swarm** — rapid yellow-gold pack attackers
-- **Pentagon Tank** — high-HP armored violet bruiser
-- **Star Boss** — massive 8-point magenta boss arriving on Waves 5 and 10
+- **Circle Scout** — fast terracotta runner
+- **Square Grunt** — balanced burnt-sienna trooper
+- **Triangle Swarm** — rapid ochre-gold pack attackers
+- **Pentagon Tank** — high-HP royal-plum bruiser
+- **Star Boss** — 8-point carmine-and-gold boss arriving on Waves `V` and `X`
 
 ## Controls
 
-- **Left-click** dark tile: build selected tower (or select an existing tower)
+- **Left-click** survey sector: deploy armed tower (or open Field Dossier for an existing tower)
 - **Right-click** / `Esc`: clear selection
-- `1`–`4`: select tower archetype
-- `Space`: start next wave (or pause/resume mid-wave)
-- `F`: toggle `1×` / `2×` simulation speed
-- `P`: pause / resume
-- `A`: toggle auto-wave progression
+- `1`–`4`: arm tower archetype
+- `Space`: launch next wave (or hold/resume mid-wave)
+- `F`: toggle `1X` / `2X` simulation tempo
+- `P`: hold / resume
+- `A`: toggle auto-dispatch
 - `U`: upgrade selected tower
-- `S` / `Backspace`: sell selected tower
-- `R`: restart match
+- `S` / `Backspace`: salvage selected tower
+- `R`: reset / new campaign
 - `Q`: quit
 
 ## Build, Test, and Run
@@ -56,18 +58,20 @@ blood run
 blood build tower_defense.main -o shape-bastion
 ./shape-bastion
 
-# Optional headless GPU capture modes (no window / background-safe)
+# Background-safe headless GPU capture modes (Metal / wgpu / D3D12 offscreen readback)
 ./shape-bastion --headless-demo ./out-shots
 ./shape-bastion --headless-video ./out-frames
 ```
 
 ## Architecture
 
-Every source file is pure Blood:
+Every executable source file is pure Blood:
 
-- `model.blood` — grid geometry, S-curve path waypoints, tower/enemy specs, wave tables, state & message types
-- `sim.blood` — deterministic simulation (placement, economy, targeting, projectiles, splash AoE, frost slow, sniper beams, particles, win/loss)
-- `shapes.blood` — 2D polygon/star/ring/segment mesh builder (`View.tris`) and anti-aliased range/portal accents (`View.canvas`)
-- `view.blood` — native `pkg/ui` HUD, tower shop with live vector shape swatches, tower inspector, input routing, and Victory/Game Over overlays
-- `main.blood` — native GPU event loop plus headless Retina PNG and 30 FPS frame-sequence capture modes
-- `game_tests.blood` — unit, full 10-wave victory, and `ui.Scene`/`ui.FakeShell` + `ui.lint_layout` integration tests
+- `model.blood` — grid geometry, S-curve waypoints, surveyor coordinates (`A·01`–`P·10`), tower/enemy specs, wave manifests, state & `Msg`
+- `sim.blood` — deterministic simulation (deployment, economy, targeting, projectiles, splash AoE, frost slow, sniper rail beams, kill attribution, shard bursts, win/loss)
+- `assets.blood` — GPU texture atlas loader (`image.decode` -> `ui.Window.upload_image`) and Storytold OFL font registration (`ui.Window.font`) with procedural fallback
+- `shapes.blood` — pure-Blood 2D mineral-enamel triangle mesh renderer (`View.tris`) with cast ink drop shadows, brass plinths, draftsman hover brackets, and `View.canvas` surveyor range arcs
+- `view.blood` — native `pkg/ui` Cartographer's War-Table layout: masthead, hairline-ruled tabular ledger, framed vellum battlefield, ivory Armament Folio, Field Dossier, Campaign Track (`I`–`X`), and engraved Victory/Breached plaque
+- `main.blood` — 60 FPS native GPU window loop plus `--headless-demo` / `--headless-video` / `--frames` CLI modes
+- `game_tests.blood` — 8 automated unit, 10-wave victory, coordinate/atlas-preservation, and headless `ui.Scene`/`ui.FakeShell` + `ui.lint_layout` integration tests
+- `assets/` — handcrafted non-AI textures & medallions built via Storytold's Craft CLI suite (`board_plate.jpg`, `desk_bg.jpg`, `plaque_frame.jpg`, `emblem_crest.png`, `tower_*.png`, `enemy_*.png`) plus OFL `craft-fonts` (`SourceSerif4-Bold.ttf`, `Figtree-SemiBold.ttf`, `LiberationMono-Bold.ttf`)
