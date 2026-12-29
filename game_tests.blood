@@ -92,10 +92,11 @@ test "sniper fires instant long-range beam and targets strongest when configured
 
     g.wave = 1u64
     g.phase = .InWave
-    let (p_front, a_front) = sample_path(250.0)
+    // Place weaker Circle off the Sniper->Pentagon beam line to verify targeting priority.
+    let (p_front, a_front) = sample_path(330.0)
     let (p_back, a_back) = sample_path(180.0)
     g.enemies.push(Enemy {
-        id: 201u64, kind: .Circle, hp: 40.0, max_hp: 40.0, dist: 250.0,
+        id: 201u64, kind: .Circle, hp: 40.0, max_hp: 40.0, dist: 330.0,
         x: p_front.x, y: p_front.y, angle: a_front, spin: 0.0, slow_timer: 0.0, slow_factor: 1.0,
         hit_flash: 0.0, alive: true,
     })
@@ -107,9 +108,49 @@ test "sniper fires instant long-range beam and targets strongest when configured
 
     step_sim(mut g, 0.016)
     assert g.beams.len() == 1u64
-    // Strongest (Pentagon) took Sniper hit; weaker Circle ahead was untouched.
+    // Strongest (Pentagon) took Sniper hit; off-line weaker Circle ahead was untouched.
     assert g.enemies[0u64].hp == 40.0
     assert g.enemies[1u64].hp < 220.0
+}
+
+test "sniper piercing beam damages aligned enemies along the segment" {
+    let g = new_game()
+    g.gold = 300u64
+    // Sniper at (6, 1) -> center (338, 78), directly aligned with track row 1 (y = 78).
+    let _ = place_tower(mut g, 6u64, 1u64, .Sniper)
+    assert cycle_selected_target_mode(mut g) // First -> Strongest
+
+    g.wave = 1u64
+    g.phase = .InWave
+    // Primary strongest target farther left along row 1 (x = 126, y = 78).
+    let (p_far, a_far) = sample_path(100.0)
+    // Intersecting enemy directly between Sniper (338, 78) and target (126, 78) at (226, 78).
+    let (p_mid, a_mid) = sample_path(200.0)
+    // Off-line enemy down column 4 (x = 234, y = 180) outside the beam segment.
+    let (p_off, a_off) = sample_path(310.0)
+
+    g.enemies.push(Enemy {
+        id: 210u64, kind: .Pentagon, hp: 220.0, max_hp: 220.0, dist: 100.0,
+        x: p_far.x, y: p_far.y, angle: a_far, spin: 0.0, slow_timer: 0.0, slow_factor: 1.0,
+        hit_flash: 0.0, alive: true,
+    })
+    g.enemies.push(Enemy {
+        id: 211u64, kind: .Square, hp: 120.0, max_hp: 120.0, dist: 200.0,
+        x: p_mid.x, y: p_mid.y, angle: a_mid, spin: 0.0, slow_timer: 0.0, slow_factor: 1.0,
+        hit_flash: 0.0, alive: true,
+    })
+    g.enemies.push(Enemy {
+        id: 212u64, kind: .Square, hp: 120.0, max_hp: 120.0, dist: 310.0,
+        x: p_off.x, y: p_off.y, angle: a_off, spin: 0.0, slow_timer: 0.0, slow_factor: 1.0,
+        hit_flash: 0.0, alive: true,
+    })
+
+    step_sim(mut g, 0.016)
+    assert g.beams.len() == 1u64
+    // Both the primary target and the aligned enemy along the rail beam took damage; off-line enemy did not.
+    assert g.enemies[0u64].hp < 220.0
+    assert g.enemies[1u64].hp < 120.0
+    assert g.enemies[2u64].hp == 120.0
 }
 
 test "enemy leaking past nexus deducts lives and triggers game over" {

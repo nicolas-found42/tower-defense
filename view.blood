@@ -19,6 +19,15 @@ priv fn mono_font(g: Game, pt: f32) -> ui.Font {
     ui.Font { size_pt: pt, face: g.art.mono_face, explicit_face: true, tabular_digits: true }
 }
 
+/// Engraved Didone display face (Playfair Display) for mastheads and plaques.
+priv fn display_font(g: Game, pt: f32) -> ui.Font {
+    ui.Font { size_pt: pt, face: g.art.display_face, explicit_face: true }
+}
+
+/// Sidebar folio dimensions (window is fixed-size; image is clipped to the stack).
+priv const SIDEBAR_W: f32 = 320.0
+priv const SIDEBAR_H: f32 = 600.0
+
 /// Tactile sharp-cornered machined switch button (2.5pt bevel radius, hairline brass/ink frame).
 priv fn switch_btn_style(g: Game, mut v: ui.View<Msg>, bg_rgb: u32, hover_rgb: u32, border_rgb: u32, text_rgb: u32) -> ui.StyleId {
     v.style(ui.Style {
@@ -27,7 +36,7 @@ priv fn switch_btn_style(g: Game, mut v: ui.View<Msg>, bg_rgb: u32, hover_rgb: u
         pressed_bg: .Some(ui.Color.from_rgb(bg_rgb, 0.85))
         border: .Some(ui.Color.from_rgb(border_rgb, 1.0))
         border_w: 1.2
-        radius: 3.0
+        radius: 1.5
         pad: ui.Insets.xy(11.0, 5.0)
         color: .Some(ui.Color.from_rgb(text_rgb, 1.0))
         font: mono_font(g, 11.5)
@@ -64,12 +73,12 @@ priv fn draw_masthead(g: Game, mut v: ui.View<Msg>) {
         bg: .Some(ui.Color.from_rgb(0x1b1612u32, 0.96))
         border: .Some(ui.Color.from_rgb(0x7c6138u32, 0.85))
         border_w: 1.2
-        radius: 3.0
+        radius: 1.5
         pad: ui.Insets.xy(14.0, 7.0)
     })
     let title_st = v.style(ui.Style {
         color: .Some(ui.Color.from_rgb(0xf2ead8u32, 1.0))
-        font: serif_font(g, 18.0)
+        font: display_font(g, 19.0)
     })
     let sub_st = v.style(ui.Style {
         color: .Some(ui.Color.from_rgb(0xb6955au32, 1.0))
@@ -156,18 +165,18 @@ priv fn draw_tower_entry(g: Game, kind: TowerKind, key: str, mut v: ui.View<Msg>
 
     let row_st = v.style(ui.Style {
         bg: .Some(if is_selected {
-            ui.Color.from_rgb(0xfaf4e6u32, 1.0)
+            ui.Color.from_rgb(0xfaf4e6u32, 0.94)
         } else {
-            ui.Color.from_rgb(0xeee5d2u32, 1.0)
+            ui.Color.from_rgb(0xeee5d2u32, 0.94)
         })
-        hover_bg: .Some(ui.Color.from_rgb(0xf7f0e0u32, 1.0))
+        hover_bg: .Some(ui.Color.from_rgb(0xf7f0e0u32, 0.96))
         border: .Some(if is_selected {
             ui.Color.from_rgb(0x231d17u32, 1.0)
         } else {
             ui.Color.from_rgb(0xcbc0a9u32, 0.9)
         })
-        border_w: if is_selected { 1.6 } else { 1.0 }
-        radius: 2.0
+        border_w: if is_selected { 2.0 } else { 1.0 }
+        radius: 1.0
         pad: ui.Insets.xy(8.0, 7.0)
         opacity: if can_afford || is_selected { 1.0 } else { 0.62 }
     })
@@ -176,7 +185,7 @@ priv fn draw_tower_entry(g: Game, kind: TowerKind, key: str, mut v: ui.View<Msg>
     })
     let name_st = v.style(ui.Style {
         color: .Some(ui.Color.from_rgb(0x1f1914u32, 1.0))
-        font: serif_font(g, 13.5)
+        font: display_font(g, 14.5)
     })
     let desc_st = v.style(ui.Style {
         color: .Some(ui.Color.from_rgb(0x635542u32, 1.0))
@@ -198,7 +207,7 @@ priv fn draw_tower_entry(g: Game, kind: TowerKind, key: str, mut v: ui.View<Msg>
         })
         border: .Some(ui.Color.from_rgb(0x6b5a43u32, 0.8))
         border_w: 1.0
-        radius: 2.0
+        radius: 1.0
         pad: ui.Insets.xy(5.0, 1.0)
     })
     let hk_txt_st = v.style(ui.Style {
@@ -244,7 +253,7 @@ priv fn draw_dossier(g: Game, mut v: ui.View<Msg>) {
     })
     let title_st = v.style(ui.Style {
         color: .Some(ui.Color.from_rgb(0x1f1914u32, 1.0))
-        font: serif_font(g, 15.0)
+        font: display_font(g, 16.0)
     })
     let body_st = v.style(ui.Style {
         color: .Some(ui.Color.from_rgb(0x4a3e30u32, 1.0))
@@ -266,7 +275,7 @@ priv fn draw_dossier(g: Game, mut v: ui.View<Msg>) {
         bg: .Some(ui.Color.from_rgb(0xe6dcc7u32, 1.0))
         border: .Some(ui.Color.from_rgb(0xc1b298u32, 1.0))
         border_w: 1.0
-        radius: 2.0
+        radius: 1.0
         pad: ui.Insets.xy(8.0, 5.0)
     })
 
@@ -401,7 +410,7 @@ priv fn draw_campaign_track(g: Game, mut v: ui.View<Msg>) {
                     bg: .Some(ui.Color.from_rgb(bg_rgb, 1.0))
                     border: .Some(ui.Color.from_rgb(border_rgb, 1.0))
                     border_w: 1.0
-                    radius: 2.0
+                    radius: 1.0
                     pad: ui.Insets.xy(1.0, 4.0)
                 })
                 let txt_st = v.style(ui.Style {
@@ -444,7 +453,7 @@ priv fn draw_unit_key(g: Game, mut v: ui.View<Msg>) {
 priv fn draw_commemorative_overlay(g: Game, mut v: ui.View<Msg>) {
     let is_win = g.phase is .Victory
     let backdrop = v.style(ui.Style {
-        bg: .Some(ui.Color.from_rgb(0x140f0bu32, 0.72))
+        bg: .Some(ui.Color.from_rgb(0x140f0bu32, 0.78))
         overlay: true
         blocks_input: true
     })
@@ -452,7 +461,7 @@ priv fn draw_commemorative_overlay(g: Game, mut v: ui.View<Msg>) {
         bg: .Some(ui.Color.from_rgb(0xf2ead8u32, 1.0))
         border: .Some(ui.Color.from_rgb(0x241e18u32, 1.0))
         border_w: 2.0
-        radius: 3.0
+        radius: 2.0
     })
     let h1_st = v.style(ui.Style {
         color: .Some(if is_win {
@@ -460,7 +469,7 @@ priv fn draw_commemorative_overlay(g: Game, mut v: ui.View<Msg>) {
         } else {
             ui.Color.from_rgb(0x9e2c1du32, 1.0)
         })
-        font: serif_font(g, 24.0)
+        font: display_font(g, 26.0)
     })
     let sub_st = v.style(ui.Style {
         color: .Some(ui.Color.from_rgb(0x705f49u32, 1.0))
@@ -483,6 +492,7 @@ priv fn draw_commemorative_overlay(g: Game, mut v: ui.View<Msg>) {
                 }
                 v.text("kicker", if is_win { "SURVEY COMPLETE · SECTOR IV" } else { "CITADEL REPORT · SECTOR IV" }, sub_st)
                 v.text("heading", if is_win { "BASTION SECURED" } else { "NEXUS BREACHED" }, h1_st)
+                draw_hrule(mut v, "ov_rule", 0x9b783cu32, 0.80)
                 v.text("s1", "SCORE ${g.score}  ·  WAVES ${g.wave}/${MAX_WAVES}", stat_st)
                 v.text("s2", "DEFEATED ${g.kills}  ·  TOWERS ${g.towers_built}  ·  NEXUS ${g.lives}", stat_st)
                 v.button_styled("play_again", "NEW CAMPAIGN (R)", btn_st, .Restart)
@@ -499,22 +509,22 @@ pub fn draw_game(g: Game, mut v: ui.View<Msg>) {
     let board_frame_st = v.style(ui.Style {
         bg: .Some(ui.Color.from_rgb(0xede4d1u32, 1.0))
         border: .Some(ui.Color.from_rgb(0x8c6f3eu32, 0.92))
-        border_w: 2.0
-        radius: 2.0
+        border_w: 2.5
+        radius: 1.5
         clip_children: true
     })
     let status_st = v.style(ui.Style {
         bg: .Some(ui.Color.from_rgb(0x1b1612u32, 0.96))
         border: .Some(ui.Color.from_rgb(0x5c482bu32, 0.85))
         border_w: 1.2
-        radius: 3.0
+        radius: 1.5
         pad: ui.Insets.xy(12.0, 7.0)
     })
     let coord_box_st = v.style(ui.Style {
         bg: .Some(ui.Color.from_rgb(0x2a221bu32, 1.0))
         border: .Some(ui.Color.from_rgb(0x7c6138u32, 0.85))
         border_w: 1.0
-        radius: 2.0
+        radius: 1.0
         pad: ui.Insets.xy(7.0, 2.0)
     })
     let coord_txt_st = v.style(ui.Style {
@@ -529,7 +539,7 @@ pub fn draw_game(g: Game, mut v: ui.View<Msg>) {
         bg: .Some(ui.Color.from_rgb(0xf2ead8u32, 1.0))
         border: .Some(ui.Color.from_rgb(0x1b1612u32, 1.0))
         border_w: 2.0
-        radius: 3.0
+        radius: 1.5
         clip_children: true
     })
     let folio_hdr_st = v.style(ui.Style {
@@ -538,7 +548,7 @@ pub fn draw_game(g: Game, mut v: ui.View<Msg>) {
     })
     let folio_title_st = v.style(ui.Style {
         color: .Some(ui.Color.from_rgb(0xf2ead8u32, 1.0))
-        font: serif_font(g, 13.0)
+        font: display_font(g, 14.0)
     })
     let folio_sub_st = v.style(ui.Style {
         color: .Some(ui.Color.from_rgb(0xc8a462u32, 1.0))
@@ -632,24 +642,29 @@ pub fn draw_game(g: Game, mut v: ui.View<Msg>) {
                 }
 
                 // Right: Warm Ivory Parchment Armament Folio & Field Dossier
-                v.col("sidebar", ui.Box { w: .Fill, h: .Fill, style: folio_st }) { mut v =>
-                    v.row("folio_hdr", ui.Box { justify: .SpaceBetween, align: .Center, style: folio_hdr_st }) { mut v =>
-                        v.text("ft", "ARMAMENT FOLIO", folio_title_st)
-                        v.text("fk", "KEYS 01–04", folio_sub_st)
+                v.stack("sidebar", ui.Box { w: .Fill, h: .Fill, style: folio_st }) { mut v =>
+                    if !g.art.folio_bg.is_none() {
+                        v.image("folio_tex", ui.Size { w: SIDEBAR_W, h: SIDEBAR_H }, g.art.folio_bg)
                     }
-                    v.col("folio_body", ui.Box { h: .Fill, gap: 7.0, justify: .SpaceBetween, pad: ui.Insets.all(10.0) }) { mut v =>
-                        v.col("folio_upper", ui.Box { gap: 7.0 }) { mut v =>
-                            v.col("shop", ui.Box { gap: 6.0 }) { mut v =>
-                                draw_tower_entry(g, .Dart, "card_dart", mut v)
-                                draw_tower_entry(g, .Cannon, "card_cannon", mut v)
-                                draw_tower_entry(g, .Frost, "card_frost", mut v)
-                                draw_tower_entry(g, .Sniper, "card_sniper", mut v)
-                            }
-                            draw_hrule(mut v, "folio_div_1", 0x241e18u32, 0.85)
-                            draw_hrule(mut v, "folio_div_2", 0x9b783cu32, 0.70)
-                            draw_dossier(g, mut v)
+                    v.col("sidebar_inner", ui.Box { w: .Fill, h: .Fill }) { mut v =>
+                        v.row("folio_hdr", ui.Box { justify: .SpaceBetween, align: .Center, style: folio_hdr_st }) { mut v =>
+                            v.text("ft", "ARMAMENT FOLIO", folio_title_st)
+                            v.text("fk", "KEYS 01–04", folio_sub_st)
                         }
-                        draw_campaign_track(g, mut v)
+                        v.col("folio_body", ui.Box { h: .Fill, gap: 7.0, justify: .SpaceBetween, pad: ui.Insets.all(10.0) }) { mut v =>
+                            v.col("folio_upper", ui.Box { gap: 7.0 }) { mut v =>
+                                v.col("shop", ui.Box { gap: 6.0 }) { mut v =>
+                                    draw_tower_entry(g, .Dart, "card_dart", mut v)
+                                    draw_tower_entry(g, .Cannon, "card_cannon", mut v)
+                                    draw_tower_entry(g, .Frost, "card_frost", mut v)
+                                    draw_tower_entry(g, .Sniper, "card_sniper", mut v)
+                                }
+                                draw_hrule(mut v, "folio_div_1", 0x241e18u32, 0.85)
+                                draw_hrule(mut v, "folio_div_2", 0x9b783cu32, 0.70)
+                                draw_dossier(g, mut v)
+                            }
+                            draw_campaign_track(g, mut v)
+                        }
                     }
                 }
             }

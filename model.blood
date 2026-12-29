@@ -402,6 +402,55 @@ pub fn enemy_name(kind: EnemyKind) -> str {
     }
 }
 
+/// Packed sRGB mineral pigments shared by the renderer and the FX spawners
+/// (single source of truth; shapes.blood derives its ui.Colors from these).
+pub fn tower_rgb(kind: TowerKind) -> u32 {
+    match kind {
+        .Dart => 0x2b6a94u32
+        .Cannon => 0xc77d20u32
+        .Frost => 0x267f74u32
+        .Sniper => 0xbe3b2bu32
+    }
+}
+
+pub fn tower_dark_rgb(kind: TowerKind) -> u32 {
+    match kind {
+        .Dart => 0x163850u32
+        .Cannon => 0x6e410cu32
+        .Frost => 0x134740u32
+        .Sniper => 0x631a12u32
+    }
+}
+
+pub fn tower_gleam_rgb(kind: TowerKind) -> u32 {
+    match kind {
+        .Dart => 0xd9ebf7u32
+        .Cannon => 0xfce6b8u32
+        .Frost => 0xd7f5efu32
+        .Sniper => 0xfad6cfu32
+    }
+}
+
+pub fn enemy_rgb(kind: EnemyKind) -> u32 {
+    match kind {
+        .Circle => 0xe06450u32
+        .Square => 0xdb822du32
+        .Triangle => 0xe6b433u32
+        .Pentagon => 0x8b5aa6u32
+        .StarBoss => 0xc73872u32
+    }
+}
+
+pub fn enemy_inner_rgb(kind: EnemyKind) -> u32 {
+    match kind {
+        .Circle => 0x7d2419u32
+        .Square => 0x6e3508u32
+        .Triangle => 0x78520au32
+        .Pentagon => 0x3a1d4bu32
+        .StarBoss => 0xf0cc70u32
+    }
+}
+
 /// Placed tower instance on the grid.
 @derive(Copy)
 pub struct Tower {
@@ -494,6 +543,56 @@ pub struct ShardFx {
     pub enemy_kind: EnemyKind
 }
 
+/// Gravity spark drawn as a velocity streak (impacts, deaths, upgrades).
+@derive(Copy)
+pub struct SparkFx {
+    pub x: f32
+    pub y: f32
+    pub vx: f32
+    pub vy: f32
+    pub age: f32
+    pub ttl: f32
+    pub rgb: u32
+}
+
+/// Rising smoke puff drawn as a soft radial gradient (muzzle blast, explosions, dust).
+@derive(Copy)
+pub struct SmokeFx {
+    pub x: f32
+    pub y: f32
+    pub vx: f32
+    pub vy: f32
+    pub r: f32
+    pub age: f32
+    pub ttl: f32
+    pub rgb: u32
+}
+
+/// Persistent ground mark drawn under entities (0 scorch, 1 frost, 2 ink stain).
+@derive(Copy)
+pub struct DecalFx {
+    pub x: f32
+    pub y: f32
+    pub r: f32
+    pub age: f32
+    pub ttl: f32
+    pub rgb: u32
+    pub max_alpha: f32
+    pub kind: u8
+}
+
+/// Short muzzle / impact flare drawn as a hot star with a soft glow.
+@derive(Copy)
+pub struct FlashFx {
+    pub x: f32
+    pub y: f32
+    pub angle: f32
+    pub size: f32
+    pub age: f32
+    pub ttl: f32
+    pub rgb: u32
+}
+
 /// One queued enemy spawn inside the current wave.
 @derive(Copy)
 pub struct SpawnEntry {
@@ -541,6 +640,10 @@ pub struct Game {
     pub beams: Vec<BeamFx>
     pub rings: Vec<RingFx>
     pub shards: Vec<ShardFx>
+    pub sparks: Vec<SparkFx>
+    pub smokes: Vec<SmokeFx>
+    pub decals: Vec<DecalFx>
+    pub flashes: Vec<FlashFx>
 }
 
 /// All UI / input / timer messages dispatched to `on`.
