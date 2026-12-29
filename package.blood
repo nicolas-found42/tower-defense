@@ -1,0 +1,6 @@
+Package {
+    name: "tower_defense"
+    version: "0.1.0"
+    entry: "tower_defense.main"
+    deps: [Dep { name: "ui", source: .Blood, allow_ffi: true, allow_callbacks: ["blood_ui_live_relayout_cb"] }, Dep { name: "image", source: .Blood }, Dep { name: "ui.tokens", source: .Blood }]
+}

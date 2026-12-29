@@ -1,0 +1,640 @@
+/// Domain model, grid constants, path layout, tower/enemy specs, and wave definitions
+/// for Shape Bastion — a geometric tower defense game written entirely in Blood.
+namespace tower_defense
+
+pub const GRID_COLS: u64 = 16u64
+pub const GRID_ROWS: u64 = 10u64
+pub const TILE_PT: f32 = 52.0
+pub const BOARD_W: f32 = 832.0
+pub const BOARD_H: f32 = 520.0
+pub const WINDOW_W: f32 = 1168.0
+pub const WINDOW_H: f32 = 660.0
+
+pub const MAX_WAVES: u64 = 10u64
+pub const START_GOLD: u64 = 175u64
+pub const START_LIVES: u64 = 20u64
+pub const MAX_TOWER_LEVEL: u64 = 3u64
+pub const PI: f32 = 3.14159265
+pub const TAU: f32 = 6.28318530
+
+/// Integer grid coordinate on the 16x10 board.
+@derive(Copy, Eq, Show)
+pub struct Cell {
+    pub col: u64
+    pub row: u64
+}
+
+/// 2D point in playfield-local logical points (`0..BOARD_W`, `0..BOARD_H`).
+@derive(Copy, Show)
+pub struct Vec2 {
+    pub x: f32
+    pub y: f32
+}
+
+pub fn vec2(x: f32, y: f32) -> Vec2 {
+    Vec2 { x, y }
+}
+
+pub fn cell_center(col: u64, row: u64) -> Vec2 {
+    Vec2 {
+        x: (col.to_f32() + 0.5) * TILE_PT
+        y: (row.to_f32() + 0.5) * TILE_PT
+    }
+}
+
+/// The 8 corners defining the winding S-curve path from left spawn to right nexus.
+pub const WAYPOINT_COUNT: u64 = 8u64
+
+pub fn waypoint_cell(index: u64) -> Cell {
+    match index {
+        0u64 => Cell { col: 0u64, row: 1u64 }
+        1u64 => Cell { col: 4u64, row: 1u64 }
+        2u64 => Cell { col: 4u64, row: 7u64 }
+        3u64 => Cell { col: 8u64, row: 7u64 }
+        4u64 => Cell { col: 8u64, row: 2u64 }
+        5u64 => Cell { col: 12u64, row: 2u64 }
+        6u64 => Cell { col: 12u64, row: 8u64 }
+        _ => Cell { col: 15u64, row: 8u64 }
+    }
+}
+
+pub fn waypoint_pos(index: u64) -> Vec2 {
+    let c = waypoint_cell(index)
+    cell_center(c.col, c.row)
+}
+
+/// Returns true if `(col, row)` lies on any segment of the enemy path.
+pub fn is_path_cell(col: u64, row: u64) -> bool {
+    if col >= GRID_COLS || row >= GRID_ROWS { return false }
+    for seg in 0u64..(WAYPOINT_COUNT - 1u64) {
+        let a = waypoint_cell(seg)
+        let b = waypoint_cell(seg + 1u64)
+        let lo_c = if a.col < b.col { a.col } else { b.col }
+        let hi_c = if a.col > b.col { a.col } else { b.col }
+        let lo_r = if a.row < b.row { a.row } else { b.row }
+        let hi_r = if a.row > b.row { a.row } else { b.row }
+        if col >= lo_c && col <= hi_c && row >= lo_r && row <= hi_r {
+            return true
+        }
+    }
+    false
+}
+
+/// Total Euclidean length of the track in logical points.
+pub fn total_path_length() -> f32 {
+    let total: f32 = 0.0
+    for seg in 0u64..(WAYPOINT_COUNT - 1u64) {
+        let a = waypoint_pos(seg)
+        let b = waypoint_pos(seg + 1u64)
+        total += std.f32.hypot(b.x - a.x, b.y - a.y)
+    }
+    total
+}
+
+/// Evaluates position and facing angle (radians) along the track at `dist` points from start.
+pub fn sample_path(dist: f32) -> (Vec2, f32) {
+    let rem: f32 = if dist < 0.0 { 0.0 } else { dist }
+    for seg in 0u64..(WAYPOINT_COUNT - 1u64) {
+        let a = waypoint_pos(seg)
+        let b = waypoint_pos(seg + 1u64)
+        let dx: f32 = b.x - a.x
+        let dy: f32 = b.y - a.y
+        let seg_len: f32 = std.f32.hypot(dx, dy)
+        let angle: f32 = std.f32.atan2(dy, dx)
+        if rem <= seg_len || seg + 2u64 == WAYPOINT_COUNT {
+            let t: f32 = if seg_len > 0.001 { std.f32.clamp(rem / seg_len, 0.0, 1.0) } else { 0.0 }
+            return (Vec2 { x: a.x + dx * t, y: a.y + dy * t }, angle)
+        }
+        rem -= seg_len
+    }
+    (waypoint_pos(WAYPOINT_COUNT - 1u64), 0.0)
+}
+
+/// Four distinct geometric tower archetypes.
+@derive(Copy, Eq, Show)
+pub enum TowerKind {
+    /// Equilateral triangle — rapid single-target kinetic darts.
+    Dart
+    /// Heavy square bastion — explosive splash shells.
+    Cannon
+    /// Crystalline hexagon — frost pulses that chill and slow enemies.
+    Frost
+    /// Sleek diamond spire — ultra-long-range instant piercing rail beam.
+    Sniper
+}
+
+/// Targeting priority for a tower.
+@derive(Copy, Eq, Show)
+pub enum TargetMode {
+    First
+    Strongest
+    Closest
+}
+
+pub fn next_target_mode(mode: TargetMode) -> TargetMode {
+    match mode {
+        .First => .Strongest
+        .Strongest => .Closest
+        .Closest => .First
+    }
+}
+
+pub fn target_mode_label(mode: TargetMode) -> str {
+    match mode {
+        .First => "First"
+        .Strongest => "Strongest"
+        .Closest => "Closest"
+    }
+}
+
+/// Static tuning profile for a tower archetype.
+@derive(Copy)
+pub struct TowerSpec {
+    pub kind: TowerKind
+    pub cost: u64
+    pub range: f32
+    pub damage: f32
+    pub fire_interval: f32
+    pub projectile_speed: f32
+    pub splash_radius: f32
+    pub slow_factor: f32
+    pub slow_duration: f32
+}
+
+pub fn tower_spec(kind: TowerKind) -> TowerSpec {
+    match kind {
+        .Dart => TowerSpec {
+            kind: .Dart
+            cost: 50u64
+            range: 145.0
+            damage: 20.0
+            fire_interval: 0.42
+            projectile_speed: 440.0
+            splash_radius: 0.0
+            slow_factor: 1.0
+            slow_duration: 0.0
+        }
+        .Cannon => TowerSpec {
+            kind: .Cannon
+            cost: 85u64
+            range: 138.0
+            damage: 42.0
+            fire_interval: 1.25
+            projectile_speed: 300.0
+            splash_radius: 68.0
+            slow_factor: 1.0
+            slow_duration: 0.0
+        }
+        .Frost => TowerSpec {
+            kind: .Frost
+            cost: 75u64
+            range: 130.0
+            damage: 14.0
+            fire_interval: 0.78
+            projectile_speed: 350.0
+            splash_radius: 50.0
+            slow_factor: 0.52
+            slow_duration: 2.4
+        }
+        .Sniper => TowerSpec {
+            kind: .Sniper
+            cost: 110u64
+            range: 265.0
+            damage: 78.0
+            fire_interval: 1.65
+            projectile_speed: 0.0
+            splash_radius: 0.0
+            slow_factor: 1.0
+            slow_duration: 0.0
+        }
+    }
+}
+
+pub fn tower_name(kind: TowerKind) -> str {
+    match kind {
+        .Dart => "Triangle Dart"
+        .Cannon => "Square Cannon"
+        .Frost => "Hexagon Frost"
+        .Sniper => "Diamond Sniper"
+    }
+}
+
+pub fn tower_short_desc(kind: TowerKind) -> str {
+    match kind {
+        .Dart => "Fast kinetic shards"
+        .Cannon => "Heavy splash mortar"
+        .Frost => "Chilling pulse slow"
+        .Sniper => "Long-range rail beam"
+    }
+}
+
+pub fn tower_hotkey_label(kind: TowerKind) -> str {
+    match kind {
+        .Dart => "1"
+        .Cannon => "2"
+        .Frost => "3"
+        .Sniper => "4"
+    }
+}
+
+pub fn tower_upgrade_cost(kind: TowerKind, level: u64) -> u64 {
+    let base = tower_spec(kind).cost
+    if level == 1u64 {
+        (base * 85u64) / 100u64
+    } else if level == 2u64 {
+        (base * 145u64) / 100u64
+    } else {
+        0u64
+    }
+}
+
+pub fn tower_effective_damage(kind: TowerKind, level: u64) -> f32 {
+    let base = tower_spec(kind).damage
+    if level <= 1u64 { base }
+    else if level == 2u64 { base * 1.55 }
+    else { base * 2.35 }
+}
+
+pub fn tower_effective_range(kind: TowerKind, level: u64) -> f32 {
+    let base = tower_spec(kind).range
+    if level <= 1u64 { base }
+    else if level == 2u64 { base * 1.12 }
+    else { base * 1.24 }
+}
+
+pub fn tower_effective_interval(kind: TowerKind, level: u64) -> f32 {
+    let base = tower_spec(kind).fire_interval
+    if level <= 1u64 { base }
+    else if level == 2u64 { base * 0.87 }
+    else { base * 0.75 }
+}
+
+pub fn tower_effective_splash(kind: TowerKind, level: u64) -> f32 {
+    let base = tower_spec(kind).splash_radius
+    if base <= 0.0 || level <= 1u64 { base }
+    else if level == 2u64 { base * 1.15 }
+    else { base * 1.30 }
+}
+
+pub fn tower_sell_refund(invested: u64) -> u64 {
+    (invested * 70u64) / 100u64
+}
+
+/// Five distinct geometric enemy archetypes.
+@derive(Copy, Eq, Show)
+pub enum EnemyKind {
+    /// Fast agile coral circle.
+    Circle
+    /// Balanced orange-red square grunt.
+    Square
+    /// Rapid swarming yellow triangle.
+    Triangle
+    /// Heavy armored violet pentagon tank.
+    Pentagon
+    /// Massive spinning magenta 8-point star boss.
+    StarBoss
+}
+
+@derive(Copy)
+pub struct EnemySpec {
+    pub kind: EnemyKind
+    pub base_hp: f32
+    pub speed: f32
+    pub radius: f32
+    pub bounty: u64
+    pub score: u64
+    pub life_cost: u64
+}
+
+pub fn enemy_spec(kind: EnemyKind) -> EnemySpec {
+    match kind {
+        .Circle => EnemySpec {
+            kind: .Circle
+            base_hp: 46.0
+            speed: 74.0
+            radius: 12.5
+            bounty: 12u64
+            score: 100u64
+            life_cost: 1u64
+        }
+        .Square => EnemySpec {
+            kind: .Square
+            base_hp: 86.0
+            speed: 55.0
+            radius: 14.5
+            bounty: 16u64
+            score: 150u64
+            life_cost: 1u64
+        }
+        .Triangle => EnemySpec {
+            kind: .Triangle
+            base_hp: 34.0
+            speed: 98.0
+            radius: 12.0
+            bounty: 10u64
+            score: 120u64
+            life_cost: 1u64
+        }
+        .Pentagon => EnemySpec {
+            kind: .Pentagon
+            base_hp: 220.0
+            speed: 39.0
+            radius: 17.5
+            bounty: 32u64
+            score: 320u64
+            life_cost: 2u64
+        }
+        .StarBoss => EnemySpec {
+            kind: .StarBoss
+            base_hp: 840.0
+            speed: 31.0
+            radius: 22.0
+            bounty: 120u64
+            score: 1500u64
+            life_cost: 5u64
+        }
+    }
+}
+
+pub fn enemy_name(kind: EnemyKind) -> str {
+    match kind {
+        .Circle => "Circle Scout"
+        .Square => "Square Grunt"
+        .Triangle => "Triangle Swarm"
+        .Pentagon => "Pentagon Tank"
+        .StarBoss => "Star Boss"
+    }
+}
+
+/// Placed tower instance on the grid.
+@derive(Copy)
+pub struct Tower {
+    pub id: u64
+    pub col: u64
+    pub row: u64
+    pub kind: TowerKind
+    pub level: u64
+    pub invested: u64
+    pub target_mode: TargetMode
+    pub cooldown: f32
+    pub aim_angle: f32
+    pub recoil: f32
+    pub kills: u64
+}
+
+/// Live enemy moving along the track.
+@derive(Copy)
+pub struct Enemy {
+    pub id: u64
+    pub kind: EnemyKind
+    pub hp: f32
+    pub max_hp: f32
+    pub dist: f32
+    pub x: f32
+    pub y: f32
+    pub angle: f32
+    pub spin: f32
+    pub slow_timer: f32
+    pub slow_factor: f32
+    pub hit_flash: f32
+    pub alive: bool
+}
+
+/// Traveling projectile from Dart, Cannon, or Frost towers.
+@derive(Copy)
+pub struct Projectile {
+    pub source_tower_id: u64
+    pub kind: TowerKind
+    pub x: f32
+    pub y: f32
+    pub prev_x: f32
+    pub prev_y: f32
+    pub target_id: u64
+    pub target_x: f32
+    pub target_y: f32
+    pub speed: f32
+    pub damage: f32
+    pub splash_radius: f32
+    pub slow_factor: f32
+    pub slow_duration: f32
+    pub alive: bool
+}
+
+/// Instant decaying railgun beam emitted by Diamond Sniper towers.
+@derive(Copy)
+pub struct BeamFx {
+    pub x0: f32
+    pub y0: f32
+    pub x1: f32
+    pub y1: f32
+    pub age: f32
+    pub ttl: f32
+    pub kind: TowerKind
+}
+
+/// Expanding circular shockwave ring (Cannon explosion or Frost chill pulse).
+@derive(Copy)
+pub struct RingFx {
+    pub x: f32
+    pub y: f32
+    pub max_radius: f32
+    pub age: f32
+    pub ttl: f32
+    pub kind: TowerKind
+}
+
+/// Flying geometric shard particle from enemy destruction or impact.
+@derive(Copy)
+pub struct ShardFx {
+    pub x: f32
+    pub y: f32
+    pub vx: f32
+    pub vy: f32
+    pub size: f32
+    pub angle: f32
+    pub v_angle: f32
+    pub age: f32
+    pub ttl: f32
+    pub enemy_kind: EnemyKind
+}
+
+/// One queued enemy spawn inside the current wave.
+@derive(Copy)
+pub struct SpawnEntry {
+    pub kind: EnemyKind
+    pub delay: f32
+    pub hp_scale: f32
+}
+
+/// Overall match phase.
+@derive(Copy, Eq, Show)
+pub enum Phase {
+    Ready
+    InWave
+    Victory
+    GameOver
+}
+
+/// Full mutable game state (borrowed cleanly by `draw` and mutated by `on`/`step_sim`).
+pub struct Game {
+    pub phase: Phase
+    pub wave: u64
+    pub gold: u64
+    pub lives: u64
+    pub score: u64
+    pub kills: u64
+    pub towers_built: u64
+    pub selected_build: TowerKind
+    pub selected_tower: Option<u64>
+    pub hover_cell: Option<Cell>
+    pub paused: bool
+    pub fast_forward: bool
+    pub auto_wave: bool
+    pub auto_wave_timer: f32
+    pub elapsed: f32
+    pub damage_flash: f32
+    pub banner: str
+    pub next_id: u64
+    pub spawn_timer: f32
+    pub spawn_cursor: u64
+    pub spawn_queue: Vec<SpawnEntry>
+    pub towers: Vec<Tower>
+    pub enemies: Vec<Enemy>
+    pub projectiles: Vec<Projectile>
+    pub beams: Vec<BeamFx>
+    pub rings: Vec<RingFx>
+    pub shards: Vec<ShardFx>
+}
+
+/// All UI / input / timer messages dispatched to `on`.
+@derive(Copy, Eq, Show)
+pub enum Msg {
+    Tick
+    SelectBuild(TowerKind)
+    BoardHover { col: u64, row: u64 }
+    BoardLeave
+    BoardClick { col: u64, row: u64 }
+    BoardRightClick
+    StartWave
+    TogglePause
+    ToggleSpeed
+    ToggleAutoWave
+    UpgradeSelected
+    SellSelected
+    CycleTargetMode
+    Restart
+    Quit
+}
+
+/// Builds the scripted spawn list for wave `1..=MAX_WAVES`.
+pub fn build_wave_entries(wave: u64) -> Vec<SpawnEntry> {
+    let entries: Vec<SpawnEntry> = []
+    let scale: f32 = 1.0 + (wave.to_f32() - 1.0) * 0.17
+    match wave {
+        1u64 => {
+            for i in 0u64..8u64 {
+                entries.push(SpawnEntry { kind: .Circle, delay: if i == 0u64 { 0.15 } else { 0.72 }, hp_scale: scale })
+            }
+        }
+        2u64 => {
+            for i in 0u64..6u64 {
+                entries.push(SpawnEntry { kind: .Circle, delay: if i == 0u64 { 0.15 } else { 0.62 }, hp_scale: scale })
+            }
+            for _ in 0u64..4u64 {
+                entries.push(SpawnEntry { kind: .Square, delay: 0.85, hp_scale: scale })
+            }
+        }
+        3u64 => {
+            for i in 0u64..8u64 {
+                entries.push(SpawnEntry { kind: .Triangle, delay: if i == 0u64 { 0.15 } else { 0.42 }, hp_scale: scale })
+            }
+            for _ in 0u64..5u64 {
+                entries.push(SpawnEntry { kind: .Square, delay: 0.78, hp_scale: scale })
+            }
+        }
+        4u64 => {
+            for i in 0u64..6u64 {
+                entries.push(SpawnEntry { kind: .Square, delay: if i == 0u64 { 0.15 } else { 0.68 }, hp_scale: scale })
+            }
+            for _ in 0u64..3u64 {
+                entries.push(SpawnEntry { kind: .Pentagon, delay: 1.15, hp_scale: scale })
+            }
+            for _ in 0u64..6u64 {
+                entries.push(SpawnEntry { kind: .Triangle, delay: 0.38, hp_scale: scale })
+            }
+        }
+        5u64 => {
+            for i in 0u64..6u64 {
+                entries.push(SpawnEntry { kind: .Circle, delay: if i == 0u64 { 0.15 } else { 0.50 }, hp_scale: scale })
+            }
+            entries.push(SpawnEntry { kind: .StarBoss, delay: 1.10, hp_scale: 1.0 })
+            for _ in 0u64..4u64 {
+                entries.push(SpawnEntry { kind: .Square, delay: 0.65, hp_scale: scale })
+            }
+        }
+        6u64 => {
+            for i in 0u64..12u64 {
+                entries.push(SpawnEntry { kind: .Triangle, delay: if i == 0u64 { 0.15 } else { 0.34 }, hp_scale: scale })
+            }
+            for _ in 0u64..5u64 {
+                entries.push(SpawnEntry { kind: .Pentagon, delay: 0.95, hp_scale: scale })
+            }
+        }
+        7u64 => {
+            for i in 0u64..10u64 {
+                let k = if i % 2u64 == 0u64 { EnemyKind.Square } else { EnemyKind.Circle }
+                entries.push(SpawnEntry { kind: k, delay: if i == 0u64 { 0.15 } else { 0.50 }, hp_scale: scale })
+            }
+            for _ in 0u64..5u64 {
+                entries.push(SpawnEntry { kind: .Pentagon, delay: 0.88, hp_scale: scale })
+            }
+        }
+        8u64 => {
+            for i in 0u64..14u64 {
+                entries.push(SpawnEntry { kind: .Triangle, delay: if i == 0u64 { 0.15 } else { 0.30 }, hp_scale: scale })
+            }
+            for _ in 0u64..6u64 {
+                entries.push(SpawnEntry { kind: .Pentagon, delay: 0.82, hp_scale: scale })
+            }
+            for _ in 0u64..6u64 {
+                entries.push(SpawnEntry { kind: .Square, delay: 0.48, hp_scale: scale })
+            }
+        }
+        9u64 => {
+            for i in 0u64..8u64 {
+                entries.push(SpawnEntry { kind: .Pentagon, delay: if i == 0u64 { 0.15 } else { 0.78 }, hp_scale: scale })
+            }
+            for _ in 0u64..12u64 {
+                entries.push(SpawnEntry { kind: .Triangle, delay: 0.28, hp_scale: scale })
+            }
+        }
+        _ => {
+            for i in 0u64..8u64 {
+                entries.push(SpawnEntry { kind: .Triangle, delay: if i == 0u64 { 0.15 } else { 0.32 }, hp_scale: scale })
+            }
+            entries.push(SpawnEntry { kind: .StarBoss, delay: 0.90, hp_scale: 1.55 })
+            for _ in 0u64..5u64 {
+                entries.push(SpawnEntry { kind: .Pentagon, delay: 0.75, hp_scale: scale })
+            }
+            entries.push(SpawnEntry { kind: .StarBoss, delay: 1.25, hp_scale: 1.85 })
+        }
+    }
+    entries
+}
+
+/// Human-readable composition summary for the next wave card.
+pub fn wave_preview_text(wave: u64) -> str {
+    match wave {
+        1u64 => "8x Circle Scouts"
+        2u64 => "6x Circles · 4x Squares"
+        3u64 => "8x Triangle Swarm · 5x Squares"
+        4u64 => "6x Squares · 3x Pentagons · 6x Swarm"
+        5u64 => "BOSS WAVE · 1x Star Boss + Escorts"
+        6u64 => "12x Triangle Swarm · 5x Pentagons"
+        7u64 => "10x Mixed Raiders · 5x Pentagons"
+        8u64 => "14x Swarm · 6x Pentagons · 6x Squares"
+        9u64 => "8x Heavy Pentagons · 12x Swarm"
+        10u64 => "FINAL WAVE · Twin Star Bosses!"
+        _ => "All waves cleared!"
+    }
+}

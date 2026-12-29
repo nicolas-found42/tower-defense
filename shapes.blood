@@ -1,0 +1,613 @@
+/// Pure-Blood 2D vector geometry renderer producing GPU-ready `ui.engine.TriInst` meshes
+/// and `ui.canvas` vector overlays for Shape Bastion.
+namespace tower_defense
+
+/// Palette colors for tower and enemy shape archetypes.
+pub fn tower_color(kind: TowerKind) -> ui.Color {
+    match kind {
+        .Dart => ui.Color.from_rgb(0x38bdf8u32, 1.0)
+        .Cannon => ui.Color.from_rgb(0xf59e0bu32, 1.0)
+        .Frost => ui.Color.from_rgb(0x22d3eeu32, 1.0)
+        .Sniper => ui.Color.from_rgb(0xf43f5eu32, 1.0)
+    }
+}
+
+pub fn tower_dark_color(kind: TowerKind) -> ui.Color {
+    match kind {
+        .Dart => ui.Color.from_rgb(0x0c4a6eu32, 1.0)
+        .Cannon => ui.Color.from_rgb(0x78350fu32, 1.0)
+        .Frost => ui.Color.from_rgb(0x164e63u32, 1.0)
+        .Sniper => ui.Color.from_rgb(0x881337u32, 1.0)
+    }
+}
+
+pub fn enemy_color(kind: EnemyKind) -> ui.Color {
+    match kind {
+        .Circle => ui.Color.from_rgb(0xfb7185u32, 1.0)
+        .Square => ui.Color.from_rgb(0xf97316u32, 1.0)
+        .Triangle => ui.Color.from_rgb(0xfacc15u32, 1.0)
+        .Pentagon => ui.Color.from_rgb(0xa855f7u32, 1.0)
+        .StarBoss => ui.Color.from_rgb(0xe879f9u32, 1.0)
+    }
+}
+
+pub fn enemy_inner_color(kind: EnemyKind) -> ui.Color {
+    match kind {
+        .Circle => ui.Color.from_rgb(0x9f1239u32, 1.0)
+        .Square => ui.Color.from_rgb(0x7c2d12u32, 1.0)
+        .Triangle => ui.Color.from_rgb(0x854d0eu32, 1.0)
+        .Pentagon => ui.Color.from_rgb(0x4c1d95u32, 1.0)
+        .StarBoss => ui.Color.from_rgb(0xfef08au32, 1.0)
+    }
+}
+
+priv fn push_tri(mut out: Vec<ui.engine.TriInst>, ax: f32, ay: f32, bx: f32, by: f32, cx: f32, cy: f32, color: ui.Color) {
+    out.push(ui.engine.tri_solid(ax, ay, bx, by, cx, cy, color, 1.0, ui.engine.NO_CLIP, 0u32))
+}
+
+priv fn push_rect(mut out: Vec<ui.engine.TriInst>, x: f32, y: f32, w: f32, h: f32, color: ui.Color) {
+    let x1: f32 = x + w
+    let y1: f32 = y + h
+    push_tri(mut out, x, y, x1, y, x1, y1, color)
+    push_tri(mut out, x, y, x1, y1, x, y1, color)
+}
+
+/// Emits a thick line segment as an oriented quad (2 triangles).
+priv fn push_segment(mut out: Vec<ui.engine.TriInst>, x0: f32, y0: f32, x1: f32, y1: f32, thickness: f32, color: ui.Color) {
+    let dx: f32 = x1 - x0
+    let dy: f32 = y1 - y0
+    let len: f32 = std.f32.hypot(dx, dy)
+    if len <= 0.001 { return }
+    let hw: f32 = thickness * 0.5
+    let nx: f32 = (0.0 - dy / len) * hw
+    let ny: f32 = (dx / len) * hw
+    push_tri(mut out, x0 + nx, y0 + ny, x1 + nx, y1 + ny, x1 - nx, y1 - ny, color)
+    push_tri(mut out, x0 + nx, y0 + ny, x1 - nx, y1 - ny, x0 - nx, y0 - ny, color)
+}
+
+/// Emits a filled regular `sides`-gon centered at `(cx, cy)` with radius `r` and rotation `rot`.
+pub fn push_poly(mut out: Vec<ui.engine.TriInst>, cx: f32, cy: f32, r: f32, sides: u64, rot: f32, color: ui.Color) {
+    if sides < 3u64 || r <= 0.0 { return }
+    let step: f32 = TAU / sides.to_f32()
+    for i in 0u64..sides {
+        let a0: f32 = rot + i.to_f32() * step
+        let a1: f32 = rot + (i + 1u64).to_f32() * step
+        let (s0, c0) = std.f32.sin_cos(a0)
+        let (s1, c1) = std.f32.sin_cos(a1)
+        push_tri(mut out, cx, cy, cx + c0 * r, cy + s0 * r, cx + c1 * r, cy + s1 * r, color)
+    }
+}
+
+/// Emits a filled `points`-pointed star centered at `(cx, cy)`.
+pub fn push_star(mut out: Vec<ui.engine.TriInst>, cx: f32, cy: f32, r_outer: f32, r_inner: f32, points: u64, rot: f32, color: ui.Color) {
+    if points < 3u64 { return }
+    let total: u64 = points * 2u64
+    let step: f32 = TAU / total.to_f32()
+    for i in 0u64..total {
+        let a0: f32 = rot + i.to_f32() * step
+        let a1: f32 = rot + (i + 1u64).to_f32() * step
+        let r0: f32 = if i % 2u64 == 0u64 { r_outer } else { r_inner }
+        let r1: f32 = if (i + 1u64) % 2u64 == 0u64 { r_outer } else { r_inner }
+        let (s0, c0) = std.f32.sin_cos(a0)
+        let (s1, c1) = std.f32.sin_cos(a1)
+        push_tri(mut out, cx, cy, cx + c0 * r0, cy + s0 * r0, cx + c1 * r1, cy + s1 * r1, color)
+    }
+}
+
+/// Emits a hollow annulus (ring) from `r_in` to `r_out`.
+pub fn push_ring(mut out: Vec<ui.engine.TriInst>, cx: f32, cy: f32, r_in: f32, r_out: f32, segs: u64, rot: f32, color: ui.Color) {
+    if segs < 3u64 || r_out <= r_in { return }
+    let step: f32 = TAU / segs.to_f32()
+    for i in 0u64..segs {
+        let a0: f32 = rot + i.to_f32() * step
+        let a1: f32 = rot + (i + 1u64).to_f32() * step
+        let (s0, c0) = std.f32.sin_cos(a0)
+        let (s1, c1) = std.f32.sin_cos(a1)
+        let ix0: f32 = cx + c0 * r_in
+        let iy0: f32 = cy + s0 * r_in
+        let ox0: f32 = cx + c0 * r_out
+        let oy0: f32 = cy + s0 * r_out
+        let ix1: f32 = cx + c1 * r_in
+        let iy1: f32 = cy + s1 * r_in
+        let ox1: f32 = cx + c1 * r_out
+        let oy1: f32 = cy + s1 * r_out
+        push_tri(mut out, ix0, iy0, ox0, oy0, ox1, oy1, color)
+        push_tri(mut out, ix0, iy0, ox1, oy1, ix1, iy1, color)
+    }
+}
+
+/// Emits a small directional chevron arrow pointing along `angle`.
+priv fn push_chevron(mut out: Vec<ui.engine.TriInst>, cx: f32, cy: f32, size: f32, angle: f32, color: ui.Color) {
+    let (sa, ca) = std.f32.sin_cos(angle)
+    let px: f32 = 0.0 - sa
+    let py: f32 = ca
+    let tip_x: f32 = cx + ca * size
+    let tip_y: f32 = cy + sa * size
+    let left_x: f32 = cx - ca * (size * 0.55) + px * (size * 0.78)
+    let left_y: f32 = cy - sa * (size * 0.55) + py * (size * 0.78)
+    let right_x: f32 = cx - ca * (size * 0.55) - px * (size * 0.78)
+    let right_y: f32 = cy - sa * (size * 0.55) - py * (size * 0.78)
+    let notch_x: f32 = cx - ca * (size * 0.12)
+    let notch_y: f32 = cy - sa * (size * 0.12)
+    push_tri(mut out, tip_x, tip_y, left_x, left_y, notch_x, notch_y, color)
+    push_tri(mut out, tip_x, tip_y, notch_x, notch_y, right_x, right_y, color)
+}
+
+/// Draws a tower's geometric silhouette at `(cx, cy)` with scale `scale`, aim `angle`, level `level`,
+/// recoil `recoil`, and opacity multiplier `alpha`. Also reused for shop swatch icons!
+pub fn draw_tower_shape(
+    mut out: Vec<ui.engine.TriInst>,
+    kind: TowerKind,
+    cx: f32,
+    cy: f32,
+    scale: f32,
+    angle: f32,
+    level: u64,
+    recoil: f32,
+    elapsed: f32,
+    alpha: f32,
+) {
+    let primary = ui.Color.with_alpha(tower_color(kind), alpha)
+    let dark = ui.Color.with_alpha(tower_dark_color(kind), alpha)
+    let pad_bg = ui.Color.from_rgb(0x161c28u32, 0.92 * alpha)
+    let pad_rim = ui.Color.from_rgb(0x2d3a50u32, 0.90 * alpha)
+    let bright = ui.Color.from_rgb(0xf8fafcu32, 0.92 * alpha)
+    let kick: f32 = recoil * 4.0 * scale
+
+    // Subtle geometric base plinth
+    push_poly(mut out, cx, cy, 20.5 * scale, 8u64, PI / 8.0, pad_rim)
+    push_poly(mut out, cx, cy, 18.2 * scale, 8u64, PI / 8.0, pad_bg)
+
+    let (sa, ca) = std.f32.sin_cos(angle)
+    let px: f32 = 0.0 - sa
+    let py: f32 = ca
+
+    match kind {
+        .Dart => {
+            // Cyan equilateral triangle chassis rotating toward target
+            push_poly(mut out, cx, cy, 15.5 * scale, 3u64, angle, primary)
+            push_poly(mut out, cx, cy, 8.2 * scale, 3u64, angle + PI, dark)
+            // Twin rapid dart rails
+            let bx0: f32 = cx + ca * (3.0 * scale - kick)
+            let by0: f32 = cy + sa * (3.0 * scale - kick)
+            let bx1: f32 = cx + ca * (21.5 * scale - kick)
+            let by1: f32 = cy + sa * (21.5 * scale - kick)
+            push_segment(mut out, bx0, by0, bx1, by1, 4.0 * scale, bright)
+            if level >= 2u64 {
+                push_segment(
+                    mut out,
+                    bx0 + px * 5.0 * scale,
+                    by0 + py * 5.0 * scale,
+                    bx1 - ca * 4.0 * scale + px * 3.5 * scale,
+                    by1 - sa * 4.0 * scale + py * 3.5 * scale,
+                    2.4 * scale,
+                    primary,
+                )
+                push_segment(
+                    mut out,
+                    bx0 - px * 5.0 * scale,
+                    by0 - py * 5.0 * scale,
+                    bx1 - ca * 4.0 * scale - px * 3.5 * scale,
+                    by1 - sa * 4.0 * scale - py * 3.5 * scale,
+                    2.4 * scale,
+                    primary,
+                )
+            }
+        }
+        .Cannon => {
+            // Heavy amber square fortress + thick mortar barrel
+            push_poly(mut out, cx, cy, 16.5 * scale, 4u64, PI * 0.25, primary)
+            push_poly(mut out, cx, cy, 11.2 * scale, 4u64, PI * 0.25, dark)
+            let bx0: f32 = cx - ca * (2.0 * scale + kick)
+            let by0: f32 = cy - sa * (2.0 * scale + kick)
+            let bx1: f32 = cx + ca * (20.5 * scale - kick)
+            let by1: f32 = cy + sa * (20.5 * scale - kick)
+            let bw: f32 = if level >= 3u64 { 9.2 * scale } else { 7.6 * scale }
+            push_segment(mut out, bx0, by0, bx1, by1, bw, primary)
+            push_segment(mut out, bx0 + ca * 4.0 * scale, by0 + sa * 4.0 * scale, bx1 - ca * 1.5 * scale, by1 - sa * 1.5 * scale, bw * 0.45, bright)
+            push_poly(mut out, cx, cy, 6.4 * scale, 8u64, 0.0, primary)
+        }
+        .Frost => {
+            // Ice-blue hexagon crystal with counter-rotating inner triangle prism
+            let spin: f32 = elapsed * 1.15
+            push_poly(mut out, cx, cy, 16.2 * scale, 6u64, PI / 6.0, primary)
+            push_poly(mut out, cx, cy, 12.0 * scale, 6u64, PI / 6.0, dark)
+            push_poly(mut out, cx, cy, 9.4 * scale, 3u64, spin, bright)
+            push_poly(mut out, cx, cy, 6.8 * scale, 3u64, 0.0 - spin + PI, primary)
+            if level >= 2u64 {
+                push_ring(mut out, cx, cy, 16.8 * scale, 18.8 * scale, 6u64, PI / 6.0, ui.Color.with_alpha(bright, 0.65 * alpha))
+            }
+        }
+        .Sniper => {
+            // Crimson diamond spire + long precision railgun
+            push_poly(mut out, cx, cy, 16.8 * scale, 4u64, 0.0, primary)
+            push_poly(mut out, cx, cy, 10.6 * scale, 4u64, 0.0, dark)
+            let bx0: f32 = cx - ca * (4.0 * scale + kick)
+            let by0: f32 = cy - sa * (4.0 * scale + kick)
+            let bx1: f32 = cx + ca * (25.5 * scale - kick)
+            let by1: f32 = cy + sa * (25.5 * scale - kick)
+            push_segment(mut out, bx0, by0, bx1, by1, 4.6 * scale, primary)
+            push_segment(mut out, bx0 + ca * 4.0 * scale, by0 + sa * 4.0 * scale, bx1 + ca * 1.0 * scale, by1 + sa * 1.0 * scale, 2.0 * scale, bright)
+            push_poly(mut out, cx, cy, 4.5 * scale, 4u64, 0.0, bright)
+        }
+    }
+
+    // Level indicator pips along the bottom edge of the plinth (Lv.2 / Lv.3)
+    if level >= 2u64 && scale > 0.7 {
+        let pip_color = ui.Color.from_rgb(0xfef08au32, alpha)
+        let pip_y: f32 = cy + 16.5 * scale
+        if level == 2u64 {
+            push_poly(mut out, cx - 5.0 * scale, pip_y, 2.8 * scale, 4u64, 0.0, pip_color)
+            push_poly(mut out, cx + 5.0 * scale, pip_y, 2.8 * scale, 4u64, 0.0, pip_color)
+        } else {
+            push_poly(mut out, cx - 8.0 * scale, pip_y, 3.0 * scale, 4u64, 0.0, pip_color)
+            push_poly(mut out, cx, pip_y, 3.2 * scale, 4u64, 0.0, pip_color)
+            push_poly(mut out, cx + 8.0 * scale, pip_y, 3.0 * scale, 4u64, 0.0, pip_color)
+        }
+    }
+}
+
+/// Draws an enemy's geometric silhouette at `(cx, cy)`. Also reused for the enemy legend!
+pub fn draw_enemy_shape(
+    mut out: Vec<ui.engine.TriInst>,
+    kind: EnemyKind,
+    cx: f32,
+    cy: f32,
+    radius: f32,
+    angle: f32,
+    spin: f32,
+    hit_flash: f32,
+    slowed: bool,
+) {
+    let base = enemy_color(kind)
+    let inner = enemy_inner_color(kind)
+    let body = if hit_flash > 0.01 {
+        ui.Color.from_rgb(0xffffffu32, 1.0)
+    } else if slowed {
+        ui.Color.mix_srgb(base, ui.Color.from_rgb(0x67e8f9u32, 1.0), 0.48)
+    } else {
+        base
+    }
+    let outline = ui.Color.from_rgb(0x0b101au32, 0.85)
+
+    // Frost chill ring around slowed enemies
+    if slowed {
+        push_ring(mut out, cx, cy, radius + 2.0, radius + 4.4, 14u64, spin, ui.Color.from_rgb(0x67e8f9u32, 0.72))
+    }
+
+    match kind {
+        .Circle => {
+            push_poly(mut out, cx, cy, radius + 1.8, 16u64, 0.0, outline)
+            push_poly(mut out, cx, cy, radius, 16u64, 0.0, body)
+            push_poly(mut out, cx, cy, radius * 0.42, 12u64, 0.0, inner)
+        }
+        .Square => {
+            push_poly(mut out, cx, cy, radius + 2.0, 4u64, spin + PI * 0.25, outline)
+            push_poly(mut out, cx, cy, radius, 4u64, spin + PI * 0.25, body)
+            push_poly(mut out, cx, cy, radius * 0.48, 4u64, 0.0 - spin, inner)
+        }
+        .Triangle => {
+            push_poly(mut out, cx, cy, radius + 2.0, 3u64, angle, outline)
+            push_poly(mut out, cx, cy, radius, 3u64, angle, body)
+            push_poly(mut out, cx, cy, radius * 0.44, 3u64, angle + PI, inner)
+        }
+        .Pentagon => {
+            push_poly(mut out, cx, cy, radius + 2.2, 5u64, spin, outline)
+            push_poly(mut out, cx, cy, radius, 5u64, spin, body)
+            push_poly(mut out, cx, cy, radius * 0.56, 5u64, spin + PI / 5.0, inner)
+        }
+        .StarBoss => {
+            // Glowing outer aura (on full-size playfield entities) + 8-point star + golden core
+            if radius >= 10.0 {
+                push_ring(mut out, cx, cy, radius + 3.0, radius + 6.5, 16u64, 0.0 - spin, ui.Color.from_rgb(0xe879f9u32, 0.36))
+            }
+            push_star(mut out, cx, cy, radius + 1.6, radius * 0.56, 8u64, spin, outline)
+            push_star(mut out, cx, cy, radius, radius * 0.50, 8u64, spin, body)
+            push_poly(mut out, cx, cy, radius * 0.36, 8u64, 0.0 - spin, inner)
+        }
+    }
+}
+
+/// Builds the full playfield triangle buffer for one frame.
+pub fn build_board_tris(g: Game) -> Vec<ui.engine.TriInst> {
+    let out: Vec<ui.engine.TriInst> = []
+
+    // 1. Background field and tiled build grid
+    let bg = ui.Color.from_rgb(0x0b101au32, 1.0)
+    let tile_a = ui.Color.from_rgb(0x111827u32, 1.0)
+    let tile_b = ui.Color.from_rgb(0x0f1624u32, 1.0)
+    let tile_pip = ui.Color.from_rgb(0x1f2b3fu32, 0.9)
+    let road_outer = ui.Color.from_rgb(0x222d42u32, 1.0)
+    let road_inner = ui.Color.from_rgb(0x182132u32, 1.0)
+
+    push_rect(mut out, 0.0, 0.0, BOARD_W, BOARD_H, bg)
+
+    for r in 0u64..GRID_ROWS {
+        for c in 0u64..GRID_COLS {
+            let x: f32 = c.to_f32() * TILE_PT
+            let y: f32 = r.to_f32() * TILE_PT
+            if is_path_cell(c, r) {
+                push_rect(mut out, x, y, TILE_PT, TILE_PT, road_outer)
+                push_rect(mut out, x + 3.0, y + 3.0, TILE_PT - 6.0, TILE_PT - 6.0, road_inner)
+            } else {
+                let col = if (c + r) % 2u64 == 0u64 { tile_a } else { tile_b }
+                push_rect(mut out, x + 1.5, y + 1.5, TILE_PT - 3.0, TILE_PT - 3.0, col)
+                let cx: f32 = x + TILE_PT * 0.5
+                let cy: f32 = y + TILE_PT * 0.5
+                push_poly(mut out, cx, cy, 2.2, 4u64, 0.0, tile_pip)
+            }
+        }
+    }
+
+    // 2. Smooth continuous path center lane + directional chevrons
+    let rail_col = ui.Color.from_rgb(0x2e3f5bu32, 0.55)
+    let chev_col = ui.Color.from_rgb(0x475e84u32, 0.72)
+    for seg in 0u64..(WAYPOINT_COUNT - 1u64) {
+        let a = waypoint_pos(seg)
+        let b = waypoint_pos(seg + 1u64)
+        push_segment(mut out, a.x, a.y, b.x, b.y, 6.0, rail_col)
+        let dx: f32 = b.x - a.x
+        let dy: f32 = b.y - a.y
+        let seg_len: f32 = std.f32.hypot(dx, dy)
+        let ang: f32 = std.f32.atan2(dy, dx)
+        let count: u64 = (seg_len / 78.0).to_u64()
+        let steps: u64 = if count < 1u64 { 1u64 } else { count }
+        for k in 0u64..steps {
+            let t: f32 = (k.to_f32() + 0.5) / steps.to_f32()
+            push_chevron(mut out, a.x + dx * t, a.y + dy * t, 7.5, ang, chev_col)
+        }
+    }
+
+    // Spawn Gate (glowing diamond on left) & Nexus Core (pulsing octagon on right)
+    let spawn_p = waypoint_pos(0u64)
+    let pulse: f32 = 0.5 + 0.5 * std.f32.sin(g.elapsed * 3.2)
+    push_poly(mut out, spawn_p.x, spawn_p.y, 19.5 + pulse * 2.0, 4u64, 0.0, ui.Color.from_rgb(0xf43f5eu32, 0.28))
+    push_poly(mut out, spawn_p.x, spawn_p.y, 14.0, 4u64, 0.0, ui.Color.from_rgb(0xfb7185u32, 0.92))
+    push_poly(mut out, spawn_p.x, spawn_p.y, 7.0, 4u64, 0.0, ui.Color.from_rgb(0x4c0519u32, 1.0))
+
+    let nexus_p = waypoint_pos(WAYPOINT_COUNT - 1u64)
+    let nexus_col = if g.lives <= 5u64 {
+        ui.Color.from_rgb(0xf43f5eu32, 1.0)
+    } else {
+        ui.Color.from_rgb(0x34d399u32, 1.0)
+    }
+    push_poly(mut out, nexus_p.x, nexus_p.y, 21.5 + pulse * 2.2, 8u64, g.elapsed * 0.6, ui.Color.with_alpha(nexus_col, 0.25))
+    push_poly(mut out, nexus_p.x, nexus_p.y, 15.5, 8u64, PI / 8.0, nexus_col)
+    push_poly(mut out, nexus_p.x, nexus_p.y, 8.2, 6u64, 0.0 - g.elapsed * 1.1, ui.Color.from_rgb(0x064e3bu32, 1.0))
+    push_poly(mut out, nexus_p.x, nexus_p.y, 4.0, 4u64, g.elapsed * 1.6, ui.Color.from_rgb(0xecfdf5u32, 0.95))
+
+    // 3. Selected tower range disc & highlight frame
+    if selected_tower_copy(g) is .Some(st) {
+        let sc = cell_center(st.col, st.row)
+        let r = tower_effective_range(st.kind, st.level)
+        let tc = tower_color(st.kind)
+        push_poly(mut out, sc.x, sc.y, r, 36u64, 0.0, ui.Color.with_alpha(tc, 0.038))
+        let sx: f32 = st.col.to_f32() * TILE_PT
+        let sy: f32 = st.row.to_f32() * TILE_PT
+        push_rect(mut out, sx + 2.0, sy + 2.0, TILE_PT - 4.0, 2.5, tc)
+        push_rect(mut out, sx + 2.0, sy + TILE_PT - 4.5, TILE_PT - 4.0, 2.5, tc)
+        push_rect(mut out, sx + 2.0, sy + 2.0, 2.5, TILE_PT - 4.0, tc)
+        push_rect(mut out, sx + TILE_PT - 4.5, sy + 2.0, 2.5, TILE_PT - 4.0, tc)
+    }
+
+    // 4. Hover placement tile highlight + ghost tower preview
+    if g.hover_cell is .Some(hc) {
+        if hc.col < GRID_COLS && hc.row < GRID_ROWS && find_tower_index_at(g, hc.col, hc.row).is_none() {
+            let hx: f32 = hc.col.to_f32() * TILE_PT
+            let hy: f32 = hc.row.to_f32() * TILE_PT
+            let center = cell_center(hc.col, hc.row)
+            let buildable = can_build_at(g, hc.col, hc.row)
+            let affordable = g.gold >= tower_spec(g.selected_build).cost
+            let ok = buildable && affordable
+            let tint = if ok {
+                ui.Color.from_rgb(0x34d399u32, 0.14)
+            } else {
+                ui.Color.from_rgb(0xf43f5eu32, 0.16)
+            }
+            push_rect(mut out, hx + 2.0, hy + 2.0, TILE_PT - 4.0, TILE_PT - 4.0, tint)
+            if buildable {
+                let r = tower_spec(g.selected_build).range
+                let rc = if ok {
+                    ui.Color.with_alpha(tower_color(g.selected_build), 0.032)
+                } else {
+                    ui.Color.from_rgb(0xf43f5eu32, 0.035)
+                }
+                push_poly(mut out, center.x, center.y, r, 32u64, 0.0, rc)
+                draw_tower_shape(
+                    mut out,
+                    g.selected_build,
+                    center.x,
+                    center.y,
+                    0.95,
+                    0.0,
+                    1u64,
+                    0.0,
+                    g.elapsed,
+                    if ok { 0.56 } else { 0.30 },
+                )
+            }
+        }
+    }
+
+    // 5. Placed towers
+    for t in g.towers {
+        let c = cell_center(t.col, t.row)
+        draw_tower_shape(mut out, t.kind, c.x, c.y, 1.0, t.aim_angle, t.level, t.recoil, g.elapsed, 1.0)
+    }
+
+    // 6. Expanding splash / frost / upgrade shockwave rings
+    for ring in g.rings {
+        let frac: f32 = std.f32.clamp(ring.age / ring.ttl, 0.0, 1.0)
+        let ease: f32 = 1.0 - (1.0 - frac) * (1.0 - frac)
+        let r_out: f32 = 6.0 + ring.max_radius * ease
+        let thickness: f32 = 4.5 * (1.0 - frac) + 1.2
+        let r_in: f32 = if r_out > thickness { r_out - thickness } else { 0.0 }
+        let base_c = tower_color(ring.kind)
+        push_ring(mut out, ring.x, ring.y, r_in, r_out, 24u64, 0.0, ui.Color.with_alpha(base_c, (1.0 - frac) * 0.78))
+        push_poly(mut out, ring.x, ring.y, r_in, 18u64, 0.0, ui.Color.with_alpha(base_c, (1.0 - frac) * 0.14))
+    }
+
+    // 7. Enemies + overhead health bars
+    for e in g.enemies {
+        if !e.alive { continue }
+        let spec = enemy_spec(e.kind)
+        draw_enemy_shape(
+            mut out,
+            e.kind,
+            e.x,
+            e.y,
+            spec.radius,
+            e.angle,
+            e.spin,
+            e.hit_flash,
+            e.slow_timer > 0.0,
+        )
+        // Health bar (always shown for Boss or damaged enemies)
+        if e.hp < e.max_hp || e.kind is .StarBoss {
+            let bar_w: f32 = if e.kind is .StarBoss { 44.0 } else { 28.0 }
+            let bar_h: f32 = if e.kind is .StarBoss { 5.0 } else { 3.8 }
+            let bx: f32 = e.x - bar_w * 0.5
+            let by: f32 = e.y - spec.radius - 9.5
+            let ratio: f32 = std.f32.clamp(e.hp / e.max_hp, 0.0, 1.0)
+            let fill_c = if ratio > 0.5 {
+                ui.Color.from_rgb(0x34d399u32, 0.95)
+            } else if ratio > 0.25 {
+                ui.Color.from_rgb(0xfbbf24u32, 0.95)
+            } else {
+                ui.Color.from_rgb(0xf43f5eu32, 0.95)
+            }
+            push_rect(mut out, bx - 1.0, by - 1.0, bar_w + 2.0, bar_h + 2.0, ui.Color.from_rgb(0x090d16u32, 0.9))
+            if ratio > 0.0 {
+                push_rect(mut out, bx, by, bar_w * ratio, bar_h, fill_c)
+            }
+        }
+    }
+
+    // 8. Instant Sniper rail beams
+    for beam in g.beams {
+        let frac: f32 = 1.0 - std.f32.clamp(beam.age / beam.ttl, 0.0, 1.0)
+        let outer = ui.Color.with_alpha(tower_color(beam.kind), frac * 0.65)
+        let core = ui.Color.from_rgb(0xffffffu32, frac * 0.95)
+        push_segment(mut out, beam.x0, beam.y0, beam.x1, beam.y1, 7.0 * frac + 1.5, outer)
+        push_segment(mut out, beam.x0, beam.y0, beam.x1, beam.y1, 2.4 * frac + 0.8, core)
+    }
+
+    // 9. Traveling projectiles
+    for p in g.projectiles {
+        if !p.alive { continue }
+        let col = tower_color(p.kind)
+        let ang: f32 = std.f32.atan2(p.target_y - p.y, p.target_x - p.x)
+        match p.kind {
+            .Dart => {
+                push_segment(mut out, p.prev_x, p.prev_y, p.x, p.y, 2.6, ui.Color.with_alpha(col, 0.55))
+                push_poly(mut out, p.x, p.y, 5.2, 3u64, ang, ui.Color.from_rgb(0xe0f2feu32, 1.0))
+            }
+            .Cannon => {
+                push_poly(mut out, p.x, p.y, 6.2, 8u64, 0.0, col)
+                push_poly(mut out, p.x, p.y, 3.0, 8u64, 0.0, ui.Color.from_rgb(0xfef3c7u32, 1.0))
+            }
+            .Frost => {
+                push_poly(mut out, p.x, p.y, 5.8, 6u64, g.elapsed * 5.0, col)
+                push_poly(mut out, p.x, p.y, 2.8, 6u64, 0.0, ui.Color.from_rgb(0xecfeffu32, 1.0))
+            }
+            .Sniper => {}
+        }
+    }
+
+    // 10. Geometric shard death bursts
+    for sh in g.shards {
+        let frac: f32 = 1.0 - std.f32.clamp(sh.age / sh.ttl, 0.0, 1.0)
+        let col = ui.Color.with_alpha(enemy_color(sh.enemy_kind), frac)
+        push_poly(mut out, sh.x, sh.y, sh.size * (0.4 + 0.6 * frac), 3u64, sh.angle, col)
+    }
+
+    // 11. Subtle red core-damage edge flash when an enemy leaks
+    if g.damage_flash > 0.01 {
+        let a: f32 = std.f32.clamp(g.damage_flash * 0.55, 0.0, 0.35)
+        let red = ui.Color.from_rgb(0xf43f5eu32, a)
+        push_rect(mut out, 0.0, 0.0, BOARD_W, 8.0, red)
+        push_rect(mut out, 0.0, BOARD_H - 8.0, BOARD_W, 8.0, red)
+        push_rect(mut out, 0.0, 8.0, 8.0, BOARD_H - 16.0, red)
+        push_rect(mut out, BOARD_W - 8.0, 8.0, 8.0, BOARD_H - 16.0, red)
+    }
+
+    out
+}
+
+/// Paints crisp anti-aliased vector stroke accents on top of the playfield (`<= 16` strokes).
+pub fn paint_board_strokes(g: Game, mut c: ui.canvas.Ctx) {
+    // Dashed range ring around the currently selected tower
+    if selected_tower_copy(g) is .Some(st) {
+        let center = cell_center(st.col, st.row)
+        let r = tower_effective_range(st.kind, st.level)
+        let ring_st = ui.canvas.StrokeStyle {
+            width: 1.8
+            ink: ui.Color.with_alpha(tower_color(st.kind), 0.72)
+            dash_period: 12.0
+            dash_duty: 0.55
+            caps: ui.CAP_ROUND | ui.CAP_DASH
+        }
+        c.arc(ui.canvas.Pt.new(center.x, center.y), r, 0.0, TAU, ring_st)
+    }
+
+    // Dashed range ring around a buildable hover cell
+    if g.hover_cell is .Some(hc) {
+        if can_build_at(g, hc.col, hc.row) {
+            let center = cell_center(hc.col, hc.row)
+            let r = tower_spec(g.selected_build).range
+            let affordable = g.gold >= tower_spec(g.selected_build).cost
+            let ink = if affordable {
+                ui.Color.with_alpha(tower_color(g.selected_build), 0.58)
+            } else {
+                ui.Color.from_rgb(0xf43f5eu32, 0.55)
+            }
+            let hover_st = ui.canvas.StrokeStyle {
+                width: 1.4
+                ink
+                dash_period: 10.0
+                dash_duty: 0.50
+                caps: ui.CAP_ROUND | ui.CAP_DASH
+            }
+            c.arc(ui.canvas.Pt.new(center.x, center.y), r, 0.0, TAU, hover_st)
+        }
+    }
+
+    // Animated ring accents on Spawn Gate and Core Nexus
+    let spawn_p = waypoint_pos(0u64)
+    let spawn_st = ui.canvas.StrokeStyle {
+        width: 2.0
+        ink: ui.Color.from_rgb(0xfb7185u32, 0.75)
+        caps: ui.CAP_ROUND
+        drift: ui.canvas.Drift.Spin { rad_per_s: 1.8 }
+    }
+    c.arc(ui.canvas.Pt.new(spawn_p.x, spawn_p.y), 21.0, 0.0, 2.4, spawn_st)
+
+    let nexus_p = waypoint_pos(WAYPOINT_COUNT - 1u64)
+    let nexus_ink = if g.lives <= 5u64 {
+        ui.Color.from_rgb(0xf43f5eu32, 0.85)
+    } else {
+        ui.Color.from_rgb(0x34d399u32, 0.85)
+    }
+    let nexus_st = ui.canvas.StrokeStyle {
+        width: 2.2
+        ink: nexus_ink
+        caps: ui.CAP_ROUND
+        drift: ui.canvas.Drift.Spin { rad_per_s: -1.6 }
+    }
+    c.arc(ui.canvas.Pt.new(nexus_p.x, nexus_p.y), 22.0, 0.0, 3.6, nexus_st)
+}
+
+/// Builds a miniature 32x32 geometric swatch for the Tower Shop cards.
+pub fn build_tower_icon_tris(kind: TowerKind, elapsed: f32) -> Vec<ui.engine.TriInst> {
+    let out: Vec<ui.engine.TriInst> = []
+    draw_tower_shape(mut out, kind, 16.0, 16.0, 0.68, -0.45, 1u64, 0.0, elapsed, 1.0)
+    out
+}
+
+/// Builds a miniature 18x18 geometric swatch for the Enemy Legend.
+pub fn build_enemy_icon_tris(kind: EnemyKind) -> Vec<ui.engine.TriInst> {
+    let out: Vec<ui.engine.TriInst> = []
+    let r: f32 = if kind is .StarBoss { 7.2 } else { 6.2 }
+    draw_enemy_shape(mut out, kind, 9.0, 9.0, r, 0.0, 0.2, 0.0, false)
+    out
+}

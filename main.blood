@@ -1,0 +1,335 @@
+/// Entry point for Shape Bastion:
+/// - Default: opens the interactive native GPU window (60 FPS Metal / wgpu / D3D12).
+/// - `--frames N`: opens the live native window for `N` frames and exits cleanly.
+/// - `--headless-demo <dir>`: renders Retina 2x PNG screenshots of key gameplay states via GPU offscreen readback.
+/// - `--headless-video <dir>`: renders a smooth 30 FPS gameplay PNG frame sequence via GPU offscreen readback.
+namespace tower_defense
+
+/// Converts tight `BGRA8` GPU readback bytes to an `image.Image` (`RGBA8`) and encodes PNG.
+priv fn bgra_to_png(bgra: [u8], w: u32, h: u32) -> Vec<u8> fails { image.Error } {
+    let rgba: Vec<u8> = Vec.with_capacity<u8>(bgra.len)
+    let i: u64 = 0u64
+    while i + 3u64 < bgra.len {
+        rgba.push(bgra[i + 2u64])
+        rgba.push(bgra[i + 1u64])
+        rgba.push(bgra[i])
+        rgba.push(bgra[i + 3u64])
+        i += 4u64
+    }
+    image.png_encode(image.Image { w, h, pixels: move rgba })?
+}
+
+priv fn capture_headless_png(
+    g: Game,
+    mut w: ui.Scene<Msg>,
+    mut sh: ui.Window,
+    out_path: str,
+) -> bool needs { ui.WindowHost, std.sys.Fs } fails { std.sys.IoError, image.Error } {
+    w.invalidate()
+    let kind = w.step_host_with(g, mut sh, draw_game)
+    if kind is ui.engine.FrameKind.Idle { return false }
+    let _ = sh.present_offscreen(mut w, kind, true)
+    let sz = sh.pixel_size()
+    if sz.is_empty() { return false }
+    let total = sz.byte_len()
+    let bgra: buf<u8> = std.buf.filled<u8>(total, 0u8)
+    let got = {
+        let dst: [u8] = std.buf.slice_u8_mut(mut bgra, 0u64, total)
+        sh.read_pixels(mut dst)
+    }
+    if got != total { return false }
+    let png = bgra_to_png(bgra.view_of(), sz.w, sz.h)?
+    std.sys.Fs.write(out_path, png)?
+    true
+}
+
+priv fn pad4(n: u64) -> str {
+    if n < 10u64 { "000${n}" }
+    else if n < 100u64 { "00${n}" }
+    else if n < 1000u64 { "0${n}" }
+    else { "${n}" }
+}
+
+priv fn run_headless_demo(out_dir: str) -> u8 needs { ui.WindowHost, std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, image.Error } {
+    std.sys.Fs.make_dir_all(out_dir)?
+    let sh = ui.Window.open(
+        WINDOW_W,
+        WINDOW_H,
+        "Shape Bastion",
+        ui.tokens.Theme.Dark,
+        ui.SurfaceMode.Headless { scale: ui.BackingScale.Retina2x },
+    )
+    if !sh.is_open() { return 2u8 }
+    defer sh.close()
+
+    let w = ui.Scene.open<Msg>(512u64, WINDOW_W, WINDOW_H)
+    let g = new_game()
+
+    // 1. Opening clean board + hover placement preview
+    g.hover_cell = .Some(Cell { col: 5u64, row: 3u64 })
+    if !capture_headless_png(g, mut w, mut sh, "${out_dir}/01-opening-hover.png")? {
+        return 4u8
+    }
+
+    // 2. Build all 4 tower archetypes and run active Wave 4 combat (capture mid-action with beam/ring!)
+    g.gold = 650u64
+    let _ = place_tower(mut g, 5u64, 2u64, .Dart)
+    let _ = place_tower(mut g, 3u64, 3u64, .Cannon)
+    let _ = place_tower(mut g, 5u64, 5u64, .Frost)
+    let _ = place_tower(mut g, 7u64, 4u64, .Sniper)
+    g.hover_cell = .None
+    g.selected_tower = .None
+    g.wave = 3u64
+    let _ = start_next_wave(mut g)
+    let ticks_c: u64 = 0u64
+    while ticks_c < 700u64 {
+        step_sim(mut g, 0.016)
+        ticks_c += 1u64
+        if ticks_c > 320u64 && g.beams.len() > 0u64 && g.rings.len() > 0u64 && g.enemies.len() >= 4u64 {
+            break
+        }
+    }
+    if !capture_headless_png(g, mut w, mut sh, "${out_dir}/02-combat-action.png")? {
+        return 4u8
+    }
+
+    // 3. Select & upgrade Square Cannon to Lv.2 so Inspector + Range Ring + Level Pips + Kills show clearly
+    if find_tower_index_at(g, 3u64, 3u64) is .Some(idx) {
+        g.selected_tower = .Some(g.towers[idx].id)
+        let _ = upgrade_selected_tower(mut g)
+    }
+    g.hover_cell = .Some(Cell { col: 10u64, row: 5u64 })
+    g.selected_build = .Frost
+    for _ in 0u64..18u64 {
+        step_sim(mut g, 0.016)
+    }
+    if !capture_headless_png(g, mut w, mut sh, "${out_dir}/03-inspector-upgrade.png")? {
+        return 4u8
+    }
+
+    // 4. Boss Wave 5 showcase with upgraded defense line & Star Boss engaged in kill zone
+    let g_boss = new_game()
+    g_boss.gold = 950u64
+    let _ = place_tower(mut g_boss, 5u64, 2u64, .Dart)
+    let _ = upgrade_selected_tower(mut g_boss)
+    let _ = place_tower(mut g_boss, 3u64, 4u64, .Cannon)
+    let _ = upgrade_selected_tower(mut g_boss)
+    let _ = place_tower(mut g_boss, 5u64, 6u64, .Frost)
+    let _ = upgrade_selected_tower(mut g_boss)
+    let _ = place_tower(mut g_boss, 7u64, 4u64, .Sniper)
+    let _ = upgrade_selected_tower(mut g_boss)
+    let _ = place_tower(mut g_boss, 10u64, 5u64, .Dart)
+    g_boss.selected_tower = .None
+    g_boss.wave = 4u64
+    let _ = start_next_wave(mut g_boss)
+    let ticks_b: u64 = 0u64
+    while ticks_b < 900u64 {
+        step_sim(mut g_boss, 0.016)
+        ticks_b += 1u64
+        let boss_in_zone = false
+        for e in g_boss.enemies {
+            if e.kind is .StarBoss && e.dist > 165.0 {
+                boss_in_zone = true
+            }
+        }
+        if boss_in_zone && (g_boss.beams.len() > 0u64 || g_boss.rings.len() > 0u64) {
+            break
+        }
+    }
+    if !capture_headless_png(g_boss, mut w, mut sh, "${out_dir}/04-boss-wave.png")? {
+        return 4u8
+    }
+
+    // 5. Victory overlay showcase (place fortress BEFORE marking Victory!)
+    let g_win = new_game()
+    g_win.gold = 900u64
+    let _ = place_tower(mut g_win, 5u64, 2u64, .Dart)
+    let _ = upgrade_selected_tower(mut g_win)
+    let _ = place_tower(mut g_win, 3u64, 4u64, .Cannon)
+    let _ = upgrade_selected_tower(mut g_win)
+    let _ = place_tower(mut g_win, 5u64, 6u64, .Frost)
+    let _ = place_tower(mut g_win, 7u64, 4u64, .Sniper)
+    let _ = upgrade_selected_tower(mut g_win)
+    let _ = place_tower(mut g_win, 10u64, 5u64, .Dart)
+    g_win.selected_tower = .None
+    g_win.wave = MAX_WAVES
+    g_win.phase = .Victory
+    g_win.score = 18450u64
+    g_win.kills = 112u64
+    g_win.towers_built = 9u64
+    g_win.lives = 17u64
+    g_win.gold = 420u64
+    g_win.banner = "Victory! All 10 waves defeated. Final score: 18450!"
+    if !capture_headless_png(g_win, mut w, mut sh, "${out_dir}/05-victory.png")? {
+        return 4u8
+    }
+
+    std.sys.Stdio.write_out("Wrote 5 headless Retina screenshots to ${out_dir}\n")?
+    0u8
+}
+
+priv fn run_headless_video(out_dir: str) -> u8 needs { ui.WindowHost, std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, image.Error } {
+    std.sys.Fs.make_dir_all(out_dir)?
+    let sh = ui.Window.open(
+        WINDOW_W,
+        WINDOW_H,
+        "Shape Bastion",
+        ui.tokens.Theme.Dark,
+        ui.SurfaceMode.Headless { scale: ui.BackingScale.Scale1x },
+    )
+    if !sh.is_open() { return 2u8 }
+    defer sh.close()
+
+    let w = ui.Scene.open<Msg>(512u64, WINDOW_W, WINDOW_H)
+    let g = new_game()
+    g.gold = 520u64
+
+    // 300 frames at 30 FPS = 10 seconds of scripted tower building, upgrades, and active combat!
+    let total_frames: u64 = 300u64
+    for f in 0u64..total_frames {
+        if f == 10u64 {
+            g.selected_build = .Dart
+            g.hover_cell = .Some(Cell { col: 5u64, row: 2u64 })
+        } else if f == 24u64 {
+            let _ = place_tower(mut g, 5u64, 2u64, .Dart)
+            g.selected_build = .Cannon
+            g.hover_cell = .Some(Cell { col: 3u64, row: 4u64 })
+        } else if f == 40u64 {
+            let _ = place_tower(mut g, 3u64, 4u64, .Cannon)
+            g.selected_build = .Frost
+            g.hover_cell = .Some(Cell { col: 6u64, row: 6u64 })
+        } else if f == 56u64 {
+            let _ = place_tower(mut g, 6u64, 6u64, .Frost)
+            g.selected_build = .Sniper
+            g.hover_cell = .Some(Cell { col: 9u64, row: 4u64 })
+        } else if f == 72u64 {
+            let _ = place_tower(mut g, 9u64, 4u64, .Sniper)
+            g.hover_cell = .None
+            g.selected_tower = .None
+            g.wave = 4u64
+            let _ = start_next_wave(mut g)
+            g.fast_forward = true
+        } else if f == 150u64 {
+            if find_tower_index_at(g, 3u64, 4u64) is .Some(idx) {
+                g.selected_tower = .Some(g.towers[idx].id)
+            }
+        } else if f == 175u64 {
+            let _ = upgrade_selected_tower(mut g)
+        } else if f == 205u64 {
+            g.selected_tower = .None
+            let _ = place_tower(mut g, 7u64, 4u64, .Sniper)
+            g.selected_tower = .None
+        }
+
+        // Advance simulation by 1/30s (two 1/60s substeps for crisp physics).
+        step_sim(mut g, 0.016667)
+        step_sim(mut g, 0.016667)
+        let frame_path = "${out_dir}/frame_${pad4(f)}.png"
+        if !capture_headless_png(g, mut w, mut sh, frame_path)? {
+            return 4u8
+        }
+    }
+
+    std.sys.Stdio.write_out("Wrote ${total_frames} video frames to ${out_dir}\n")?
+    0u8
+}
+
+priv fn run_live_window(max_frames: Option<u64>) -> u8 needs { ui.WindowHost } {
+    let sh = ui.Window.open(
+        WINDOW_W,
+        WINDOW_H,
+        "Shape Bastion — Blood Tower Defense",
+        ui.tokens.Theme.Dark,
+        ui.SurfaceMode.Standard { min_w_pt: WINDOW_W, min_h_pt: WINDOW_H },
+    )
+    if !sh.is_open() { return 2u8 }
+    let w = ui.Scene.open<Msg>(512u64, WINDOW_W, WINDOW_H)
+    let g = new_game()
+
+    if max_frames is .Some(limit) {
+        let ev: buf<ui.engine.HostEvent> = std.buf.filled<ui.engine.HostEvent>(
+            16u64,
+            ui.engine.HostEvent { kind: 0u32, mods: 0u32, a: 0, b: 0, t_ns: 0u64 },
+        )
+        let text = ui.OutlineText { advance: 8.5 }
+        let frame: u64 = 0u64
+        let open = true
+        while open && frame < limit {
+            step_sim(mut g, 0.016)
+            w.invalidate()
+            open = {
+                let into: [ui.engine.HostEvent] = std.buf.slice_mut<ui.engine.HostEvent>(mut ev, 0u64, 16u64)
+                sh.poll_inputs_with(16u64, mut into, mut w, mut g, text, draw_game, on_game)
+            }
+            if open {
+                let kind = w.step_host_with(g, mut sh, draw_game)
+                if !(kind is ui.engine.FrameKind.Idle) {
+                    let _ = sh.present(mut w, kind, true)
+                }
+            }
+            frame += 1u64
+        }
+        sh.close()
+        return 0u8
+    }
+
+    let ev: buf<ui.engine.HostEvent> = std.buf.filled<ui.engine.HostEvent>(
+        32u64,
+        ui.engine.HostEvent { kind: 0u32, mods: 0u32, a: 0, b: 0, t_ns: 0u64 },
+    )
+    let text = ui.OutlineText { advance: 8.5 }
+    let open = true
+    let prev_ns: u64 = std.perf.now_ns()
+    while open {
+        let now_ns = std.perf.now_ns()
+        let delta_ns: u64 = if now_ns > prev_ns { now_ns - prev_ns } else { 16_000_000u64 }
+        prev_ns = now_ns
+        let dt: f32 = std.f32.clamp((delta_ns.to_f64() / 1_000_000_000.0).to_f32(), 0.001, 0.05)
+        step_sim(mut g, dt)
+        w.invalidate()
+        open = {
+            let into: [ui.engine.HostEvent] = std.buf.slice_mut<ui.engine.HostEvent>(mut ev, 0u64, 32u64)
+            sh.poll_inputs_with(16u64, mut into, mut w, mut g, text, draw_game, on_game)
+        }
+        if open {
+            let kind = w.step_host_with(g, mut sh, draw_game)
+            if !(kind is ui.engine.FrameKind.Idle) {
+                let _ = sh.present(mut w, kind, true)
+            }
+        }
+    }
+    sh.close()
+    0u8
+}
+
+priv fn dispatch_cli() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio, ui.WindowHost } fails { std.sys.IoError, image.Error } {
+    let args = std.os.args()
+    if args.len() >= 2u64 && args[0u64] == "--headless-demo" {
+        return run_headless_demo(args[1u64])?
+    }
+    if args.len() >= 2u64 && args[0u64] == "--headless-video" {
+        return run_headless_video(args[1u64])?
+    }
+    if args.len() >= 2u64 && args[0u64] == "--frames" {
+        let n = std.num.parse_u64(args[1u64]) ?? 20u64
+        return run_live_window(.Some(n))
+    }
+    run_live_window(.None)
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host, ui.WindowHost } {
+        try {
+            dispatch_cli()?
+        } catch {
+            std.sys.IoError { .. } => {
+                std.sys.Stdio.eprintln("shape-bastion: I/O error while writing output")
+                1u8
+            }
+            image.Error.Malformed | image.Error.Unsupported | image.Error.PixelLimit { .. } => {
+                std.sys.Stdio.eprintln("shape-bastion: PNG encoding error")
+                1u8
+            }
+        }
+    }
+}
