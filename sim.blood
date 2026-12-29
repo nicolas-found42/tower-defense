@@ -1,0 +1,623 @@
+/// Pure deterministic tower defense simulation: placement, upgrades, selling,
+/// wave spawning, targeting, projectiles, splash AoE, frost slow, sniper beams,
+/// particle bursts, and win/loss progression.
+namespace tower_defense
+
+pub fn new_game() -> Game {
+    Game {
+        phase: .Ready
+        wave: 0u64
+        gold: START_GOLD
+        lives: START_LIVES
+        score: 0u64
+        kills: 0u64
+        towers_built: 0u64
+        selected_build: .Dart
+        selected_tower: .None
+        hover_cell: .None
+        paused: false
+        fast_forward: false
+        auto_wave: false
+        auto_wave_timer: 0.0
+        elapsed: 0.0
+        damage_flash: 0.0
+        banner: "Click any dark tile to build a tower, then press Space or Start Wave."
+        next_id: 1u64
+        spawn_timer: 0.0
+        spawn_cursor: 0u64
+        spawn_queue: []
+        towers: []
+        enemies: []
+        projectiles: []
+        beams: []
+        rings: []
+        shards: []
+    }
+}
+
+pub fn reset_game(mut g: Game) {
+    let fresh = new_game()
+    g.phase = fresh.phase
+    g.wave = fresh.wave
+    g.gold = fresh.gold
+    g.lives = fresh.lives
+    g.score = fresh.score
+    g.kills = fresh.kills
+    g.towers_built = fresh.towers_built
+    g.selected_build = fresh.selected_build
+    g.selected_tower = .None
+    g.hover_cell = .None
+    g.paused = false
+    g.fast_forward = false
+    g.auto_wave = false
+    g.auto_wave_timer = 0.0
+    g.elapsed = 0.0
+    g.damage_flash = 0.0
+    g.banner = fresh.banner
+    g.next_id = 1u64
+    g.spawn_timer = 0.0
+    g.spawn_cursor = 0u64
+    g.spawn_queue.clear()
+    g.towers.clear()
+    g.enemies.clear()
+    g.projectiles.clear()
+    g.beams.clear()
+    g.rings.clear()
+    g.shards.clear()
+}
+
+pub fn find_tower_index_at(g: Game, col: u64, row: u64) -> Option<u64> {
+    for i in 0u64..g.towers.len() {
+        let t = g.towers[i]
+        if t.col == col && t.row == row {
+            return .Some(i)
+        }
+    }
+    .None
+}
+
+pub fn find_tower_index_by_id(g: Game, id: u64) -> Option<u64> {
+    for i in 0u64..g.towers.len() {
+        if g.towers[i].id == id {
+            return .Some(i)
+        }
+    }
+    .None
+}
+
+pub fn selected_tower_copy(g: Game) -> Option<Tower> {
+    let .Some(id) = g.selected_tower else { return .None }
+    let .Some(idx) = find_tower_index_by_id(g, id) else { return .None }
+    .Some(g.towers[idx])
+}
+
+pub fn can_build_at(g: Game, col: u64, row: u64) -> bool {
+    if col >= GRID_COLS || row >= GRID_ROWS { return false }
+    if is_path_cell(col, row) { return false }
+    find_tower_index_at(g, col, row).is_none()
+}
+
+/// Attempts to place `kind` at `(col, row)`. Returns the new tower id on success.
+pub fn place_tower(mut g: Game, col: u64, row: u64, kind: TowerKind) -> Option<u64> {
+    if g.phase is .Victory || g.phase is .GameOver { return .None }
+    if !can_build_at(g, col, row) {
+        g.banner = "Cannot build on the track or an occupied tile."
+        return .None
+    }
+    let cost = tower_spec(kind).cost
+    if g.gold < cost {
+        g.banner = "Need ${cost}g to build ${tower_name(kind)} (have ${g.gold}g)."
+        return .None
+    }
+    let id = g.next_id
+    g.next_id += 1u64
+    g.gold -= cost
+    g.towers_built += 1u64
+    g.towers.push(Tower {
+        id
+        col
+        row
+        kind
+        level: 1u64
+        invested: cost
+        target_mode: .First
+        cooldown: 0.0
+        aim_angle: 0.0
+        recoil: 0.0
+        kills: 0u64
+    })
+    g.selected_tower = .Some(id)
+    g.banner = "Built ${tower_name(kind)} at (${col + 1u64}, ${row + 1u64})."
+    .Some(id)
+}
+
+/// Handles a left click on grid cell `(col, row)`: selects an existing tower or builds a new one.
+pub fn click_board(mut g: Game, col: u64, row: u64) {
+    if col >= GRID_COLS || row >= GRID_ROWS { return }
+    if find_tower_index_at(g, col, row) is .Some(idx) {
+        let t = g.towers[idx]
+        g.selected_tower = .Some(t.id)
+        g.banner = "Selected ${tower_name(t.kind)} Lv.${t.level} — U to upgrade, S to sell."
+        return
+    }
+    let _ = place_tower(mut g, col, row, g.selected_build)
+}
+
+pub fn upgrade_selected_tower(mut g: Game) -> bool {
+    if g.phase is .Victory || g.phase is .GameOver { return false }
+    let .Some(id) = g.selected_tower else { return false }
+    let .Some(idx) = find_tower_index_by_id(g, id) else { return false }
+    let t = g.towers[idx]
+    if t.level >= MAX_TOWER_LEVEL {
+        g.banner = "${tower_name(t.kind)} is already at max level."
+        return false
+    }
+    let cost = tower_upgrade_cost(t.kind, t.level)
+    if g.gold < cost {
+        g.banner = "Need ${cost}g to upgrade ${tower_name(t.kind)} (have ${g.gold}g)."
+        return false
+    }
+    g.gold -= cost
+    let next_lv = t.level + 1u64
+    g.towers[idx] = Tower {
+        level: next_lv
+        invested: t.invested + cost
+        ..t
+    }
+    let center = cell_center(t.col, t.row)
+    g.rings.push(RingFx {
+        x: center.x
+        y: center.y
+        max_radius: 36.0
+        age: 0.0
+        ttl: 0.35
+        kind: t.kind
+    })
+    g.banner = "Upgraded ${tower_name(t.kind)} to Lv.${next_lv}!"
+    true
+}
+
+pub fn sell_selected_tower(mut g: Game) -> bool {
+    if g.phase is .Victory || g.phase is .GameOver { return false }
+    let .Some(id) = g.selected_tower else { return false }
+    let .Some(idx) = find_tower_index_by_id(g, id) else { return false }
+    let t = g.towers[idx]
+    let refund = tower_sell_refund(t.invested)
+    g.gold += refund
+    let kept: Vec<Tower> = []
+    for i in 0u64..g.towers.len() {
+        if i != idx {
+            kept.push(g.towers[i])
+        }
+    }
+    g.towers = move kept
+    g.selected_tower = .None
+    g.banner = "Sold ${tower_name(t.kind)} for +${refund}g."
+    true
+}
+
+pub fn cycle_selected_target_mode(mut g: Game) -> bool {
+    let .Some(id) = g.selected_tower else { return false }
+    let .Some(idx) = find_tower_index_by_id(g, id) else { return false }
+    let t = g.towers[idx]
+    let next_mode = next_target_mode(t.target_mode)
+    g.towers[idx] = Tower { target_mode: next_mode, ..t }
+    g.banner = "${tower_name(t.kind)} targeting: ${target_mode_label(next_mode)}."
+    true
+}
+
+pub fn start_next_wave(mut g: Game) -> bool {
+    if g.phase is .InWave || g.phase is .Victory || g.phase is .GameOver {
+        return false
+    }
+    if g.wave >= MAX_WAVES {
+        g.phase = .Victory
+        return false
+    }
+    g.wave += 1u64
+    g.phase = .InWave
+    g.paused = false
+    g.auto_wave_timer = 0.0
+    g.spawn_queue = build_wave_entries(g.wave)
+    g.spawn_cursor = 0u64
+    g.spawn_timer = if g.spawn_queue.len() > 0u64 { g.spawn_queue[0u64].delay } else { 0.0 }
+    g.banner = "Wave ${g.wave}/${MAX_WAVES}: ${wave_preview_text(g.wave)}"
+    true
+}
+
+priv fn spawn_enemy(mut g: Game, entry: SpawnEntry) {
+    let spec = enemy_spec(entry.kind)
+    let max_hp: f32 = spec.base_hp * entry.hp_scale
+    let (pos, angle) = sample_path(0.0)
+    let id = g.next_id
+    g.next_id += 1u64
+    g.enemies.push(Enemy {
+        id
+        kind: entry.kind
+        hp: max_hp
+        max_hp
+        dist: 0.0
+        x: pos.x
+        y: pos.y
+        angle
+        spin: 0.0
+        slow_timer: 0.0
+        slow_factor: 1.0
+        hit_flash: 0.0
+        alive: true
+    })
+}
+
+priv fn spawn_death_shards(mut g: Game, x: f32, y: f32, kind: EnemyKind) {
+    let count: u64 = if kind is .StarBoss { 14u64 } else if kind is .Pentagon { 9u64 } else { 6u64 }
+    let base_speed: f32 = if kind is .StarBoss { 115.0 } else { 78.0 }
+    for i in 0u64..count {
+        let frac: f32 = i.to_f32() / count.to_f32()
+        let theta: f32 = frac * TAU + (x * 0.03 + y * 0.02)
+        let speed: f32 = base_speed * (0.68 + ((i * 37u64) % 10u64).to_f32() * 0.055)
+        let (sy, sx) = std.f32.sin_cos(theta)
+        g.shards.push(ShardFx {
+            x
+            y
+            vx: sx * speed
+            vy: sy * speed
+            size: if kind is .StarBoss { 7.5 } else { 4.8 }
+            angle: theta
+            v_angle: if i % 2u64 == 0u64 { 6.5 } else { -6.5 }
+            age: 0.0
+            ttl: if kind is .StarBoss { 0.65 } else { 0.42 }
+            enemy_kind: kind
+        })
+    }
+}
+
+priv fn find_enemy_index_by_id(g: Game, id: u64) -> Option<u64> {
+    for i in 0u64..g.enemies.len() {
+        let e = g.enemies[i]
+        if e.alive && e.id == id {
+            return .Some(i)
+        }
+    }
+    .None
+}
+
+priv fn apply_damage_to_enemy(mut g: Game, enemy_idx: u64, dmg: f32, slow_factor: f32, slow_dur: f32, source_tower_id: u64) {
+    let e = g.enemies[enemy_idx]
+    if !e.alive { return }
+    let new_hp: f32 = e.hp - dmg
+    let next_slow_factor: f32 = if slow_dur > 0.0 && slow_factor < e.slow_factor { slow_factor } else { e.slow_factor }
+    let next_slow_timer: f32 = if slow_dur > 0.0 && slow_dur > e.slow_timer { slow_dur } else { e.slow_timer }
+    if new_hp <= 0.0 {
+        g.enemies[enemy_idx] = Enemy { hp: 0.0, alive: false, hit_flash: 1.0, ..e }
+        let spec = enemy_spec(e.kind)
+        g.gold += spec.bounty
+        g.score += spec.score
+        g.kills += 1u64
+        if find_tower_index_by_id(g, source_tower_id) is .Some(t_idx) {
+            let tw = g.towers[t_idx]
+            g.towers[t_idx] = Tower { kills: tw.kills + 1u64, ..tw }
+        }
+        spawn_death_shards(mut g, e.x, e.y, e.kind)
+    } else {
+        g.enemies[enemy_idx] = Enemy {
+            hp: new_hp
+            hit_flash: 0.14
+            slow_factor: next_slow_factor
+            slow_timer: next_slow_timer
+            ..e
+        }
+    }
+}
+
+priv fn pick_target(g: Game, tower: Tower) -> Option<u64> {
+    let center = cell_center(tower.col, tower.row)
+    let range: f32 = tower_effective_range(tower.kind, tower.level)
+    let range_sq: f32 = range * range
+    let best_idx: Option<u64> = .None
+    let best_metric: f32 = -1.0e9
+    for i in 0u64..g.enemies.len() {
+        let e = g.enemies[i]
+        if !e.alive { continue }
+        let dx: f32 = e.x - center.x
+        let dy: f32 = e.y - center.y
+        let dist_sq: f32 = dx * dx + dy * dy
+        if dist_sq > range_sq { continue }
+        let metric: f32 = match tower.target_mode {
+            .First => e.dist
+            .Strongest => e.hp * 1000.0 + e.dist
+            .Closest => 0.0 - dist_sq
+        }
+        if best_idx.is_none() || metric > best_metric {
+            best_idx = .Some(i)
+            best_metric = metric
+        }
+    }
+    best_idx
+}
+
+priv fn step_spawning(mut g: Game, dt: f32) {
+    if !(g.phase is .InWave) { return }
+    if g.spawn_cursor >= g.spawn_queue.len() { return }
+    g.spawn_timer -= dt
+    while g.spawn_cursor < g.spawn_queue.len() && g.spawn_timer <= 0.0 {
+        let entry = g.spawn_queue[g.spawn_cursor]
+        spawn_enemy(mut g, entry)
+        g.spawn_cursor += 1u64
+        if g.spawn_cursor < g.spawn_queue.len() {
+            g.spawn_timer += g.spawn_queue[g.spawn_cursor].delay
+        }
+    }
+}
+
+priv fn step_enemies(mut g: Game, dt: f32) {
+    let path_len: f32 = total_path_length()
+    for i in 0u64..g.enemies.len() {
+        let e = g.enemies[i]
+        if !e.alive { continue }
+        let spec = enemy_spec(e.kind)
+        let next_slow_timer: f32 = if e.slow_timer > dt { e.slow_timer - dt } else { 0.0 }
+        let active_slow: f32 = if next_slow_timer > 0.0 { e.slow_factor } else { 1.0 }
+        let next_dist: f32 = e.dist + spec.speed * active_slow * dt
+        let next_flash: f32 = if e.hit_flash > dt { e.hit_flash - dt } else { 0.0 }
+        let spin_rate: f32 = match e.kind {
+            .Triangle => 4.4
+            .StarBoss => 1.5
+            .Square => 1.4
+            .Pentagon => 0.7
+            .Circle => 0.0
+        }
+        let next_spin: f32 = e.spin + spin_rate * active_slow * dt
+        if next_dist >= path_len {
+            g.enemies[i] = Enemy { alive: false, dist: path_len, ..e }
+            g.damage_flash = 0.45
+            if g.lives <= spec.life_cost {
+                g.lives = 0u64
+                g.phase = .GameOver
+                g.banner = "Core breached on Wave ${g.wave}! Final score: ${g.score}."
+            } else {
+                g.lives -= spec.life_cost
+                g.banner = "${enemy_name(e.kind)} breached the core! -${spec.life_cost} lives."
+            }
+        } else {
+            let (pos, angle) = sample_path(next_dist)
+            g.enemies[i] = Enemy {
+                dist: next_dist
+                x: pos.x
+                y: pos.y
+                angle
+                spin: next_spin
+                slow_timer: next_slow_timer
+                slow_factor: active_slow
+                hit_flash: next_flash
+                ..e
+            }
+        }
+    }
+}
+
+priv fn step_towers(mut g: Game, dt: f32) {
+    if g.phase is .GameOver || g.phase is .Victory { return }
+    for i in 0u64..g.towers.len() {
+        let t = g.towers[i]
+        let next_cd: f32 = if t.cooldown > dt { t.cooldown - dt } else { 0.0 }
+        let next_recoil: f32 = if t.recoil > dt * 4.5 { t.recoil - dt * 4.5 } else { 0.0 }
+        let aim: f32 = t.aim_angle
+        if pick_target(g, t) is .Some(e_idx) {
+            let target = g.enemies[e_idx]
+            let center = cell_center(t.col, t.row)
+            aim = std.f32.atan2(target.y - center.y, target.x - center.x)
+            if next_cd <= 0.0 {
+                let spec = tower_spec(t.kind)
+                let dmg = tower_effective_damage(t.kind, t.level)
+                let splash = tower_effective_splash(t.kind, t.level)
+                next_cd = tower_effective_interval(t.kind, t.level)
+                next_recoil = 1.0
+                if t.kind is .Sniper {
+                    // Instant rail beam hit + visual beam trace.
+                    let (sy, sx) = std.f32.sin_cos(aim)
+                    let muzzle_x: f32 = center.x + sx * 19.0
+                    let muzzle_y: f32 = center.y + sy * 19.0
+                    g.beams.push(BeamFx {
+                        x0: muzzle_x
+                        y0: muzzle_y
+                        x1: target.x
+                        y1: target.y
+                        age: 0.0
+                        ttl: 0.24
+                        kind: .Sniper
+                    })
+                    g.rings.push(RingFx {
+                        x: target.x
+                        y: target.y
+                        max_radius: 22.0
+                        age: 0.0
+                        ttl: 0.22
+                        kind: .Sniper
+                    })
+                    apply_damage_to_enemy(mut g, e_idx, dmg, 1.0, 0.0, t.id)
+                } else {
+                    let (sy, sx) = std.f32.sin_cos(aim)
+                    let muzzle_x: f32 = center.x + sx * 16.0
+                    let muzzle_y: f32 = center.y + sy * 16.0
+                    g.projectiles.push(Projectile {
+                        source_tower_id: t.id
+                        kind: t.kind
+                        x: muzzle_x
+                        y: muzzle_y
+                        prev_x: muzzle_x
+                        prev_y: muzzle_y
+                        target_id: target.id
+                        target_x: target.x
+                        target_y: target.y
+                        speed: spec.projectile_speed
+                        damage: dmg
+                        splash_radius: splash
+                        slow_factor: spec.slow_factor
+                        slow_duration: spec.slow_duration
+                        alive: true
+                    })
+                }
+            }
+        }
+        // Re-read kills in case Sniper killed an enemy above.
+        let latest_kills = g.towers[i].kills
+        g.towers[i] = Tower {
+            cooldown: next_cd
+            aim_angle: aim
+            recoil: next_recoil
+            kills: latest_kills
+            ..t
+        }
+    }
+}
+
+priv fn step_projectiles(mut g: Game, dt: f32) {
+    for i in 0u64..g.projectiles.len() {
+        let p = g.projectiles[i]
+        if !p.alive { continue }
+        let tx: f32 = p.target_x
+        let ty: f32 = p.target_y
+        let target_idx = find_enemy_index_by_id(g, p.target_id)
+        if target_idx is .Some(ei) {
+            tx = g.enemies[ei].x
+            ty = g.enemies[ei].y
+        }
+        let dx: f32 = tx - p.x
+        let dy: f32 = ty - p.y
+        let dist: f32 = std.f32.hypot(dx, dy)
+        let step: f32 = p.speed * dt
+        if dist <= step + 8.0 {
+            // Detonate at `(tx, ty)`.
+            g.projectiles[i] = Projectile { alive: false, x: tx, y: ty, ..p }
+            if p.splash_radius > 0.0 {
+                g.rings.push(RingFx {
+                    x: tx
+                    y: ty
+                    max_radius: p.splash_radius
+                    age: 0.0
+                    ttl: 0.28
+                    kind: p.kind
+                })
+                let r_sq: f32 = p.splash_radius * p.splash_radius
+                for ei in 0u64..g.enemies.len() {
+                    let e = g.enemies[ei]
+                    if !e.alive { continue }
+                    let ex: f32 = e.x - tx
+                    let ey: f32 = e.y - ty
+                    if ex * ex + ey * ey <= r_sq {
+                        apply_damage_to_enemy(mut g, ei, p.damage, p.slow_factor, p.slow_duration, p.source_tower_id)
+                    }
+                }
+            } else if target_idx is .Some(ei) {
+                apply_damage_to_enemy(mut g, ei, p.damage, p.slow_factor, p.slow_duration, p.source_tower_id)
+            }
+        } else {
+            let nx: f32 = p.x + (dx / dist) * step
+            let ny: f32 = p.y + (dy / dist) * step
+            g.projectiles[i] = Projectile {
+                prev_x: p.x
+                prev_y: p.y
+                x: nx
+                y: ny
+                target_x: tx
+                target_y: ty
+                ..p
+            }
+        }
+    }
+}
+
+priv fn step_fx_and_compact(mut g: Game, dt: f32) {
+    if g.damage_flash > dt { g.damage_flash -= dt } else { g.damage_flash = 0.0 }
+
+    let live_enemies: Vec<Enemy> = []
+    for e in g.enemies {
+        if e.alive { live_enemies.push(e) }
+    }
+    g.enemies = move live_enemies
+
+    let live_proj: Vec<Projectile> = []
+    for p in g.projectiles {
+        if p.alive { live_proj.push(p) }
+    }
+    g.projectiles = move live_proj
+
+    let live_beams: Vec<BeamFx> = []
+    for b in g.beams {
+        let age = b.age + dt
+        if age < b.ttl {
+            live_beams.push(BeamFx { age, ..b })
+        }
+    }
+    g.beams = move live_beams
+
+    let live_rings: Vec<RingFx> = []
+    for r in g.rings {
+        let age = r.age + dt
+        if age < r.ttl {
+            live_rings.push(RingFx { age, ..r })
+        }
+    }
+    g.rings = move live_rings
+
+    let live_shards: Vec<ShardFx> = []
+    for s in g.shards {
+        let age = s.age + dt
+        if age < s.ttl {
+            let drag: f32 = 1.0 - std.f32.min(0.85, dt * 2.2)
+            live_shards.push(ShardFx {
+                x: s.x + s.vx * dt
+                y: s.y + s.vy * dt
+                vx: s.vx * drag
+                vy: s.vy * drag
+                angle: s.angle + s.v_angle * dt
+                age
+                ..s
+            })
+        }
+    }
+    g.shards = move live_shards
+}
+
+priv fn check_wave_completion(mut g: Game, dt: f32) {
+    if g.phase is .InWave {
+        if g.spawn_cursor >= g.spawn_queue.len() && g.enemies.len() == 0u64 {
+            let bonus: u64 = 25u64 + g.wave * 10u64
+            g.gold += bonus
+            g.score += bonus * 10u64
+            if g.wave >= MAX_WAVES {
+                g.phase = .Victory
+                g.banner = "Victory! All ${MAX_WAVES} waves defeated. Final score: ${g.score}!"
+            } else {
+                g.phase = .Ready
+                g.auto_wave_timer = 1.4
+                g.banner = "Wave ${g.wave} cleared! +${bonus}g bonus. Next: ${wave_preview_text(g.wave + 1u64)}"
+            }
+        }
+    } else if g.phase is .Ready && g.auto_wave && g.wave > 0u64 && g.wave < MAX_WAVES {
+        g.auto_wave_timer -= dt
+        if g.auto_wave_timer <= 0.0 {
+            let _ = start_next_wave(mut g)
+        }
+    }
+}
+
+/// Advances the simulation by `dt` seconds (scaled by `2x` when fast-forward is enabled).
+pub fn step_sim(mut g: Game, raw_dt: f32) {
+    let dt: f32 = std.f32.clamp(raw_dt, 0.0, 0.05)
+    g.elapsed += dt
+    if g.paused || g.phase is .GameOver || g.phase is .Victory {
+        step_fx_and_compact(mut g, dt * 0.5)
+        return
+    }
+    let steps: u64 = if g.fast_forward { 2u64 } else { 1u64 }
+    for _ in 0u64..steps {
+        step_spawning(mut g, dt)
+        step_enemies(mut g, dt)
+        if g.phase is .GameOver { break }
+        step_towers(mut g, dt)
+        step_projectiles(mut g, dt)
+        step_fx_and_compact(mut g, dt)
+        check_wave_completion(mut g, dt)
+    }
+}

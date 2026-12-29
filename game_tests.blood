@@ -1,0 +1,210 @@
+/// Automated simulation, economy, combat, full-game victory, and headless UI tests
+/// for Shape Bastion.
+namespace tower_defense
+
+test "path tiles are non-buildable and off-path tiles are buildable" {
+    let g = new_game()
+    assert is_path_cell(0u64, 1u64)
+    assert is_path_cell(4u64, 4u64)
+    assert is_path_cell(15u64, 8u64)
+    assert !can_build_at(g, 0u64, 1u64)
+    assert !can_build_at(g, 4u64, 4u64)
+    assert !can_build_at(g, 16u64, 0u64)
+    assert can_build_at(g, 5u64, 3u64)
+    assert can_build_at(g, 3u64, 4u64)
+    assert total_path_length() > 1600.0
+}
+
+test "tower placement, upgrade, and 70 percent sell refund economy" {
+    let g = new_game()
+    let start_gold = g.gold
+    let placed = place_tower(mut g, 5u64, 3u64, .Dart)
+    assert placed.is_some()
+    assert g.gold == start_gold - tower_spec(.Dart).cost
+    assert !can_build_at(g, 5u64, 3u64)
+
+    // Duplicate build on same cell must fail without charging gold.
+    let gold_after_build = g.gold
+    assert place_tower(mut g, 5u64, 3u64, .Cannon).is_none()
+    assert g.gold == gold_after_build
+
+    // Upgrade to Lv.2
+    let up_cost = tower_upgrade_cost(.Dart, 1u64)
+    assert upgrade_selected_tower(mut g)
+    assert g.gold == gold_after_build - up_cost
+    let .Some(t) = selected_tower_copy(g) else { assert false; return }
+    assert t.level == 2u64
+
+    // Sell refunds 70% of total invested gold
+    let expected_refund = tower_sell_refund(t.invested)
+    let gold_before_sell = g.gold
+    assert sell_selected_tower(mut g)
+    assert g.gold == gold_before_sell + expected_refund
+    assert g.towers.len() == 0u64
+    assert can_build_at(g, 5u64, 3u64)
+}
+
+test "frost tower chills and cannon tower deals splash damage" {
+    let g = new_game()
+    g.gold = 500u64
+    let _ = place_tower(mut g, 2u64, 2u64, .Frost)
+    let _ = place_tower(mut g, 3u64, 2u64, .Cannon)
+    g.wave = 1u64
+    g.phase = .InWave
+    // Spawn two tight enemies on track segment 0..4 at row 1
+    let (p1, a1) = sample_path(100.0)
+    let (p2, a2) = sample_path(112.0)
+    g.enemies.push(Enemy {
+        id: 100u64, kind: .Pentagon, hp: 300.0, max_hp: 300.0, dist: 100.0,
+        x: p1.x, y: p1.y, angle: a1, spin: 0.0, slow_timer: 0.0, slow_factor: 1.0,
+        hit_flash: 0.0, alive: true,
+    })
+    g.enemies.push(Enemy {
+        id: 101u64, kind: .Pentagon, hp: 300.0, max_hp: 300.0, dist: 112.0,
+        x: p2.x, y: p2.y, angle: a2, spin: 0.0, slow_timer: 0.0, slow_factor: 1.0,
+        hit_flash: 0.0, alive: true,
+    })
+
+    let saw_ring = false
+    let saw_slow = false
+    for _ in 0u64..160u64 {
+        step_sim(mut g, 0.016)
+        if g.rings.len() > 0u64 { saw_ring = true }
+        for e in g.enemies {
+            if e.slow_timer > 0.0 { saw_slow = true }
+        }
+    }
+    assert saw_ring
+    assert saw_slow
+    assert g.enemies.len() == 2u64
+    // Both enemies took splash damage from Cannon & Frost
+    assert g.enemies[0u64].hp < 260.0
+    assert g.enemies[1u64].hp < 260.0
+}
+
+test "sniper fires instant long-range beam and targets strongest when configured" {
+    let g = new_game()
+    g.gold = 300u64
+    let _ = place_tower(mut g, 6u64, 4u64, .Sniper)
+    assert cycle_selected_target_mode(mut g) // First -> Strongest
+    let .Some(st) = selected_tower_copy(g) else { assert false; return }
+    assert st.target_mode == .Strongest
+
+    g.wave = 1u64
+    g.phase = .InWave
+    let (p_front, a_front) = sample_path(250.0)
+    let (p_back, a_back) = sample_path(180.0)
+    g.enemies.push(Enemy {
+        id: 201u64, kind: .Circle, hp: 40.0, max_hp: 40.0, dist: 250.0,
+        x: p_front.x, y: p_front.y, angle: a_front, spin: 0.0, slow_timer: 0.0, slow_factor: 1.0,
+        hit_flash: 0.0, alive: true,
+    })
+    g.enemies.push(Enemy {
+        id: 202u64, kind: .Pentagon, hp: 220.0, max_hp: 220.0, dist: 180.0,
+        x: p_back.x, y: p_back.y, angle: a_back, spin: 0.0, slow_timer: 0.0, slow_factor: 1.0,
+        hit_flash: 0.0, alive: true,
+    })
+
+    step_sim(mut g, 0.016)
+    assert g.beams.len() == 1u64
+    // Strongest (Pentagon) took Sniper hit; weaker Circle ahead was untouched.
+    assert g.enemies[0u64].hp == 40.0
+    assert g.enemies[1u64].hp < 220.0
+}
+
+test "enemy leaking past nexus deducts lives and triggers game over" {
+    let g = new_game()
+    g.lives = 1u64
+    g.wave = 1u64
+    g.phase = .InWave
+    let end_dist = total_path_length() - 2.0
+    let (pos, ang) = sample_path(end_dist)
+    g.enemies.push(Enemy {
+        id: 300u64, kind: .Circle, hp: 50.0, max_hp: 50.0, dist: end_dist,
+        x: pos.x, y: pos.y, angle: ang, spin: 0.0, slow_timer: 0.0, slow_factor: 1.0,
+        hit_flash: 0.0, alive: true,
+    })
+    for _ in 0u64..10u64 {
+        step_sim(mut g, 0.016)
+    }
+    assert g.lives == 0u64
+    assert g.phase is .GameOver
+}
+
+test "full 10-wave defense reaches victory" {
+    let g = new_game()
+    g.gold = 2200u64
+    // Build a well-balanced geometric defense line covering every turn.
+    let _ = place_tower(mut g, 5u64, 2u64, .Dart)
+    let _ = upgrade_selected_tower(mut g)
+    let _ = upgrade_selected_tower(mut g)
+    let _ = place_tower(mut g, 3u64, 4u64, .Cannon)
+    let _ = upgrade_selected_tower(mut g)
+    let _ = upgrade_selected_tower(mut g)
+    let _ = place_tower(mut g, 6u64, 6u64, .Frost)
+    let _ = upgrade_selected_tower(mut g)
+    let _ = place_tower(mut g, 9u64, 4u64, .Sniper)
+    let _ = upgrade_selected_tower(mut g)
+    let _ = upgrade_selected_tower(mut g)
+    let _ = place_tower(mut g, 10u64, 6u64, .Cannon)
+    let _ = upgrade_selected_tower(mut g)
+    let _ = place_tower(mut g, 7u64, 4u64, .Sniper)
+    let _ = upgrade_selected_tower(mut g)
+
+    g.auto_wave = true
+    assert start_next_wave(mut g)
+    let ticks: u64 = 0u64
+    while !(g.phase is .Victory) && !(g.phase is .GameOver) && ticks < 40000u64 {
+        step_sim(mut g, 0.025)
+        ticks += 1u64
+    }
+    assert g.phase is .Victory
+    assert g.wave == MAX_WAVES
+    assert g.lives > 0u64
+    assert g.kills > 80u64
+    // Every projectile-firing and beam-firing tower tracks its own kill count.
+    let total_tower_kills: u64 = 0u64
+    for t in g.towers {
+        total_tower_kills += t.kills
+    }
+    assert total_tower_kills == g.kills
+}
+
+test "headless ui scene handles clicks, hotkeys, placement, and passes layout lint" {
+    let g = new_game()
+    let w = ui.Scene.open<Msg>(512u64, WINDOW_W, WINDOW_H)
+    let sh = ui.FakeShell {}
+    let _ = w.step_with(g, mut sh, ui.OutlineText {}, draw_game)
+
+    // Keyboard hotkey '2' switches build selection to Square Cannon.
+    w.input_with(mut g, .Key { key: ui.KeyIn.Char { ch: 50u32 } }, draw_game, on_game)
+    assert g.selected_build == .Cannon
+
+    // Click Start Wave button in top bar.
+    let start_id = ui.key("root").child("topbar").child("controls").child("start_wave")
+    w.input_with(mut g, .Activate { id: start_id }, draw_game, on_game)
+    assert g.phase is .InWave
+    assert g.wave == 1u64
+
+    // Step a few ticks and click inside the playfield to place a Cannon at buildable cell (5, 3).
+    let .Some(board_r) = w.rect_of(ui.key("root").child("main").child("left").child("board")) else {
+        assert false
+        return
+    }
+    let click_x: f32 = board_r.x + 5.5 * TILE_PT
+    let click_y: f32 = board_r.y + 3.5 * TILE_PT
+    w.input_with(mut g, .Down { x: click_x, y: click_y }, draw_game, on_game)
+    assert g.towers.len() == 1u64
+    assert g.towers[0u64].kind == .Cannon
+    assert g.towers[0u64].col == 5u64
+    assert g.towers[0u64].row == 3u64
+
+    // Verify draw produces non-empty triangle geometry and zero canvas overflow findings.
+    let tris = build_board_tris(g)
+    assert tris.len() > 400u64
+    let _ = w.step_with(g, mut sh, ui.OutlineText {}, draw_game)
+    let findings = ui.lint_layout(w, ui.LayoutLintConfig {})
+    for f in findings {
+        assert !(f.rule is ui.LayoutRule.CanvasOverflow)
+    }
+}
