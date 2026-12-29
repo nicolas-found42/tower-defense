@@ -16,6 +16,7 @@ pub fn new_game() -> Game {
         selected_build: .Dart
         selected_tower: .None
         hover_cell: .None
+        folio_page: 0u64
         paused: false
         fast_forward: false
         auto_wave: false
@@ -52,6 +53,7 @@ pub fn reset_game(mut g: Game) {
     g.selected_build = fresh.selected_build
     g.selected_tower = .None
     g.hover_cell = .None
+    g.folio_page = 0u64
     g.paused = false
     g.fast_forward = false
     g.auto_wave = false
@@ -134,6 +136,7 @@ pub fn place_tower(mut g: Game, col: u64, row: u64, kind: TowerKind) -> Option<u
         aim_angle: 0.0
         recoil: 0.0
         kills: 0u64
+        shots_fired: 0u64
     })
     g.selected_tower = .Some(id)
     g.banner = "Deployed ${tower_name(kind)} at sector ${sector_code(col, row)}."
@@ -255,6 +258,12 @@ priv fn spawn_enemy(mut g: Game, entry: SpawnEntry) {
         slow_factor: 1.0
         hit_flash: 0.0
         alive: true
+        burn_dps: 0.0
+        burn_timer: 0.0
+        burn_source: 0u64
+        mark_bonus: 0.0
+        mark_timer: 0.0
+        stun_timer: 0.0
     })
 }
 
@@ -356,16 +365,21 @@ priv fn find_enemy_index_by_id(g: Game, id: u64) -> Option<u64> {
     .None
 }
 
-priv fn apply_damage_to_enemy(mut g: Game, enemy_idx: u64, dmg: f32, slow_factor: f32, slow_dur: f32, source_tower_id: u64) {
+/// Deterministic bounded pseudo-random roll in `[0, 1)` for crit/stun checks.
+priv fn roll_unit(tower_id: u64, shot_index: u64, salt: u64) -> f32 {
+    let n: u64 = (tower_id * 1103515245u64 + shot_index * 12345u64 + salt * 2654435761u64 + 97u64) % 1000u64
+    n.to_f32() / 1000.0
+}
+
+priv fn apply_raw_damage(mut g: Game, enemy_idx: u64, dmg: f32, source_tower_id: u64, bonus_bounty: f32) {
     let e = g.enemies[enemy_idx]
     if !e.alive { return }
     let new_hp: f32 = e.hp - dmg
-    let next_slow_factor: f32 = if slow_dur > 0.0 && slow_factor < e.slow_factor { slow_factor } else { e.slow_factor }
-    let next_slow_timer: f32 = if slow_dur > 0.0 && slow_dur > e.slow_timer { slow_dur } else { e.slow_timer }
     if new_hp <= 0.0 {
         g.enemies[enemy_idx] = Enemy { hp: 0.0, alive: false, hit_flash: 1.0, ..e }
         let spec = enemy_spec(e.kind)
-        g.gold += spec.bounty
+        let extra: u64 = (spec.bounty.to_f32() * bonus_bounty).to_u64()
+        g.gold += spec.bounty + extra
         g.score += spec.score
         g.kills += 1u64
         if find_tower_index_by_id(g, source_tower_id) is .Some(t_idx) {
@@ -378,25 +392,184 @@ priv fn apply_damage_to_enemy(mut g: Game, enemy_idx: u64, dmg: f32, slow_factor
         spawn_smoke(mut g, e.x + 3.0, e.y, 6.0, -12.0, 4.0, 0.45, 0xa89a82u32)
         spawn_decal(mut g, e.x, e.y, spec.radius * 1.15, 6.0, 0x3d2a18u32, 0.32, 2u8)
     } else {
-        g.enemies[enemy_idx] = Enemy {
-            hp: new_hp
-            hit_flash: 0.14
-            slow_factor: next_slow_factor
-            slow_timer: next_slow_timer
-            ..e
-        }
+        g.enemies[enemy_idx] = Enemy { hp: new_hp, hit_flash: 0.14, ..e }
     }
 }
 
-priv fn pick_target(g: Game, tower: Tower) -> Option<u64> {
+/// Computes target-sensitive bonuses, applies status effects, then resolves damage.
+priv fn apply_hit(mut g: Game, enemy_idx: u64, kind: TowerKind, base_dmg: f32, source_tower_id: u64, roll: f32) {
+    let e = g.enemies[enemy_idx]
+    if !e.alive { return }
+    let spec = tower_spec(kind)
+    let dmg: f32 = base_dmg
+    if spec.execute_threshold > 0.0 && e.hp <= e.max_hp * spec.execute_threshold {
+        dmg *= 1.0 + spec.execute_bonus
+    }
+    if spec.boss_bonus > 0.0 && e.kind is .StarBoss {
+        dmg *= 1.0 + spec.boss_bonus
+    }
+    if spec.fast_bonus > 0.0 && enemy_spec(e.kind).speed >= 70.0 {
+        dmg *= 1.0 + spec.fast_bonus
+    }
+    if e.mark_timer > 0.0 {
+        dmg *= 1.0 + e.mark_bonus
+    }
+
+    let next_slow_factor: f32 = e.slow_factor
+    let next_slow_timer: f32 = e.slow_timer
+    if spec.slow_duration > 0.0 {
+        if spec.slow_factor < e.slow_factor || e.slow_timer <= 0.0 {
+            next_slow_factor = spec.slow_factor
+        }
+        if spec.slow_duration > e.slow_timer {
+            next_slow_timer = spec.slow_duration
+        }
+    }
+
+    let next_burn_dps: f32 = e.burn_dps
+    let next_burn_timer: f32 = e.burn_timer
+    let next_burn_source: u64 = e.burn_source
+    if spec.burn_dps > 0.0 {
+        if spec.burn_dps >= e.burn_dps || e.burn_timer <= 0.0 {
+            next_burn_dps = spec.burn_dps
+            next_burn_source = source_tower_id
+        }
+        if spec.burn_duration > e.burn_timer {
+            next_burn_timer = spec.burn_duration
+        }
+    }
+
+    let next_mark_bonus: f32 = e.mark_bonus
+    let next_mark_timer: f32 = e.mark_timer
+    if spec.mark_bonus > 0.0 {
+        if spec.mark_bonus >= e.mark_bonus || e.mark_timer <= 0.0 {
+            next_mark_bonus = spec.mark_bonus
+        }
+        if spec.mark_duration > e.mark_timer {
+            next_mark_timer = spec.mark_duration
+        }
+    }
+
+    let next_stun_timer: f32 = e.stun_timer
+    if spec.stun_chance > 0.0 && spec.stun_duration > 0.0 {
+        let mixed: u64 = ((roll * 1000.0).to_u64() + e.id * 37u64) % 1000u64
+        if mixed.to_f32() / 1000.0 < spec.stun_chance && spec.stun_duration > next_stun_timer {
+            next_stun_timer = spec.stun_duration
+        }
+    }
+
+    g.enemies[enemy_idx] = Enemy {
+        slow_factor: next_slow_factor
+        slow_timer: next_slow_timer
+        burn_dps: next_burn_dps
+        burn_timer: next_burn_timer
+        burn_source: next_burn_source
+        mark_bonus: next_mark_bonus
+        mark_timer: next_mark_timer
+        stun_timer: next_stun_timer
+        ..e
+    }
+    apply_raw_damage(mut g, enemy_idx, dmg, source_tower_id, spec.bounty_bonus)
+}
+
+/// Aura helpers: strongest single aura of each type applies (no stacking).
+priv fn aura_in_range(g: Game, source: Tower, target: Tower) -> bool {
+    if source.id == target.id { return false }
+    let sc = cell_center(source.col, source.row)
+    let tc = cell_center(target.col, target.row)
+    let r: f32 = tower_effective_range(source.kind, source.level)
+    let dx: f32 = tc.x - sc.x
+    let dy: f32 = tc.y - sc.y
+    dx * dx + dy * dy <= r * r
+}
+
+pub fn tower_aura_damage_bonus(g: Game, t: Tower) -> f32 {
+    let best: f32 = 0.0
+    for other in g.towers {
+        let os = tower_spec(other.kind)
+        if !(os.attack is .Aura) || os.support_damage <= 0.0 { continue }
+        if aura_in_range(g, other, t) {
+            let bonus: f32 = os.support_damage * tower_effective_support_mult(other.level)
+            if bonus > best { best = bonus }
+        }
+    }
+    best
+}
+
+pub fn tower_aura_haste_bonus(g: Game, t: Tower) -> f32 {
+    let best: f32 = 0.0
+    for other in g.towers {
+        let os = tower_spec(other.kind)
+        if !(os.attack is .Aura) || os.support_haste <= 0.0 { continue }
+        if aura_in_range(g, other, t) {
+            let bonus: f32 = os.support_haste * tower_effective_support_mult(other.level)
+            if bonus > best { best = bonus }
+        }
+    }
+    best
+}
+
+pub fn tower_aura_range_bonus(g: Game, t: Tower) -> f32 {
+    if tower_spec(t.kind).attack is .Aura { return 0.0 }
+    let best: f32 = 0.0
+    for other in g.towers {
+        let os = tower_spec(other.kind)
+        if !(os.attack is .Aura) || os.support_range <= 0.0 { continue }
+        if aura_in_range(g, other, t) {
+            let bonus: f32 = os.support_range * tower_effective_support_mult(other.level)
+            if bonus > best { best = bonus }
+        }
+    }
+    best
+}
+
+/// Effective combat range after Ring Compass auras.
+pub fn tower_combat_range(g: Game, t: Tower) -> f32 {
+    tower_effective_range(t.kind, t.level) * (1.0 + tower_aura_range_bonus(g, t))
+}
+
+pub fn tower_combat_interval(g: Game, t: Tower) -> f32 {
+    tower_effective_interval(t.kind, t.level) / (1.0 + tower_aura_haste_bonus(g, t))
+}
+
+priv fn pick_target(g: Game, tower: Tower, range: f32) -> Option<u64> {
     let center = cell_center(tower.col, tower.row)
-    let range: f32 = tower_effective_range(tower.kind, tower.level)
     let range_sq: f32 = range * range
     let best_idx: Option<u64> = .None
     let best_metric: f32 = -1.0e9
     for i in 0u64..g.enemies.len() {
         let e = g.enemies[i]
         if !e.alive { continue }
+        let dx: f32 = e.x - center.x
+        let dy: f32 = e.y - center.y
+        let dist_sq: f32 = dx * dx + dy * dy
+        if dist_sq > range_sq { continue }
+        let metric: f32 = match tower.target_mode {
+            .First => e.dist
+            .Strongest => e.hp * 1000.0 + e.dist
+            .Closest => 0.0 - dist_sq
+        }
+        if best_idx.is_none() || metric > best_metric {
+            best_idx = .Some(i)
+            best_metric = metric
+        }
+    }
+    best_idx
+}
+
+priv fn pick_target_excluding(g: Game, tower: Tower, range: f32, used: [u64]) -> Option<u64> {
+    let center = cell_center(tower.col, tower.row)
+    let range_sq: f32 = range * range
+    let best_idx: Option<u64> = .None
+    let best_metric: f32 = -1.0e9
+    for i in 0u64..g.enemies.len() {
+        let e = g.enemies[i]
+        if !e.alive { continue }
+        let already: bool = false
+        for k in 0u64..used.len() {
+            if used[k] == e.id { already = true }
+        }
+        if already { continue }
         let dx: f32 = e.x - center.x
         let dy: f32 = e.y - center.y
         let dist_sq: f32 = dx * dx + dy * dy
@@ -431,13 +604,32 @@ priv fn step_spawning(mut g: Game, dt: f32) {
 priv fn step_enemies(mut g: Game, dt: f32) {
     let path_len: f32 = total_path_length()
     for i in 0u64..g.enemies.len() {
+        let e0 = g.enemies[i]
+        if !e0.alive { continue }
+
+        // Lingering burn ticks before movement so kills halt the enemy immediately.
+        if e0.burn_timer > 0.0 {
+            apply_raw_damage(mut g, i, e0.burn_dps * dt, e0.burn_source, 0.0)
+            let after = g.enemies[i]
+            if !after.alive { continue }
+            let next_burn_timer: f32 = if after.burn_timer > dt { after.burn_timer - dt } else { 0.0 }
+            g.enemies[i] = Enemy {
+                burn_timer: next_burn_timer
+                burn_dps: if next_burn_timer > 0.0 { after.burn_dps } else { 0.0 }
+                ..after
+            }
+        }
         let e = g.enemies[i]
         if !e.alive { continue }
         let spec = enemy_spec(e.kind)
         let next_slow_timer: f32 = if e.slow_timer > dt { e.slow_timer - dt } else { 0.0 }
         let active_slow: f32 = if next_slow_timer > 0.0 { e.slow_factor } else { 1.0 }
-        let next_dist: f32 = e.dist + spec.speed * active_slow * dt
+        let stunned: bool = e.stun_timer > 0.0
+        let next_stun_timer: f32 = if e.stun_timer > dt { e.stun_timer - dt } else { 0.0 }
+        let next_dist: f32 = if stunned { e.dist } else { e.dist + spec.speed * active_slow * dt }
         let next_flash: f32 = if e.hit_flash > dt { e.hit_flash - dt } else { 0.0 }
+        let next_mark_timer: f32 = if e.mark_timer > dt { e.mark_timer - dt } else { 0.0 }
+        let next_mark_bonus: f32 = if next_mark_timer > 0.0 { e.mark_bonus } else { 0.0 }
         let spin_rate: f32 = match e.kind {
             .Triangle => 4.4
             .StarBoss => 1.5
@@ -445,7 +637,8 @@ priv fn step_enemies(mut g: Game, dt: f32) {
             .Pentagon => 0.7
             .Circle => 0.0
         }
-        let next_spin: f32 = e.spin + spin_rate * active_slow * dt
+        let motion_scale: f32 = if stunned { 0.0 } else { active_slow }
+        let next_spin: f32 = e.spin + spin_rate * motion_scale * dt
         if next_dist >= path_len {
             g.enemies[i] = Enemy { alive: false, dist: path_len, ..e }
             g.damage_flash = 0.45
@@ -456,6 +649,8 @@ priv fn step_enemies(mut g: Game, dt: f32) {
                 g.lives = 0u64
                 g.phase = .GameOver
                 g.banner = "Core breached on Wave ${g.wave}! Final score: ${g.score}."
+                // Remaining enemies stop resolving once the nexus falls.
+                continue
             } else {
                 g.lives -= spec.life_cost
                 g.banner = "${enemy_name(e.kind)} breached the core! -${spec.life_cost} lives."
@@ -471,6 +666,9 @@ priv fn step_enemies(mut g: Game, dt: f32) {
                 slow_timer: next_slow_timer
                 slow_factor: active_slow
                 hit_flash: next_flash
+                mark_bonus: next_mark_bonus
+                mark_timer: next_mark_timer
+                stun_timer: next_stun_timer
                 ..e
             }
         }
@@ -497,92 +695,229 @@ priv fn step_towers(mut g: Game, dt: f32) {
     if g.phase is .GameOver || g.phase is .Victory { return }
     for i in 0u64..g.towers.len() {
         let t = g.towers[i]
+        let spec = tower_spec(t.kind)
+        if spec.attack is .Aura { continue }
         let next_cd: f32 = if t.cooldown > dt { t.cooldown - dt } else { 0.0 }
         let next_recoil: f32 = if t.recoil > dt * 4.5 { t.recoil - dt * 4.5 } else { 0.0 }
         let aim: f32 = t.aim_angle
-        if pick_target(g, t) is .Some(e_idx) {
+        let next_shots: u64 = t.shots_fired
+        let range: f32 = tower_combat_range(g, t)
+        if pick_target(g, t, range) is .Some(e_idx) {
             let target = g.enemies[e_idx]
             let center = cell_center(t.col, t.row)
             aim = std.f32.atan2(target.y - center.y, target.x - center.x)
             if next_cd <= 0.0 {
-                let spec = tower_spec(t.kind)
-                let dmg = tower_effective_damage(t.kind, t.level)
-                let splash = tower_effective_splash(t.kind, t.level)
-                next_cd = tower_effective_interval(t.kind, t.level)
+                let dmg_aura: f32 = 1.0 + tower_aura_damage_bonus(g, t)
+                let shot_dmg: f32 = tower_effective_damage(t.kind, t.level) * dmg_aura
+                let splash: f32 = tower_effective_splash(t.kind, t.level)
+                let fire_roll: f32 = roll_unit(t.id, t.shots_fired, 17u64)
+                let crit_roll: f32 = roll_unit(t.id, t.shots_fired, 29u64)
+                let crit: bool = false
+                if spec.crit_chance > 0.0 && crit_roll < spec.crit_chance {
+                    shot_dmg *= spec.crit_mult
+                    crit = true
+                }
+                next_cd = tower_combat_interval(g, t)
                 next_recoil = 1.0
-                if t.kind is .Sniper {
-                    // Instant piercing rail beam hit + visual beam trace.
-                    let (sy, sx) = std.f32.sin_cos(aim)
-                    let muzzle_x: f32 = center.x + sx * 19.0
-                    let muzzle_y: f32 = center.y + sy * 19.0
-                    spawn_flash(mut g, muzzle_x, muzzle_y, aim, 11.0, 0.07, 0xfff1d6u32)
-                    g.beams.push(BeamFx {
-                        x0: muzzle_x
-                        y0: muzzle_y
-                        x1: target.x
-                        y1: target.y
-                        age: 0.0
-                        ttl: 0.24
-                        kind: .Sniper
-                    })
-                    for ei in 0u64..g.enemies.len() {
-                        let e = g.enemies[ei]
-                        if !e.alive { continue }
-                        let hit_r: f32 = enemy_spec(e.kind).radius + 3.0
-                        if ei == e_idx || beam_hits_circle(center.x, center.y, target.x, target.y, e.x, e.y, hit_r) {
+                next_shots = t.shots_fired + 1u64
+
+                match spec.attack {
+                    .Beam => {
+                        // Instant piercing line beam; pierces every enemy along the segment.
+                        let (sy, sx) = std.f32.sin_cos(aim)
+                        let muzzle_x: f32 = center.x + sx * 19.0
+                        let muzzle_y: f32 = center.y + sy * 19.0
+                        spawn_flash(mut g, muzzle_x, muzzle_y, aim, if crit { 15.0 } else { 11.0 }, 0.08, tower_gleam_rgb(t.kind))
+                        g.beams.push(BeamFx {
+                            x0: muzzle_x
+                            y0: muzzle_y
+                            x1: target.x
+                            y1: target.y
+                            age: 0.0
+                            ttl: if t.kind is .Sniper { 0.24 } else { 0.18 }
+                            kind: t.kind
+                        })
+                        for ei in 0u64..g.enemies.len() {
+                            let e = g.enemies[ei]
+                            if !e.alive { continue }
+                            let hit_r: f32 = enemy_spec(e.kind).radius + 3.0
+                            if ei == e_idx || beam_hits_circle(center.x, center.y, target.x, target.y, e.x, e.y, hit_r) {
+                                g.rings.push(RingFx {
+                                    x: e.x
+                                    y: e.y
+                                    max_radius: if ei == e_idx { 22.0 } else { 16.0 }
+                                    age: 0.0
+                                    ttl: 0.22
+                                    kind: t.kind
+                                })
+                                spawn_flash(mut g, e.x, e.y, aim, if crit { 11.0 } else { 9.0 }, 0.10, 0xffe9c8u32)
+                                spawn_sparks(mut g, e.x, e.y, 4u64, 70.0, 150.0, tower_gleam_rgb(t.kind), 0.20, 0.34, aim + PI, 1.6)
+                                apply_hit(mut g, ei, t.kind, shot_dmg, t.id, fire_roll)
+                            }
+                        }
+                    }
+                    .Chain => {
+                        // Snap a link graph before resolution so indices stay stable this tick.
+                        let (sy, sx) = std.f32.sin_cos(aim)
+                        let muzzle_x: f32 = center.x + sx * 17.0
+                        let muzzle_y: f32 = center.y + sy * 17.0
+                        spawn_flash(mut g, muzzle_x, muzzle_y, aim, 10.0, 0.08, tower_gleam_rgb(t.kind))
+                        let chain_indices: Vec<u64> = []
+                        let chain_ids: Vec<u64> = []
+                        chain_indices.push(e_idx)
+                        chain_ids.push(target.id)
+                        let last_x: f32 = target.x
+                        let last_y: f32 = target.y
+                        let jump: u64 = 1u64
+                        while jump < spec.chain_jumps && jump < 16u64 {
+                            let best_idx: Option<u64> = .None
+                            let best_sq: f32 = spec.chain_range * spec.chain_range
+                            for ei in 0u64..g.enemies.len() {
+                                let e = g.enemies[ei]
+                                if !e.alive { continue }
+                                let already: bool = false
+                                for k in 0u64..chain_ids.len() {
+                                    if chain_ids[k] == e.id { already = true }
+                                }
+                                if already { continue }
+                                let dx: f32 = e.x - last_x
+                                let dy: f32 = e.y - last_y
+                                let d_sq: f32 = dx * dx + dy * dy
+                                if d_sq <= best_sq {
+                                    best_sq = d_sq
+                                    best_idx = .Some(ei)
+                                }
+                            }
+                            if best_idx is .Some(ni) {
+                                chain_indices.push(ni)
+                                let ne = g.enemies[ni]
+                                chain_ids.push(ne.id)
+                                last_x = ne.x
+                                last_y = ne.y
+                                jump += 1u64
+                            } else {
+                                break
+                            }
+                        }
+                        let from_x: f32 = muzzle_x
+                        let from_y: f32 = muzzle_y
+                        let chain_dmg: f32 = shot_dmg
+                        for k in 0u64..chain_indices.len() {
+                            let ei = chain_indices[k]
+                            let e = g.enemies[ei]
+                            g.beams.push(BeamFx {
+                                x0: from_x
+                                y0: from_y
+                                x1: e.x
+                                y1: e.y
+                                age: 0.0
+                                ttl: 0.16
+                                kind: t.kind
+                            })
                             g.rings.push(RingFx {
                                 x: e.x
                                 y: e.y
-                                max_radius: if ei == e_idx { 22.0 } else { 16.0 }
+                                max_radius: 15.0
                                 age: 0.0
-                                ttl: 0.22
-                                kind: .Sniper
+                                ttl: 0.18
+                                kind: t.kind
                             })
-                            spawn_flash(mut g, e.x, e.y, aim, 9.0, 0.10, 0xffe9c8u32)
-                            spawn_sparks(mut g, e.x, e.y, 4u64, 70.0, 150.0, 0xffd9a0u32, 0.20, 0.34, aim + PI, 1.6)
-                            apply_damage_to_enemy(mut g, ei, dmg, 1.0, 0.0, t.id)
+                            spawn_flash(mut g, e.x, e.y, aim, 7.0, 0.08, tower_gleam_rgb(t.kind))
+                            spawn_sparks(mut g, e.x, e.y, 3u64, 55.0, 120.0, tower_gleam_rgb(t.kind), 0.15, 0.26, aim + PI, 1.8)
+                            apply_hit(mut g, ei, t.kind, chain_dmg, t.id, fire_roll)
+                            from_x = e.x
+                            from_y = e.y
+                            chain_dmg *= spec.chain_falloff
                         }
                     }
-                } else {
-                    let (sy, sx) = std.f32.sin_cos(aim)
-                    let muzzle_x: f32 = center.x + sx * 16.0
-                    let muzzle_y: f32 = center.y + sy * 16.0
-                    if t.kind is .Cannon {
-                        spawn_flash(mut g, muzzle_x, muzzle_y, aim, 12.0, 0.10, 0xffe2b0u32)
-                        spawn_smoke(mut g, muzzle_x, muzzle_y, sx * 26.0, sy * 26.0 - 22.0, 5.0, 0.55, 0x9a9184u32)
-                        spawn_smoke(mut g, muzzle_x, muzzle_y, sx * 14.0, sy * 14.0 - 30.0, 3.5, 0.70, 0x8a8378u32)
-                    } else if t.kind is .Frost {
-                        spawn_flash(mut g, muzzle_x, muzzle_y, aim, 7.0, 0.07, 0xd7f5efu32)
-                    } else {
-                        spawn_flash(mut g, muzzle_x, muzzle_y, aim, 6.0, 0.06, tower_gleam_rgb(t.kind))
+                    .Nova => {
+                        let range_sq: f32 = range * range
+                        g.rings.push(RingFx {
+                            x: center.x
+                            y: center.y
+                            max_radius: range
+                            age: 0.0
+                            ttl: 0.34
+                            kind: t.kind
+                        })
+                        let flare_rgb: u32 = if spec.burn_dps > 0.0 { 0xffb45au32 } else { tower_gleam_rgb(t.kind) }
+                        spawn_flash(mut g, center.x, center.y, aim, if crit { 18.0 } else { 13.0 }, 0.12, flare_rgb)
+                        spawn_sparks(mut g, center.x, center.y, 6u64, 60.0, 140.0, tower_gleam_rgb(t.kind), 0.20, 0.36, 0.0, TAU)
+                        for ei in 0u64..g.enemies.len() {
+                            let e = g.enemies[ei]
+                            if !e.alive { continue }
+                            let dx: f32 = e.x - center.x
+                            let dy: f32 = e.y - center.y
+                            if dx * dx + dy * dy <= range_sq {
+                                apply_hit(mut g, ei, t.kind, shot_dmg, t.id, fire_roll)
+                            }
+                        }
                     }
-                    g.projectiles.push(Projectile {
-                        source_tower_id: t.id
-                        kind: t.kind
-                        x: muzzle_x
-                        y: muzzle_y
-                        prev_x: muzzle_x
-                        prev_y: muzzle_y
-                        target_id: target.id
-                        target_x: target.x
-                        target_y: target.y
-                        speed: spec.projectile_speed
-                        damage: dmg
-                        splash_radius: splash
-                        slow_factor: spec.slow_factor
-                        slow_duration: spec.slow_duration
-                        alive: true
-                    })
+                    .Projectile => {
+                        let used: Vec<u64> = []
+                        let shot_i: u64 = 0u64
+                        while shot_i < spec.shots && shot_i < 8u64 {
+                            let shot_idx: u64 = e_idx
+                            if shot_i > 0u64 {
+                                if pick_target_excluding(g, t, range, used.view_of()) is .Some(other_idx) {
+                                    shot_idx = other_idx
+                                }
+                            }
+                            let shot_target = g.enemies[shot_idx]
+                            if shot_target.alive {
+                                used.push(shot_target.id)
+                                let shot_aim: f32 = std.f32.atan2(shot_target.y - center.y, shot_target.x - center.x)
+                                let (ssy, ssx) = std.f32.sin_cos(shot_aim)
+                                let muzzle_x: f32 = center.x + ssx * 16.0
+                                let muzzle_y: f32 = center.y + ssy * 16.0
+                                let flash_rgb: u32 = if spec.burn_dps > 0.0 {
+                                    0xffc06au32
+                                } else if spec.slow_factor < 1.0 {
+                                    tower_gleam_rgb(t.kind)
+                                } else if spec.splash_radius > 0.0 {
+                                    0xffe2b0u32
+                                } else {
+                                    tower_gleam_rgb(t.kind)
+                                }
+                                spawn_flash(mut g, muzzle_x, muzzle_y, shot_aim, if crit { 11.0 } else { if shot_i == 0u64 { 6.8 } else { 5.0 } }, 0.07, flash_rgb)
+                                if shot_i == 0u64 && spec.splash_radius > 60.0 && spec.slow_factor >= 1.0 && spec.burn_dps <= 0.0 {
+                                    spawn_smoke(mut g, muzzle_x, muzzle_y, ssx * 26.0, ssy * 26.0 - 22.0, 5.0, 0.55, 0x9a9184u32)
+                                    spawn_smoke(mut g, muzzle_x, muzzle_y, ssx * 14.0, ssy * 14.0 - 30.0, 3.5, 0.70, 0x8a8378u32)
+                                }
+                                g.projectiles.push(Projectile {
+                                    source_tower_id: t.id
+                                    kind: t.kind
+                                    x: muzzle_x
+                                    y: muzzle_y
+                                    prev_x: muzzle_x
+                                    prev_y: muzzle_y
+                                    target_id: shot_target.id
+                                    target_x: shot_target.x
+                                    target_y: shot_target.y
+                                    speed: spec.projectile_speed
+                                    damage: shot_dmg
+                                    splash_radius: splash
+                                    slow_factor: spec.slow_factor
+                                    slow_duration: spec.slow_duration
+                                    roll: fire_roll
+                                    alive: true
+                                })
+                            }
+                            shot_i += 1u64
+                        }
+                    }
+                    .Aura => {}
                 }
             }
         }
-        // Re-read kills in case Sniper killed an enemy above.
+        // Re-read kills in case a beam, chain, or nova killed an enemy above.
         let latest_kills = g.towers[i].kills
         g.towers[i] = Tower {
             cooldown: next_cd
             aim_angle: aim
             recoil: next_recoil
             kills: latest_kills
+            shots_fired: next_shots
             ..t
         }
     }
@@ -606,6 +941,7 @@ priv fn step_projectiles(mut g: Game, dt: f32) {
         if dist <= step + 8.0 {
             // Detonate at `(tx, ty)`.
             g.projectiles[i] = Projectile { alive: false, x: tx, y: ty, ..p }
+            let spec = tower_spec(p.kind)
             if p.splash_radius > 0.0 {
                 g.rings.push(RingFx {
                     x: tx
@@ -615,18 +951,23 @@ priv fn step_projectiles(mut g: Game, dt: f32) {
                     ttl: 0.28
                     kind: p.kind
                 })
-                if p.kind is .Cannon {
+                if spec.slow_factor < 1.0 {
+                    spawn_flash(mut g, tx, ty, 0.0, p.splash_radius * 0.26, 0.12, tower_gleam_rgb(p.kind))
+                    spawn_sparks(mut g, tx, ty, 6u64, 50.0, 100.0, 0xbfeee6u32, 0.30, 0.50, 0.0, TAU)
+                    spawn_smoke(mut g, tx, ty - 2.0, 0.0, -16.0, 6.0, 0.50, 0xcfe8e0u32)
+                    spawn_decal(mut g, tx, ty, p.splash_radius * 0.46, 5.0, 0x8fc9bcu32, 0.26, 1u8)
+                } else if spec.burn_dps > 0.0 {
+                    spawn_flash(mut g, tx, ty, 0.0, p.splash_radius * 0.28, 0.14, 0xffd28au32)
+                    spawn_sparks(mut g, tx, ty, 8u64, 80.0, 170.0, 0xffb65au32, 0.24, 0.42, 0.0, TAU)
+                    spawn_smoke(mut g, tx, ty - 2.0, 0.0, -20.0, 6.5, 0.65, 0x6f5a48u32)
+                    spawn_decal(mut g, tx, ty, p.splash_radius * 0.48, 6.0, 0x4a2a18u32, 0.32, 0u8)
+                } else {
                     spawn_flash(mut g, tx, ty, 0.0, p.splash_radius * 0.30, 0.12, 0xffe9c0u32)
                     spawn_sparks(mut g, tx, ty, 9u64, 90.0, 190.0, 0xffcf8au32, 0.25, 0.45, 0.0, TAU)
                     spawn_smoke(mut g, tx, ty - 3.0, 0.0, -26.0, 8.0, 0.95, 0x8d8578u32)
                     spawn_smoke(mut g, tx + 5.0, ty, 8.0, -18.0, 6.0, 0.80, 0x97907fu32)
                     spawn_smoke(mut g, tx - 5.0, ty + 2.0, -8.0, -14.0, 5.0, 0.70, 0x8d8578u32)
                     spawn_decal(mut g, tx, ty, p.splash_radius * 0.52, 7.0, 0x171310u32, 0.38, 0u8)
-                } else {
-                    spawn_flash(mut g, tx, ty, 0.0, p.splash_radius * 0.26, 0.12, 0xdff7f0u32)
-                    spawn_sparks(mut g, tx, ty, 6u64, 50.0, 100.0, 0xbfeee6u32, 0.30, 0.50, 0.0, TAU)
-                    spawn_smoke(mut g, tx, ty - 2.0, 0.0, -16.0, 6.0, 0.50, 0xcfe8e0u32)
-                    spawn_decal(mut g, tx, ty, p.splash_radius * 0.46, 5.0, 0x8fc9bcu32, 0.26, 1u8)
                 }
                 let r_sq: f32 = p.splash_radius * p.splash_radius
                 for ei in 0u64..g.enemies.len() {
@@ -635,14 +976,15 @@ priv fn step_projectiles(mut g: Game, dt: f32) {
                     let ex: f32 = e.x - tx
                     let ey: f32 = e.y - ty
                     if ex * ex + ey * ey <= r_sq {
-                        apply_damage_to_enemy(mut g, ei, p.damage, p.slow_factor, p.slow_duration, p.source_tower_id)
+                        apply_hit(mut g, ei, p.kind, p.damage, p.source_tower_id, p.roll)
                     }
                 }
             } else if target_idx is .Some(ei) {
                 let e = g.enemies[ei]
-                spawn_flash(mut g, e.x, e.y, 0.0, 5.0, 0.07, tower_gleam_rgb(p.kind))
-                spawn_sparks(mut g, e.x, e.y, 3u64, 50.0, 110.0, tower_gleam_rgb(p.kind), 0.16, 0.28, 0.0, TAU)
-                apply_damage_to_enemy(mut g, ei, p.damage, p.slow_factor, p.slow_duration, p.source_tower_id)
+                let hit_rgb: u32 = if spec.burn_dps > 0.0 { 0xffb65au32 } else { tower_gleam_rgb(p.kind) }
+                spawn_flash(mut g, e.x, e.y, 0.0, 5.0, 0.07, hit_rgb)
+                spawn_sparks(mut g, e.x, e.y, 3u64, 50.0, 110.0, hit_rgb, 0.16, 0.28, 0.0, TAU)
+                apply_hit(mut g, ei, p.kind, p.damage, p.source_tower_id, p.roll)
             }
         } else {
             let nx: f32 = p.x + (dx / dist) * step
@@ -767,7 +1109,13 @@ priv fn step_fx_and_compact(mut g: Game, dt: f32) {
 priv fn check_wave_completion(mut g: Game, dt: f32) {
     if g.phase is .InWave {
         if g.spawn_cursor >= g.spawn_queue.len() && g.enemies.len() == 0u64 {
-            let bonus: u64 = 25u64 + g.wave * 10u64
+            let base_bonus: u64 = 25u64 + g.wave * 10u64
+            let mint_income: u64 = 0u64
+            for t in g.towers {
+                let inc = tower_effective_income(t.kind, t.level)
+                if inc > 0u64 { mint_income += inc }
+            }
+            let bonus: u64 = base_bonus + mint_income
             g.gold += bonus
             g.score += bonus * 10u64
             if g.wave >= MAX_WAVES {
@@ -776,7 +1124,11 @@ priv fn check_wave_completion(mut g: Game, dt: f32) {
             } else {
                 g.phase = .Ready
                 g.auto_wave_timer = 1.4
-                g.banner = "Wave ${g.wave} cleared! +${bonus}g bonus. Next: ${wave_preview_text(g.wave + 1u64)}"
+                if mint_income > 0u64 {
+                    g.banner = "Wave ${g.wave} cleared! +${bonus}g bonus (mint +${mint_income}g). Next: ${wave_preview_text(g.wave + 1u64)}"
+                } else {
+                    g.banner = "Wave ${g.wave} cleared! +${bonus}g bonus. Next: ${wave_preview_text(g.wave + 1u64)}"
+                }
             }
         }
     } else if g.phase is .Ready && g.auto_wave && g.wave > 0u64 && g.wave < MAX_WAVES {

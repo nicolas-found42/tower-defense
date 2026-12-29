@@ -330,6 +330,247 @@ priv fn push_corner_brackets(mut out: Vec<ui.engine.TriInst>, x: f32, y: f32, ar
     push_rect(mut out, x1 - ins - thick, y1 - ins - arm, thick, arm, color)
 }
 
+/// Geometric hull recipe for the 30 added tower archetypes. `hull_kind`:
+/// 0 polygon, 1 star, 2 ring, 3 cross, 4 chevron, 5 crescent, 6 quatrefoil,
+/// 7 semicircle, 8 crown, 9 oval (high-sided wheel), 10 arrow.
+@derive(Copy)
+pub struct TowerVisual {
+    pub hull_kind: u64
+    pub hull_params: u64
+    pub hull_rot: f32
+    pub inner_sides: u64
+    pub spin_rate: f32
+    pub barrels: u64
+    pub barrel_len: f32
+    pub barrel_width: f32
+}
+
+pub fn tower_visual(kind: TowerKind) -> TowerVisual {
+    match kind {
+        .Dart => TowerVisual { hull_kind: 0u64, hull_params: 3u64, hull_rot: 0.0, inner_sides: 4u64, spin_rate: 0.0, barrels: 1u64, barrel_len: 19.5, barrel_width: 3.8 }
+        .Cannon => TowerVisual { hull_kind: 0u64, hull_params: 4u64, hull_rot: PI * 0.25, inner_sides: 4u64, spin_rate: 0.0, barrels: 1u64, barrel_len: 18.6, barrel_width: 8.4 }
+        .Frost => TowerVisual { hull_kind: 0u64, hull_params: 6u64, hull_rot: PI / 6.0, inner_sides: 3u64, spin_rate: 1.15, barrels: 1u64, barrel_len: 13.0, barrel_width: 5.0 }
+        .Sniper => TowerVisual { hull_kind: 0u64, hull_params: 4u64, hull_rot: 0.0, inner_sides: 4u64, spin_rate: 0.0, barrels: 1u64, barrel_len: 23.5, barrel_width: 4.4 }
+        .Repeater => TowerVisual { hull_kind: 9u64, hull_params: 16u64, hull_rot: 0.0, inner_sides: 6u64, spin_rate: 1.2, barrels: 3u64, barrel_len: 16.0, barrel_width: 3.6 }
+        .Chaser => TowerVisual { hull_kind: 4u64, hull_params: 4u64, hull_rot: 0.0, inner_sides: 3u64, spin_rate: 0.0, barrels: 1u64, barrel_len: 18.0, barrel_width: 4.4 }
+        .Pulse => TowerVisual { hull_kind: 0u64, hull_params: 5u64, hull_rot: 0.0 - PI * 0.5, inner_sides: 5u64, spin_rate: 0.9, barrels: 1u64, barrel_len: 13.0, barrel_width: 5.2 }
+        .Hive => TowerVisual { hull_kind: 1u64, hull_params: 6u64, hull_rot: 0.0, inner_sides: 6u64, spin_rate: 0.8, barrels: 4u64, barrel_len: 14.0, barrel_width: 2.8 }
+        .Hammer => TowerVisual { hull_kind: 0u64, hull_params: 7u64, hull_rot: 0.0, inner_sides: 7u64, spin_rate: 0.0, barrels: 1u64, barrel_len: 18.0, barrel_width: 9.0 }
+        .Obelisk => TowerVisual { hull_kind: 0u64, hull_params: 8u64, hull_rot: PI / 8.0, inner_sides: 4u64, spin_rate: 0.5, barrels: 0u64, barrel_len: 0.0, barrel_width: 0.0 }
+        .Needle => TowerVisual { hull_kind: 0u64, hull_params: 9u64, hull_rot: 0.0, inner_sides: 3u64, spin_rate: 0.0, barrels: 1u64, barrel_len: 23.0, barrel_width: 3.2 }
+        .Dynamo => TowerVisual { hull_kind: 0u64, hull_params: 10u64, hull_rot: 0.0, inner_sides: 5u64, spin_rate: 1.0, barrels: 2u64, barrel_len: 16.0, barrel_width: 3.8 }
+        .Pentagram => TowerVisual { hull_kind: 1u64, hull_params: 5u64, hull_rot: 0.0 - PI * 0.5, inner_sides: 5u64, spin_rate: 0.6, barrels: 1u64, barrel_len: 21.0, barrel_width: 4.4 }
+        .Cardinal => TowerVisual { hull_kind: 3u64, hull_params: 4u64, hull_rot: 0.0, inner_sides: 4u64, spin_rate: 0.7, barrels: 0u64, barrel_len: 0.0, barrel_width: 0.0 }
+        .Reaper => TowerVisual { hull_kind: 5u64, hull_params: 4u64, hull_rot: 0.0, inner_sides: 3u64, spin_rate: 0.0, barrels: 1u64, barrel_len: 18.0, barrel_width: 4.8 }
+        .Tar => TowerVisual { hull_kind: 0u64, hull_params: 4u64, hull_rot: PI * 0.25, inner_sides: 4u64, spin_rate: 0.0, barrels: 1u64, barrel_len: 13.0, barrel_width: 8.0 }
+        .Ricochet => TowerVisual { hull_kind: 0u64, hull_params: 4u64, hull_rot: 0.0, inner_sides: 4u64, spin_rate: 1.4, barrels: 3u64, barrel_len: 15.0, barrel_width: 3.2 }
+        .Piercer => TowerVisual { hull_kind: 0u64, hull_params: 4u64, hull_rot: PI * 0.25, inner_sides: 3u64, spin_rate: 0.0, barrels: 1u64, barrel_len: 25.0, barrel_width: 4.2 }
+        .Ballista => TowerVisual { hull_kind: 10u64, hull_params: 4u64, hull_rot: 0.0, inner_sides: 3u64, spin_rate: 0.0, barrels: 1u64, barrel_len: 22.0, barrel_width: 4.0 }
+        .Overwatch => TowerVisual { hull_kind: 9u64, hull_params: 14u64, hull_rot: PI * 0.25, inner_sides: 6u64, spin_rate: 0.0, barrels: 1u64, barrel_len: 21.0, barrel_width: 4.0 }
+        .Toxin => TowerVisual { hull_kind: 0u64, hull_params: 12u64, hull_rot: 0.0, inner_sides: 8u64, spin_rate: 0.6, barrels: 1u64, barrel_len: 15.0, barrel_width: 5.2 }
+        .Vortex => TowerVisual { hull_kind: 2u64, hull_params: 0u64, hull_rot: 0.0, inner_sides: 6u64, spin_rate: 2.2, barrels: 1u64, barrel_len: 11.0, barrel_width: 5.6 }
+        .Compass => TowerVisual { hull_kind: 2u64, hull_params: 0u64, hull_rot: 0.0, inner_sides: 4u64, spin_rate: 0.0 - 0.8, barrels: 0u64, barrel_len: 0.0, barrel_width: 0.0 }
+        .Aegis => TowerVisual { hull_kind: 0u64, hull_params: 5u64, hull_rot: PI * 0.1, inner_sides: 4u64, spin_rate: 0.0, barrels: 0u64, barrel_len: 0.0, barrel_width: 0.0 }
+        .Hydra => TowerVisual { hull_kind: 0u64, hull_params: 11u64, hull_rot: 0.0, inner_sides: 6u64, spin_rate: 0.7, barrels: 3u64, barrel_len: 18.0, barrel_width: 3.6 }
+        .Dirge => TowerVisual { hull_kind: 0u64, hull_params: 12u64, hull_rot: PI / 12.0, inner_sides: 6u64, spin_rate: 0.4, barrels: 1u64, barrel_len: 15.0, barrel_width: 8.0 }
+        .Hail => TowerVisual { hull_kind: 1u64, hull_params: 7u64, hull_rot: 0.0, inner_sides: 7u64, spin_rate: 0.9, barrels: 3u64, barrel_len: 13.0, barrel_width: 2.8 }
+        .Overdrive => TowerVisual { hull_kind: 1u64, hull_params: 8u64, hull_rot: 0.0 - PI * 0.5, inner_sides: 4u64, spin_rate: 1.4, barrels: 2u64, barrel_len: 21.0, barrel_width: 4.2 }
+        .Echo => TowerVisual { hull_kind: 1u64, hull_params: 9u64, hull_rot: 0.0, inner_sides: 3u64, spin_rate: 0.6, barrels: 2u64, barrel_len: 15.0, barrel_width: 4.6 }
+        .Doom => TowerVisual { hull_kind: 1u64, hull_params: 10u64, hull_rot: 0.0, inner_sides: 5u64, spin_rate: 0.4, barrels: 1u64, barrel_len: 26.0, barrel_width: 5.0 }
+        .Mint => TowerVisual { hull_kind: 6u64, hull_params: 4u64, hull_rot: 0.0, inner_sides: 4u64, spin_rate: 0.0, barrels: 1u64, barrel_len: 11.0, barrel_width: 4.4 }
+        .Scald => TowerVisual { hull_kind: 7u64, hull_params: 4u64, hull_rot: 0.0, inner_sides: 4u64, spin_rate: 0.0, barrels: 2u64, barrel_len: 12.0, barrel_width: 5.0 }
+        .Larcenist => TowerVisual { hull_kind: 0u64, hull_params: 4u64, hull_rot: PI / 8.0, inner_sides: 4u64, spin_rate: 1.0, barrels: 1u64, barrel_len: 17.0, barrel_width: 4.2 }
+        .Cataclysm => TowerVisual { hull_kind: 8u64, hull_params: 4u64, hull_rot: 0.0, inner_sides: 6u64, spin_rate: 1.5, barrels: 3u64, barrel_len: 20.0, barrel_width: 5.4 }
+    }
+}
+
+priv fn push_half_disc(mut out: Vec<ui.engine.TriInst>, cx: f32, cy: f32, r: f32, rot: f32, color: ui.Color) {
+    if r <= 0.0 { return }
+    let segs: u64 = 10u64
+    let step: f32 = PI / segs.to_f32()
+    let start: f32 = rot - PI * 0.5
+    for i in 0u64..segs {
+        let a0: f32 = start + i.to_f32() * step
+        let a1: f32 = start + (i + 1u64).to_f32() * step
+        let (s0, c0) = std.f32.sin_cos(a0)
+        let (s1, c1) = std.f32.sin_cos(a1)
+        push_tri(mut out, cx, cy, cx + c0 * r, cy + s0 * r, cx + c1 * r, cy + s1 * r, color)
+    }
+}
+
+priv fn draw_tower_generic(
+    mut out: Vec<ui.engine.TriInst>,
+    kind: TowerKind,
+    cx: f32,
+    cy: f32,
+    scale: f32,
+    angle: f32,
+    level: u64,
+    recoil: f32,
+    elapsed: f32,
+    alpha: f32,
+    primary: ui.Color,
+    dark: ui.Color,
+    gleam: ui.Color,
+    ink: ui.Color,
+    brass_hi: ui.Color,
+) {
+    let vis = tower_visual(kind)
+    let (sa, ca) = std.f32.sin_cos(angle)
+    let px: f32 = 0.0 - sa
+    let py: f32 = ca
+    let kick: f32 = recoil * 4.0 * scale
+    let spin: f32 = elapsed * vis.spin_rate
+
+    match vis.hull_kind {
+        0u64 => {
+            push_poly_lit(mut out, cx, cy, 15.6 * scale, vis.hull_params, vis.hull_rot, ink, alpha, 0.55, 0.45, 0.0)
+            push_poly_lit(mut out, cx, cy, 13.9 * scale, vis.hull_params, vis.hull_rot, primary, alpha, 0.60, 0.55, 0.25)
+            push_poly_lit(mut out, cx, cy, 9.0 * scale, vis.inner_sides, vis.hull_rot + spin, dark, alpha, 0.55, 0.50, 0.0)
+            if vis.inner_sides >= 5u64 {
+                push_poly_lit(mut out, cx, cy, 3.4 * scale, vis.inner_sides, 0.0 - spin, gleam, alpha, 0.64, 0.45, 0.30)
+            }
+        }
+        1u64 => {
+            push_star_lit(mut out, cx, cy, 16.4 * scale, 9.4 * scale, vis.hull_params, vis.hull_rot + spin, ink, alpha, 0.55, 0.45, 0.0)
+            push_star_lit(mut out, cx, cy, 14.6 * scale, 8.2 * scale, vis.hull_params, vis.hull_rot + spin, primary, alpha, 0.60, 0.55, 0.25)
+            push_star_lit(mut out, cx, cy, 7.2 * scale, 4.0 * scale, vis.inner_sides, 0.0 - spin, dark, alpha, 0.55, 0.50, 0.0)
+        }
+        2u64 => {
+            push_poly_lit(mut out, cx, cy, 15.8 * scale, 20u64, 0.0, ink, alpha, 0.55, 0.45, 0.0)
+            push_ring(mut out, cx, cy, 9.6 * scale, 14.0 * scale, 20u64, 0.0, primary)
+            push_ring(mut out, cx, cy, 11.4 * scale, 13.8 * scale, 20u64, spin, gleam)
+            push_poly_lit(mut out, cx, cy, 8.4 * scale, 18u64, spin, dark, alpha, 0.55, 0.50, 0.0)
+            push_poly_lit(mut out, cx, cy, 6.4 * scale, vis.inner_sides, 0.0 - spin, primary, alpha, 0.60, 0.50, 0.20)
+        }
+        3u64 => {
+            let arm: f32 = 13.2 * scale
+            let th: f32 = 7.0 * scale
+            push_segment(mut out, cx - ca * arm, cy - sa * arm, cx + ca * arm, cy + sa * arm, th + 3.0 * scale, ui.Color.with_alpha(ink, alpha))
+            push_segment(mut out, cx - px * arm, cy - py * arm, cx + px * arm, cy + py * arm, th + 3.0 * scale, ui.Color.with_alpha(ink, alpha))
+            push_segment_lit(mut out, cx - ca * (arm - 1.2 * scale), cy - sa * (arm - 1.2 * scale), cx + ca * (arm - 1.2 * scale), cy + sa * (arm - 1.2 * scale), th, primary, alpha)
+            push_segment_lit(mut out, cx - px * (arm - 1.2 * scale), cy - py * (arm - 1.2 * scale), cx + px * (arm - 1.2 * scale), cy + py * (arm - 1.2 * scale), th, primary, alpha)
+            push_poly_lit(mut out, cx, cy, 6.0 * scale, 4u64, PI * 0.25, ink, alpha, 0.55, 0.45, 0.0)
+            push_poly_lit(mut out, cx, cy, 4.7 * scale, 4u64, PI * 0.25, dark, alpha, 0.55, 0.50, 0.0)
+        }
+        4u64 => {
+            let tipx: f32 = cx + ca * 13.0 * scale
+            let tipy: f32 = cy + sa * 13.0 * scale
+            let backx: f32 = cx - ca * 8.5 * scale
+            let backy: f32 = cy - sa * 8.5 * scale
+            let lx: f32 = backx + px * 10.5 * scale
+            let ly: f32 = backy + py * 10.5 * scale
+            let rx: f32 = backx - px * 10.5 * scale
+            let ry: f32 = backy - py * 10.5 * scale
+            push_segment(mut out, lx, ly, tipx, tipy, 8.6 * scale, ui.Color.with_alpha(ink, alpha))
+            push_segment(mut out, rx, ry, tipx, tipy, 8.6 * scale, ui.Color.with_alpha(ink, alpha))
+            push_segment_lit(mut out, lx, ly, tipx, tipy, 5.8 * scale, primary, alpha)
+            push_segment_lit(mut out, rx, ry, tipx, tipy, 5.8 * scale, primary, alpha)
+            push_poly_lit(mut out, cx - ca * 4.0 * scale, cy - sa * 4.0 * scale, 5.4 * scale, 3u64, angle + PI, dark, alpha, 0.55, 0.50, 0.0)
+        }
+        5u64 => {
+            push_poly_lit(mut out, cx, cy, 15.8 * scale, 18u64, 0.0, ink, alpha, 0.55, 0.45, 0.0)
+            push_poly_lit(mut out, cx, cy, 14.1 * scale, 18u64, 0.0, primary, alpha, 0.60, 0.55, 0.25)
+            push_poly_lit(mut out, cx + ca * 5.0 * scale, cy + sa * 5.0 * scale, 11.4 * scale, 18u64, 0.0, dark, alpha, 0.55, 0.50, 0.0)
+            push_poly_lit(mut out, cx - ca * 5.5 * scale, cy - sa * 5.5 * scale, 3.2 * scale, 4u64, 0.0, gleam, alpha, 0.64, 0.45, 0.30)
+        }
+        6u64 => {
+            for i in 0u64..4u64 {
+                let sign: f32 = if i % 2u64 == 0u64 { 5.4 } else { 0.0 - 5.4 }
+                let ox: f32 = if i < 2u64 { ca * sign * scale } else { px * sign * scale }
+                let oy: f32 = if i < 2u64 { sa * sign * scale } else { py * sign * scale }
+                push_poly_lit(mut out, cx + ox, cy + oy, 8.8 * scale, 14u64, 0.0, ink, alpha, 0.55, 0.45, 0.0)
+            }
+            for i in 0u64..4u64 {
+                let sign: f32 = if i % 2u64 == 0u64 { 5.4 } else { 0.0 - 5.4 }
+                let ox: f32 = if i < 2u64 { ca * sign * scale } else { px * sign * scale }
+                let oy: f32 = if i < 2u64 { sa * sign * scale } else { py * sign * scale }
+                push_poly_lit(mut out, cx + ox, cy + oy, 7.4 * scale, 14u64, 0.0, primary, alpha, 0.60, 0.55, 0.25)
+            }
+            push_poly_lit(mut out, cx, cy, 6.4 * scale, 6u64, spin, dark, alpha, 0.55, 0.50, 0.0)
+        }
+        7u64 => {
+            push_half_disc(mut out, cx, cy, 15.8 * scale, angle, ui.Color.with_alpha(ink, alpha))
+            push_half_disc(mut out, cx, cy, 14.2 * scale, angle, primary)
+            push_half_disc(mut out, cx, cy, 7.6 * scale, angle, dark)
+            push_poly_lit(mut out, cx, cy, 3.6 * scale, 4u64, spin, gleam, alpha, 0.64, 0.45, 0.30)
+        }
+        8u64 => {
+            let base_x: f32 = cx - ca * 6.0 * scale
+            let base_y: f32 = cy - sa * 6.0 * scale
+            push_segment(mut out, base_x + px * 10.5 * scale, base_y + py * 10.5 * scale, base_x - px * 10.5 * scale, base_y - py * 10.5 * scale, 8.2 * scale, ui.Color.with_alpha(ink, alpha))
+            push_segment_lit(mut out, base_x + px * 9.4 * scale, base_y + py * 9.4 * scale, base_x - px * 9.4 * scale, base_y - py * 9.4 * scale, 5.4 * scale, primary, alpha)
+            let k: u64 = 0u64
+            while k < 3u64 {
+                let off: f32 = (k.to_f32() - 1.0) * 8.2 * scale
+                let sx0: f32 = base_x + px * off
+                let sy0: f32 = base_y + py * off
+                let tip_len: f32 = if k == 1u64 { 15.0 } else { 10.0 }
+                let tip_off: f32 = (k.to_f32() - 1.0) * 3.0 * scale
+                let tx: f32 = base_x + ca * tip_len * scale + px * tip_off
+                let ty: f32 = base_y + sa * tip_len * scale + py * tip_off
+                push_segment(mut out, sx0, sy0, tx, ty, 6.4 * scale, ui.Color.with_alpha(ink, alpha))
+                push_segment_lit(mut out, sx0, sy0, tx, ty, 3.6 * scale, if k == 1u64 { gleam } else { primary }, alpha)
+                k += 1u64
+            }
+        }
+        9u64 => {
+            push_poly_lit(mut out, cx, cy, 15.8 * scale, vis.hull_params, vis.hull_rot + spin * 0.4, ink, alpha, 0.55, 0.45, 0.0)
+            push_poly_lit(mut out, cx, cy, 14.0 * scale, vis.hull_params, vis.hull_rot + spin * 0.4, primary, alpha, 0.60, 0.55, 0.25)
+            push_poly_lit(mut out, cx, cy, 8.8 * scale, vis.inner_sides, 0.0 - spin, dark, alpha, 0.55, 0.50, 0.0)
+            push_poly_lit(mut out, cx, cy, 4.2 * scale, vis.inner_sides, spin, gleam, alpha, 0.64, 0.45, 0.30)
+        }
+        10u64 => {
+            push_segment(mut out, cx - ca * 11.0 * scale, cy - sa * 11.0 * scale, cx + ca * 7.0 * scale, cy + sa * 7.0 * scale, 8.0 * scale, ui.Color.with_alpha(ink, alpha))
+            push_segment_lit(mut out, cx - ca * 10.0 * scale, cy - sa * 10.0 * scale, cx + ca * 6.0 * scale, cy + sa * 6.0 * scale, 5.2 * scale, primary, alpha)
+            push_poly_lit(mut out, cx + ca * 8.0 * scale, cy + sa * 8.0 * scale, 10.6 * scale, 3u64, angle, ink, alpha, 0.55, 0.45, 0.0)
+            push_poly_lit(mut out, cx + ca * 8.0 * scale, cy + sa * 8.0 * scale, 8.6 * scale, 3u64, angle, gleam, alpha, 0.63, 0.50, 0.30)
+        }
+        _ => {}
+    }
+
+    if vis.barrels == 0u64 {
+        // Support tower: four orbiting brass signal nodes instead of a barrel.
+        for i in 0u64..4u64 {
+            let a: f32 = elapsed * 0.8 + i.to_f32() * TAU / 4.0
+            let (sn, cs) = std.f32.sin_cos(a)
+            let nx: f32 = cx + cs * 11.6 * scale
+            let ny: f32 = cy + sn * 11.6 * scale
+            push_poly_lit(mut out, nx, ny, 3.8 * scale, 4u64, a, ink, alpha, 0.55, 0.45, 0.0)
+            push_poly_lit(mut out, nx, ny, 2.5 * scale, 4u64, a, brass_hi, alpha, 0.64, 0.50, 0.35)
+        }
+    } else {
+        let n: u64 = vis.barrels
+        let spacing: f32 = if n >= 4u64 { 3.3 } else if n == 3u64 { 4.1 } else if n == 2u64 { 5.0 } else { 0.0 }
+        let j: u64 = 0u64
+        while j < n && j < 4u64 {
+            let off: f32 = (j.to_f32() - (n - 1u64).to_f32() * 0.5) * spacing * scale
+            let extra: f32 = if n >= 3u64 && j == n / 2u64 { 1.0 } else { 0.0 }
+            let bx0: f32 = cx + px * off - ca * (2.2 * scale - kick)
+            let by0: f32 = cy + py * off - sa * (2.2 * scale - kick)
+            let bx1: f32 = cx + px * off + ca * ((2.2 + vis.barrel_len + extra) * scale - kick)
+            let by1: f32 = cy + py * off + sa * ((2.2 + vis.barrel_len + extra) * scale - kick)
+            push_segment(mut out, bx0, by0, bx1, by1, (vis.barrel_width + 2.2) * scale, ui.Color.with_alpha(ink, alpha))
+            push_segment_lit(mut out, bx0, by0, bx1, by1, vis.barrel_width * scale, primary, alpha)
+            push_segment_lit(
+                mut out,
+                bx0 + ca * 2.4 * scale,
+                by0 + sa * 2.4 * scale,
+                bx1 - ca * 1.8 * scale,
+                by1 - sa * 1.8 * scale,
+                vis.barrel_width * 0.36 * scale,
+                gleam,
+                alpha,
+            )
+            j += 1u64
+        }
+    }
+
+    push_poly_lit(mut out, cx, cy, 7.0 * scale, 8u64, 0.0, ink, alpha, 0.55, 0.45, 0.0)
+    push_poly_lit(mut out, cx, cy, 5.6 * scale, 8u64, 0.0, primary, alpha, 0.60, 0.50, 0.25)
+    push_poly_lit(mut out, cx, cy, 2.9 * scale, 8u64, 0.0, brass_hi, alpha, 0.64, 0.50, 0.40)
+}
+
 /// Draws a tower's machined brass-and-enamel tabletop silhouette at `(cx, cy)`:
 /// key-lit bezel with engraved ticks, soft cast shadow, lit chassis and barrel.
 pub fn draw_tower_shape(
@@ -458,6 +699,25 @@ pub fn draw_tower_shape(
             push_poly_lit(mut out, cx, cy, 4.8 * scale, 4u64, 0.0, ink, alpha, 0.55, 0.45, 0.0)
             push_poly_lit(mut out, cx, cy, 3.6 * scale, 4u64, 0.0, ui.Color.from_rgb(0xf2ead8u32, 1.0), alpha, 0.65, 0.45, 0.30)
         }
+        _ => {
+            draw_tower_generic(
+                mut out,
+                kind,
+                cx,
+                cy,
+                scale,
+                angle,
+                level,
+                recoil,
+                elapsed,
+                alpha,
+                primary,
+                dark,
+                gleam,
+                ink,
+                brass_hi,
+            )
+        }
     }
 
     // Engraved brass tier gems along the bottom bevel of the mounting plinth.
@@ -482,7 +742,7 @@ pub fn draw_tower_shape(
 
 /// Draws an enemy lacquer token at `(cx, cy)`: key-lit body, ink outline,
 /// soft trench shadow, frost crystals when slowed, hot rim gleam on hit flash.
-pub fn draw_enemy_shape(
+priv fn draw_enemy_shape(
     mut out: Vec<ui.engine.TriInst>,
     kind: EnemyKind,
     cx: f32,
@@ -492,6 +752,7 @@ pub fn draw_enemy_shape(
     spin: f32,
     hit_flash: f32,
     slowed: bool,
+    burning: bool,
 ) {
     let base = enemy_color(kind)
     let inner = enemy_inner_color(kind)
@@ -508,6 +769,18 @@ pub fn draw_enemy_shape(
     // Soft cast shadow onto the carved basalt roadbed.
     if radius >= 9.0 {
         push_soft_shadow(mut out, cx + 2.4, cy + 3.4, radius + 3.0, (radius + 3.0) * 0.55, 0.32)
+    }
+
+    // Ember halo and orbiting cinders for burning enemies.
+    if burning {
+        push_glow(mut out, cx, cy, radius + 5.5, 0xff9a45u32, 0.24)
+        for i in 0u64..3u64 {
+            let a: f32 = spin * 0.8 + i.to_f32() * TAU / 3.0
+            let (sa, ca) = std.f32.sin_cos(a)
+            let ex: f32 = cx + ca * (radius + 2.0)
+            let ey: f32 = cy + sa * (radius + 2.0) - 2.0
+            push_poly(mut out, ex, ey, 2.0, 4u64, a, ui.Color.from_rgb(0xffb347u32, 0.75))
+        }
     }
 
     // Glacial verdigris frost collar + crystalline spikes around slowed enemies.
@@ -658,7 +931,7 @@ pub fn build_board_tris(g: Game) -> Vec<ui.engine.TriInst> {
     // 2. Selected tower soft range wash & crisp architectural selection corner brackets
     if selected_tower_copy(g) is .Some(st) {
         let sc = cell_center(st.col, st.row)
-        let r = tower_effective_range(st.kind, st.level)
+        let r = tower_combat_range(g, st)
         push_glow(mut out, sc.x, sc.y, r, tower_rgb(st.kind), 0.07)
         let sx: f32 = st.col.to_f32() * TILE_PT
         let sy: f32 = st.row.to_f32() * TILE_PT
@@ -734,7 +1007,8 @@ pub fn build_board_tris(g: Game) -> Vec<ui.engine.TriInst> {
             e.angle,
             e.spin,
             e.hit_flash,
-            e.slow_timer > 0.0,
+            e.slow_timer > 0.0 || e.stun_timer > 0.0,
+            e.burn_timer > 0.0,
         )
         if e.hp < e.max_hp || e.kind is .StarBoss {
             let bar_w: f32 = if e.kind is .StarBoss { 44.0 } else { 28.0 }
@@ -771,26 +1045,46 @@ pub fn build_board_tris(g: Game) -> Vec<ui.engine.TriInst> {
         if !p.alive { continue }
         let col = tower_color(p.kind)
         let gleam = tower_gleam_color(p.kind)
+        let pvis = tower_visual(p.kind)
+        let pspec = tower_spec(p.kind)
         let ang: f32 = std.f32.atan2(p.target_y - p.y, p.target_x - p.x)
-        match p.kind {
-            .Dart => {
-                push_segment(mut out, p.prev_x, p.prev_y, p.x, p.y, 2.8, ui.Color.with_alpha(col, 0.65))
-                push_poly(mut out, p.x, p.y, 6.2, 3u64, ang, ink)
-                push_poly_lit(mut out, p.x, p.y, 4.5, 3u64, ang, gleam, 1.0, 0.62, 0.50, 0.35)
-            }
-            .Cannon => {
-                push_soft_shadow(mut out, p.x + 1.8, p.y + 2.4, 7.0, 4.0, 0.30)
-                push_poly(mut out, p.x, p.y, 6.8, 8u64, 0.0, ink)
-                push_poly_lit(mut out, p.x, p.y, 5.4, 8u64, 0.0, col, 1.0, 0.60, 0.55, 0.35)
-                push_poly_lit(mut out, p.x - 1.0, p.y - 1.0, 2.4, 8u64, 0.0, gleam, 1.0, 0.65, 0.45, 0.30)
-            }
-            .Frost => {
-                push_poly(mut out, p.x, p.y, 6.4, 6u64, g.elapsed * 5.0, ink)
-                push_poly_lit(mut out, p.x, p.y, 5.0, 6u64, g.elapsed * 5.0, col, 1.0, 0.60, 0.55, 0.35)
-                push_poly_lit(mut out, p.x, p.y, 2.4, 6u64, 0.0, gleam, 1.0, 0.65, 0.45, 0.30)
-            }
-            .Sniper => {}
+        let p_sides: u64 = if p.kind is .Dart {
+            3u64
+        } else if p.kind is .Cannon {
+            8u64
+        } else if p.kind is .Frost {
+            6u64
+        } else if pvis.hull_params >= 3u64 && pvis.hull_params <= 8u64 && pvis.hull_kind == 0u64 {
+            pvis.hull_params
+        } else {
+            4u64
         }
+        let p_rad: f32 = if p.splash_radius > 60.0 {
+            6.6
+        } else if p.splash_radius > 0.0 {
+            5.3
+        } else if pspec.attack is .Projectile && pspec.shots >= 3u64 {
+            4.4
+        } else {
+            5.2
+        }
+        push_segment(mut out, p.prev_x, p.prev_y, p.x, p.y, 2.6, ui.Color.with_alpha(col, 0.58))
+        if p.splash_radius > 0.0 {
+            push_soft_shadow(mut out, p.x + 1.6, p.y + 2.2, p_rad + 1.4, (p_rad + 1.4) * 0.55, 0.26)
+        }
+        if pspec.burn_dps > 0.0 {
+            push_glow(mut out, p.x, p.y, p_rad * 2.5, 0xff9f45u32, 0.34)
+        }
+        let p_rot: f32 = if p.kind is .Cannon {
+            0.0
+        } else if p.kind is .Frost {
+            g.elapsed * 5.0
+        } else {
+            ang
+        }
+        push_poly(mut out, p.x, p.y, p_rad + 1.4, p_sides, p_rot, ink)
+        push_poly_lit(mut out, p.x, p.y, p_rad, p_sides, p_rot, if p.kind is .Dart { gleam } else { col }, 1.0, 0.62, 0.52, 0.35)
+        push_poly_lit(mut out, p.x - 0.8, p.y - 0.8, p_rad * 0.46, p_sides, p_rot, gleam, 1.0, 0.66, 0.45, 0.30)
     }
 
     // 9. Instant Sniper rail beams: tapered glow + hot core + impact flare
@@ -860,7 +1154,7 @@ pub fn paint_board_strokes(g: Game, mut c: ui.canvas.Ctx) {
     // Surveyor dashed range circle + 4 cardinal ticks around the selected tower
     if selected_tower_copy(g) is .Some(st) {
         let center = cell_center(st.col, st.row)
-        let r = tower_effective_range(st.kind, st.level)
+        let r = tower_combat_range(g, st)
         let ink = ui.Color.with_alpha(tower_dark_color(st.kind), 0.78)
         let ring_st = ui.canvas.StrokeStyle {
             width: 1.6
@@ -935,6 +1229,6 @@ pub fn build_tower_icon_tris(kind: TowerKind, elapsed: f32) -> Vec<ui.engine.Tri
 pub fn build_enemy_icon_tris(kind: EnemyKind) -> Vec<ui.engine.TriInst> {
     let out: Vec<ui.engine.TriInst> = []
     let r: f32 = if kind is .StarBoss { 7.0 } else { 6.0 }
-    draw_enemy_shape(mut out, kind, 9.0, 9.0, r, 0.0, 0.2, 0.0, false)
+    draw_enemy_shape(mut out, kind, 9.0, 9.0, r, 0.0, 0.2, 0.0, false, false)
     out
 }
