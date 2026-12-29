@@ -221,11 +221,47 @@ pub fn tower_name(kind: TowerKind) -> str {
 
 pub fn tower_short_desc(kind: TowerKind) -> str {
     match kind {
-        .Dart => "Fast kinetic shards"
-        .Cannon => "Heavy splash mortar"
-        .Frost => "Chilling pulse slow"
-        .Sniper => "Long-range rail beam"
+        .Dart => "RAPID SHARDS · RNG 145"
+        .Cannon => "SPLASH MORTAR · AOE 68"
+        .Frost => "CRYO PULSE · SLOW 48%"
+        .Sniper => "RAIL LANCE · RNG 265"
     }
+}
+
+pub fn roman_level(level: u64) -> str {
+    match level {
+        1u64 => "I"
+        2u64 => "II"
+        _ => "III"
+    }
+}
+
+pub fn col_letter(col: u64) -> str {
+    match col {
+        0u64 => "A"
+        1u64 => "B"
+        2u64 => "C"
+        3u64 => "D"
+        4u64 => "E"
+        5u64 => "F"
+        6u64 => "G"
+        7u64 => "H"
+        8u64 => "I"
+        9u64 => "J"
+        10u64 => "K"
+        11u64 => "L"
+        12u64 => "M"
+        13u64 => "N"
+        14u64 => "O"
+        _ => "P"
+    }
+}
+
+/// Formats a grid cell as a surveyor coordinate stamp, e.g. `F·04`.
+pub fn sector_code(col: u64, row: u64) -> str {
+    let r = row + 1u64
+    let r_txt = if r < 10u64 { "0${r}" } else { "${r}" }
+    "${col_letter(col)}·${r_txt}"
 }
 
 pub fn tower_hotkey_label(kind: TowerKind) -> str {
@@ -477,6 +513,7 @@ pub enum Phase {
 
 /// Full mutable game state (borrowed cleanly by `draw` and mutated by `on`/`step_sim`).
 pub struct Game {
+    pub art: ArtAtlas
     pub phase: Phase
     pub wave: u64
     pub gold: u64

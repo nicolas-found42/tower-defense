@@ -63,7 +63,9 @@ priv fn run_headless_demo(out_dir: str) -> u8 needs { ui.WindowHost, std.sys.Fs,
     defer sh.close()
 
     let w = ui.Scene.open<Msg>(512u64, WINDOW_W, WINDOW_H)
+    let atlas = load_art_atlas(mut sh)
     let g = new_game()
+    g.art = atlas
 
     // 1. Opening clean board + hover placement preview
     g.hover_cell = .Some(Cell { col: 5u64, row: 3u64 })
@@ -93,7 +95,7 @@ priv fn run_headless_demo(out_dir: str) -> u8 needs { ui.WindowHost, std.sys.Fs,
         return 4u8
     }
 
-    // 3. Select & upgrade Square Cannon to Lv.2 so Inspector + Range Ring + Level Pips + Kills show clearly
+    // 3. Select & upgrade Square Cannon to Tier II so Field Dossier + Range Compass + Tier Gems show clearly
     if find_tower_index_at(g, 3u64, 3u64) is .Some(idx) {
         g.selected_tower = .Some(g.towers[idx].id)
         let _ = upgrade_selected_tower(mut g)
@@ -109,6 +111,7 @@ priv fn run_headless_demo(out_dir: str) -> u8 needs { ui.WindowHost, std.sys.Fs,
 
     // 4. Boss Wave 5 showcase with upgraded defense line & Star Boss engaged in kill zone
     let g_boss = new_game()
+    g_boss.art = atlas
     g_boss.gold = 950u64
     let _ = place_tower(mut g_boss, 5u64, 2u64, .Dart)
     let _ = upgrade_selected_tower(mut g_boss)
@@ -140,8 +143,9 @@ priv fn run_headless_demo(out_dir: str) -> u8 needs { ui.WindowHost, std.sys.Fs,
         return 4u8
     }
 
-    // 5. Victory overlay showcase (place fortress BEFORE marking Victory!)
+    // 5. Victory commemorative plaque showcase
     let g_win = new_game()
+    g_win.art = atlas
     g_win.gold = 900u64
     let _ = place_tower(mut g_win, 5u64, 2u64, .Dart)
     let _ = upgrade_selected_tower(mut g_win)
@@ -182,6 +186,7 @@ priv fn run_headless_video(out_dir: str) -> u8 needs { ui.WindowHost, std.sys.Fs
 
     let w = ui.Scene.open<Msg>(512u64, WINDOW_W, WINDOW_H)
     let g = new_game()
+    g.art = load_art_atlas(mut sh)
     g.gold = 520u64
 
     // 300 frames at 30 FPS = 10 seconds of scripted tower building, upgrades, and active combat!
@@ -234,17 +239,18 @@ priv fn run_headless_video(out_dir: str) -> u8 needs { ui.WindowHost, std.sys.Fs
     0u8
 }
 
-priv fn run_live_window(max_frames: Option<u64>) -> u8 needs { ui.WindowHost } {
+priv fn run_live_window(max_frames: Option<u64>) -> u8 needs { ui.WindowHost, std.sys.Fs, std.sys.Stdio } {
     let sh = ui.Window.open(
         WINDOW_W,
         WINDOW_H,
-        "Shape Bastion — Blood Tower Defense",
+        "Shape Bastion — Cartographic Tower Defense",
         ui.tokens.Theme.Dark,
         ui.SurfaceMode.Standard { min_w_pt: WINDOW_W, min_h_pt: WINDOW_H },
     )
     if !sh.is_open() { return 2u8 }
     let w = ui.Scene.open<Msg>(512u64, WINDOW_W, WINDOW_H)
     let g = new_game()
+    g.art = load_art_atlas(mut sh)
 
     if max_frames is .Some(limit) {
         let ev: buf<ui.engine.HostEvent> = std.buf.filled<ui.engine.HostEvent>(

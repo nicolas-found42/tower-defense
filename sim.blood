@@ -5,6 +5,7 @@ namespace tower_defense
 
 pub fn new_game() -> Game {
     Game {
+        art: ArtAtlas.none()
         phase: .Ready
         wave: 0u64
         gold: START_GOLD
@@ -21,7 +22,7 @@ pub fn new_game() -> Game {
         auto_wave_timer: 0.0
         elapsed: 0.0
         damage_flash: 0.0
-        banner: "Click any dark tile to build a tower, then press Space or Start Wave."
+        banner: "Select an armament plate and click a survey sector to fortify."
         next_id: 1u64
         spawn_timer: 0.0
         spawn_cursor: 0u64
@@ -127,7 +128,7 @@ pub fn place_tower(mut g: Game, col: u64, row: u64, kind: TowerKind) -> Option<u
         kills: 0u64
     })
     g.selected_tower = .Some(id)
-    g.banner = "Built ${tower_name(kind)} at (${col + 1u64}, ${row + 1u64})."
+    g.banner = "Deployed ${tower_name(kind)} at sector ${sector_code(col, row)}."
     .Some(id)
 }
 
@@ -137,7 +138,7 @@ pub fn click_board(mut g: Game, col: u64, row: u64) {
     if find_tower_index_at(g, col, row) is .Some(idx) {
         let t = g.towers[idx]
         g.selected_tower = .Some(t.id)
-        g.banner = "Selected ${tower_name(t.kind)} Lv.${t.level} — U to upgrade, S to sell."
+        g.banner = "${tower_name(t.kind)} · Tier ${roman_level(t.level)} (${sector_code(col, row)}) — U upgrade, S salvage."
         return
     }
     let _ = place_tower(mut g, col, row, g.selected_build)
@@ -173,7 +174,7 @@ pub fn upgrade_selected_tower(mut g: Game) -> bool {
         ttl: 0.35
         kind: t.kind
     })
-    g.banner = "Upgraded ${tower_name(t.kind)} to Lv.${next_lv}!"
+    g.banner = "Upgraded ${tower_name(t.kind)} to Tier ${roman_level(next_lv)}."
     true
 }
 
@@ -192,7 +193,7 @@ pub fn sell_selected_tower(mut g: Game) -> bool {
     }
     g.towers = move kept
     g.selected_tower = .None
-    g.banner = "Sold ${tower_name(t.kind)} for +${refund}g."
+    g.banner = "Salvaged ${tower_name(t.kind)} for +${refund}g."
     true
 }
 

@@ -1,0 +1,124 @@
+/// Asset atlas and custom typography loader for Shape Bastion.
+/// Loads textures crafted via Storytold's Craft CLI suite (`assets/*.jpg`, `assets/*.png`)
+/// and Storytold OFL `craft-fonts` (`assets/fonts/*.ttf`) onto the native GPU window.
+namespace tower_defense
+
+pub const FACE_SERIF: u8 = 16u8
+pub const FACE_SANS: u8 = 17u8
+pub const FACE_MONO_CRAFT: u8 = 18u8
+
+/// Uploaded GPU texture handles and registered font face slots (56 bytes, `Copy`).
+@derive(Copy)
+pub struct ArtAtlas {
+    pub board_plate: ui.ImageId
+    pub desk_bg: ui.ImageId
+    pub plaque_frame: ui.ImageId
+    pub emblem_crest: ui.ImageId
+    pub tower_dart: ui.ImageId
+    pub tower_cannon: ui.ImageId
+    pub tower_frost: ui.ImageId
+    pub tower_sniper: ui.ImageId
+    pub enemy_circle: ui.ImageId
+    pub enemy_square: ui.ImageId
+    pub enemy_triangle: ui.ImageId
+    pub enemy_pentagon: ui.ImageId
+    pub enemy_boss: ui.ImageId
+    pub serif_face: u8
+    pub sans_face: u8
+    pub mono_face: u8
+}
+
+pub fn ArtAtlas.none() -> ArtAtlas {
+    let none = ui.ImageId.none()
+    ArtAtlas {
+        board_plate: none
+        desk_bg: none
+        plaque_frame: none
+        emblem_crest: none
+        tower_dart: none
+        tower_cannon: none
+        tower_frost: none
+        tower_sniper: none
+        enemy_circle: none
+        enemy_square: none
+        enemy_triangle: none
+        enemy_pentagon: none
+        enemy_boss: none
+        serif_face: ui.FACE_BOLD
+        sans_face: ui.FACE_REGULAR
+        mono_face: ui.FACE_TABULAR_MONO
+    }
+}
+
+pub fn ArtAtlas.tower_icon(a: ArtAtlas, kind: TowerKind) -> ui.ImageId {
+    match kind {
+        .Dart => a.tower_dart
+        .Cannon => a.tower_cannon
+        .Frost => a.tower_frost
+        .Sniper => a.tower_sniper
+    }
+}
+
+pub fn ArtAtlas.enemy_icon(a: ArtAtlas, kind: EnemyKind) -> ui.ImageId {
+    match kind {
+        .Circle => a.enemy_circle
+        .Square => a.enemy_square
+        .Triangle => a.enemy_triangle
+        .Pentagon => a.enemy_pentagon
+        .StarBoss => a.enemy_boss
+    }
+}
+
+priv fn try_upload_asset(mut sh: ui.Window, path: str) -> ui.ImageId needs { ui.WindowHost, std.sys.Fs, std.sys.Stdio } {
+    try {
+        let bytes = std.sys.Fs.read(path)?
+        let img = image.decode(bytes.view_of(), image.Caps.default())?
+        sh.upload_image(img.pixels.view_of(), img.w.to_u64(), img.h.to_u64())
+    } catch {
+        std.sys.IoError { .. } => {
+            std.sys.Stdio.eprintln("shape-bastion: optional asset not found: ${path}")
+            ui.ImageId.none()
+        }
+        image.Error.Malformed | image.Error.Unsupported | image.Error.PixelLimit { .. } => {
+            std.sys.Stdio.eprintln("shape-bastion: could not decode asset: ${path}")
+            ui.ImageId.none()
+        }
+    }
+}
+
+priv fn register_face(mut sh: ui.Window, slot: u8, ttf_path: str, fallback_family: str, weight: u8, default_slot: u8) -> u8 needs { ui.WindowHost } {
+    if sh.font(slot, ttf_path, weight) {
+        return slot
+    }
+    if sh.font(slot, fallback_family, weight) {
+        return slot
+    }
+    default_slot
+}
+
+/// Uploads all crafted textures and registers Storytold `craft-fonts` onto `sh`.
+/// Falls back cleanly to procedural rendering and system editorial fonts if run outside the repo root.
+pub fn load_art_atlas(mut sh: ui.Window) -> ArtAtlas needs { ui.WindowHost, std.sys.Fs, std.sys.Stdio } {
+    let serif = register_face(mut sh, FACE_SERIF, "assets/fonts/SourceSerif4-Bold.ttf", "Georgia", 3u8, ui.FACE_BOLD)
+    let sans = register_face(mut sh, FACE_SANS, "assets/fonts/Figtree-SemiBold.ttf", "Avenir Next", 2u8, ui.FACE_MEDIUM)
+    let mono = register_face(mut sh, FACE_MONO_CRAFT, "assets/fonts/LiberationMono-Bold.ttf", "Menlo", 3u8, ui.FACE_TABULAR_MONO)
+
+    ArtAtlas {
+        board_plate: try_upload_asset(mut sh, "assets/board_plate.jpg")
+        desk_bg: try_upload_asset(mut sh, "assets/desk_bg.jpg")
+        plaque_frame: try_upload_asset(mut sh, "assets/plaque_frame.jpg")
+        emblem_crest: try_upload_asset(mut sh, "assets/emblem_crest.png")
+        tower_dart: try_upload_asset(mut sh, "assets/tower_dart.png")
+        tower_cannon: try_upload_asset(mut sh, "assets/tower_cannon.png")
+        tower_frost: try_upload_asset(mut sh, "assets/tower_frost.png")
+        tower_sniper: try_upload_asset(mut sh, "assets/tower_sniper.png")
+        enemy_circle: try_upload_asset(mut sh, "assets/enemy_circle.png")
+        enemy_square: try_upload_asset(mut sh, "assets/enemy_square.png")
+        enemy_triangle: try_upload_asset(mut sh, "assets/enemy_triangle.png")
+        enemy_pentagon: try_upload_asset(mut sh, "assets/enemy_pentagon.png")
+        enemy_boss: try_upload_asset(mut sh, "assets/enemy_boss.png")
+        serif_face: serif
+        sans_face: sans
+        mono_face: mono
+    }
+}

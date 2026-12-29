@@ -181,13 +181,13 @@ test "headless ui scene handles clicks, hotkeys, placement, and passes layout li
     assert g.selected_build == .Cannon
 
     // Click Start Wave button in top bar.
-    let start_id = ui.key("root").child("topbar").child("controls").child("start_wave")
+    let start_id = ui.key("desk_root").child("root").child("topbar").child("controls").child("start_wave")
     w.input_with(mut g, .Activate { id: start_id }, draw_game, on_game)
     assert g.phase is .InWave
     assert g.wave == 1u64
 
     // Step a few ticks and click inside the playfield to place a Cannon at buildable cell (5, 3).
-    let .Some(board_r) = w.rect_of(ui.key("root").child("main").child("left").child("board")) else {
+    let .Some(board_r) = w.rect_of(ui.key("desk_root").child("root").child("main").child("left").child("board")) else {
         assert false
         return
     }
@@ -207,4 +207,21 @@ test "headless ui scene handles clicks, hotkeys, placement, and passes layout li
     for f in findings {
         assert !(f.rule is ui.LayoutRule.CanvasOverflow)
     }
+}
+
+test "surveyor coordinate codes, roman tiers, and reset preserves loaded art atlas" {
+    assert sector_code(0u64, 0u64) == "A·01"
+    assert sector_code(5u64, 3u64) == "F·04"
+    assert sector_code(15u64, 9u64) == "P·10"
+    assert roman_level(1u64) == "I"
+    assert roman_level(2u64) == "II"
+    assert roman_level(3u64) == "III"
+
+    let g = new_game()
+    g.art = ArtAtlas { serif_face: FACE_SERIF, sans_face: FACE_SANS, mono_face: FACE_MONO_CRAFT, ..ArtAtlas.none() }
+    let _ = place_tower(mut g, 5u64, 3u64, .Dart)
+    reset_game(mut g)
+    assert g.towers.len() == 0u64
+    assert g.art.serif_face == FACE_SERIF
+    assert g.art.mono_face == FACE_MONO_CRAFT
 }
