@@ -1,55 +1,57 @@
-/// Pure-Blood 2D vector geometry renderer harmonized to the Cartographer's War-Table palette:
-/// mineral enamel pigments, brass octagonal mounting plinths, cast ink drop shadows,
-/// surveyor draftsman hover brackets, and anti-aliased `ui.canvas` range compass arcs.
+/// Pure-Blood 2D vector geometry renderer for the Cartographer's War-Table.
+///
+/// Everything dynamic is drawn with per-vertex-color triangles (`ui.engine.tri_inst`)
+/// under one fixed key light from the upper-left: rim vertices are Lambert-shaded
+/// against the light direction with a tight specular lobe, so brass, enamel and
+/// lacquer read as lit physical objects instead of flat vector fills. Shadows are
+/// soft radial-falloff fans (dark center, transparent rim), never hard offset
+/// polygons. Beams taper and fade along their length; impacts throw flares, sparks
+/// and smoke; explosions leave persistent scorch, frost and ink decals.
 namespace tower_defense
 
-/// Atelier mineral-enamel palette for tower archetypes.
+/// Key light direction (upper-left), normalized.
+pub const LIGHT_X: f32 = -0.5524
+pub const LIGHT_Y: f32 = -0.8336
+
+/// Atelier mineral-enamel palette for tower archetypes (from model.blood pigments).
 pub fn tower_color(kind: TowerKind) -> ui.Color {
-    match kind {
-        .Dart => ui.Color.from_rgb(0x2b6a94u32, 1.0)
-        .Cannon => ui.Color.from_rgb(0xc77d20u32, 1.0)
-        .Frost => ui.Color.from_rgb(0x267f74u32, 1.0)
-        .Sniper => ui.Color.from_rgb(0xbe3b2bu32, 1.0)
-    }
+    ui.Color.from_rgb(tower_rgb(kind), 1.0)
 }
 
 pub fn tower_dark_color(kind: TowerKind) -> ui.Color {
-    match kind {
-        .Dart => ui.Color.from_rgb(0x163850u32, 1.0)
-        .Cannon => ui.Color.from_rgb(0x6e410cu32, 1.0)
-        .Frost => ui.Color.from_rgb(0x134740u32, 1.0)
-        .Sniper => ui.Color.from_rgb(0x631a12u32, 1.0)
-    }
+    ui.Color.from_rgb(tower_dark_rgb(kind), 1.0)
 }
 
 pub fn tower_gleam_color(kind: TowerKind) -> ui.Color {
-    match kind {
-        .Dart => ui.Color.from_rgb(0xd9ebf7u32, 1.0)
-        .Cannon => ui.Color.from_rgb(0xfce6b8u32, 1.0)
-        .Frost => ui.Color.from_rgb(0xd7f5efu32, 1.0)
-        .Sniper => ui.Color.from_rgb(0xfad6cfu32, 1.0)
-    }
+    ui.Color.from_rgb(tower_gleam_rgb(kind), 1.0)
 }
 
-/// High-contrast lacquer pigments for enemies marching through the dark slate trench.
+/// High-contrast lacquer pigments for enemies marching through the carved trench.
 pub fn enemy_color(kind: EnemyKind) -> ui.Color {
-    match kind {
-        .Circle => ui.Color.from_rgb(0xe06450u32, 1.0)
-        .Square => ui.Color.from_rgb(0xdb822du32, 1.0)
-        .Triangle => ui.Color.from_rgb(0xe6b433u32, 1.0)
-        .Pentagon => ui.Color.from_rgb(0x8b5aa6u32, 1.0)
-        .StarBoss => ui.Color.from_rgb(0xc73872u32, 1.0)
-    }
+    ui.Color.from_rgb(enemy_rgb(kind), 1.0)
 }
 
 pub fn enemy_inner_color(kind: EnemyKind) -> ui.Color {
-    match kind {
-        .Circle => ui.Color.from_rgb(0x7d2419u32, 1.0)
-        .Square => ui.Color.from_rgb(0x6e3508u32, 1.0)
-        .Triangle => ui.Color.from_rgb(0x78520au32, 1.0)
-        .Pentagon => ui.Color.from_rgb(0x3a1d4bu32, 1.0)
-        .StarBoss => ui.Color.from_rgb(0xf0cc70u32, 1.0)
+    ui.Color.from_rgb(enemy_inner_rgb(kind), 1.0)
+}
+
+/// Scales linear RGB channels by a lighting factor and applies alpha.
+priv fn lit(c: ui.Color, shade: f32, alpha: f32) -> ui.Color {
+    ui.Color { r: c.r * shade, g: c.g * shade, b: c.b * shade, a: c.a * alpha }
+}
+
+/// Adds white light (specular) in linear space, clamped.
+priv fn add_white(c: ui.Color, amt: f32) -> ui.Color {
+    ui.Color {
+        r: std.f32.min(1.0, c.r + amt)
+        g: std.f32.min(1.0, c.g + amt)
+        b: std.f32.min(1.0, c.b + amt)
+        a: c.a
     }
+}
+
+priv fn push_tri_c(mut out: Vec<ui.engine.TriInst>, ax: f32, ay: f32, bx: f32, by: f32, cx: f32, cy: f32, ca: ui.Color, cb: ui.Color, cc: ui.Color) {
+    out.push(ui.engine.tri_inst(ax, ay, bx, by, cx, cy, ca, cb, cc, 1.0, ui.engine.NO_CLIP, 0u32))
 }
 
 priv fn push_tri(mut out: Vec<ui.engine.TriInst>, ax: f32, ay: f32, bx: f32, by: f32, cx: f32, cy: f32, color: ui.Color) {
@@ -63,17 +65,49 @@ priv fn push_rect(mut out: Vec<ui.engine.TriInst>, x: f32, y: f32, w: f32, h: f3
     push_tri(mut out, x, y, x1, y1, x, y1, color)
 }
 
+/// Vertical gradient rect (top color -> bottom color), per-vertex.
+priv fn push_rect_grad(mut out: Vec<ui.engine.TriInst>, x: f32, y: f32, w: f32, h: f32, top: ui.Color, bottom: ui.Color) {
+    let x1: f32 = x + w
+    let y1: f32 = y + h
+    push_tri_c(mut out, x, y, x1, y, x1, y1, top, top, bottom)
+    push_tri_c(mut out, x, y, x1, y1, x, y1, top, bottom, bottom)
+}
+
+/// Horizontal gradient rect (left color -> right color), per-vertex.
+priv fn push_rect_grad_h(mut out: Vec<ui.engine.TriInst>, x: f32, y: f32, w: f32, h: f32, left: ui.Color, right: ui.Color) {
+    let x1: f32 = x + w
+    let y1: f32 = y + h
+    push_tri_c(mut out, x, y, x1, y, x1, y1, left, right, right)
+    push_tri_c(mut out, x, y, x1, y1, x, y1, left, right, left)
+}
+
 /// Emits a thick line segment as an oriented quad (2 triangles).
 priv fn push_segment(mut out: Vec<ui.engine.TriInst>, x0: f32, y0: f32, x1: f32, y1: f32, thickness: f32, color: ui.Color) {
     let dx: f32 = x1 - x0
     let dy: f32 = y1 - y0
     let len: f32 = std.f32.hypot(dx, dy)
-    if len <= 0.001 { return }
+    if len <= 0.001 || thickness <= 0.0 { return }
     let hw: f32 = thickness * 0.5
     let nx: f32 = (0.0 - dy / len) * hw
     let ny: f32 = (dx / len) * hw
     push_tri(mut out, x0 + nx, y0 + ny, x1 + nx, y1 + ny, x1 - nx, y1 - ny, color)
     push_tri(mut out, x0 + nx, y0 + ny, x1 - nx, y1 - ny, x0 - nx, y0 - ny, color)
+}
+
+/// Key-lit barrel/rail segment: the side facing the light is brighter.
+priv fn push_segment_lit(mut out: Vec<ui.engine.TriInst>, x0: f32, y0: f32, x1: f32, y1: f32, thickness: f32, base: ui.Color, alpha: f32) {
+    let dx: f32 = x1 - x0
+    let dy: f32 = y1 - y0
+    let len: f32 = std.f32.hypot(dx, dy)
+    if len <= 0.001 || thickness <= 0.0 || alpha <= 0.0 { return }
+    let hw: f32 = thickness * 0.5
+    let nx: f32 = (0.0 - dy / len) * hw
+    let ny: f32 = (dx / len) * hw
+    let dot: f32 = (nx * LIGHT_X + ny * LIGHT_Y) / hw
+    let cp = lit(base, 1.0 + 0.25 * dot, alpha)
+    let cm = lit(base, 1.0 - 0.25 * dot, alpha)
+    push_tri_c(mut out, x0 + nx, y0 + ny, x1 + nx, y1 + ny, x1 - nx, y1 - ny, cp, cp, cm)
+    push_tri_c(mut out, x0 + nx, y0 + ny, x1 - nx, y1 - ny, x0 - nx, y0 - ny, cp, cm, cm)
 }
 
 /// Emits a filled regular `sides`-gon centered at `(cx, cy)` with radius `r` and rotation `rot`.
@@ -86,6 +120,25 @@ pub fn push_poly(mut out: Vec<ui.engine.TriInst>, cx: f32, cy: f32, r: f32, side
         let (s0, c0) = std.f32.sin_cos(a0)
         let (s1, c1) = std.f32.sin_cos(a1)
         push_tri(mut out, cx, cy, cx + c0 * r, cy + s0 * r, cx + c1 * r, cy + s1 * r, color)
+    }
+}
+
+/// Fan-filled polygon with directional key-light shading on the rim vertices:
+/// Lambert diffuse against the fixed light plus a tight specular lobe toward it.
+pub fn push_poly_lit(mut out: Vec<ui.engine.TriInst>, cx: f32, cy: f32, r: f32, sides: u64, rot: f32, base: ui.Color, alpha: f32, ambient: f32, diffuse: f32, spec: f32) {
+    if sides < 3u64 || r <= 0.0 || alpha <= 0.0 { return }
+    let step: f32 = TAU / sides.to_f32()
+    let center = lit(base, ambient + diffuse * 0.90 + spec * 0.30, alpha)
+    for i in 0u64..sides {
+        let a0: f32 = rot + i.to_f32() * step
+        let a1: f32 = rot + (i + 1u64).to_f32() * step
+        let (s0, c0) = std.f32.sin_cos(a0)
+        let (s1, c1) = std.f32.sin_cos(a1)
+        let d0: f32 = std.f32.max(0.0, c0 * LIGHT_X + s0 * LIGHT_Y)
+        let d1: f32 = std.f32.max(0.0, c1 * LIGHT_X + s1 * LIGHT_Y)
+        let c0col = add_white(lit(base, ambient + diffuse * d0, alpha), std.f32.pow(d0, 8.0) * spec)
+        let c1col = add_white(lit(base, ambient + diffuse * d1, alpha), std.f32.pow(d1, 8.0) * spec)
+        push_tri_c(mut out, cx, cy, cx + c0 * r, cy + s0 * r, cx + c1 * r, cy + s1 * r, center, c0col, c1col)
     }
 }
 
@@ -102,6 +155,27 @@ pub fn push_star(mut out: Vec<ui.engine.TriInst>, cx: f32, cy: f32, r_outer: f32
         let (s0, c0) = std.f32.sin_cos(a0)
         let (s1, c1) = std.f32.sin_cos(a1)
         push_tri(mut out, cx, cy, cx + c0 * r0, cy + s0 * r0, cx + c1 * r1, cy + s1 * r1, color)
+    }
+}
+
+/// Key-lit star (boss bodies, flares): rim vertices shaded like push_poly_lit.
+pub fn push_star_lit(mut out: Vec<ui.engine.TriInst>, cx: f32, cy: f32, r_outer: f32, r_inner: f32, points: u64, rot: f32, base: ui.Color, alpha: f32, ambient: f32, diffuse: f32, spec: f32) {
+    if points < 3u64 || alpha <= 0.0 { return }
+    let total: u64 = points * 2u64
+    let step: f32 = TAU / total.to_f32()
+    let center = lit(base, ambient + diffuse * 0.90 + spec * 0.30, alpha)
+    for i in 0u64..total {
+        let a0: f32 = rot + i.to_f32() * step
+        let a1: f32 = rot + (i + 1u64).to_f32() * step
+        let r0: f32 = if i % 2u64 == 0u64 { r_outer } else { r_inner }
+        let r1: f32 = if (i + 1u64) % 2u64 == 0u64 { r_outer } else { r_inner }
+        let (s0, c0) = std.f32.sin_cos(a0)
+        let (s1, c1) = std.f32.sin_cos(a1)
+        let d0: f32 = std.f32.max(0.0, c0 * LIGHT_X + s0 * LIGHT_Y)
+        let d1: f32 = std.f32.max(0.0, c1 * LIGHT_X + s1 * LIGHT_Y)
+        let c0col = add_white(lit(base, ambient + diffuse * d0, alpha), std.f32.pow(d0, 8.0) * spec)
+        let c1col = add_white(lit(base, ambient + diffuse * d1, alpha), std.f32.pow(d1, 8.0) * spec)
+        push_tri_c(mut out, cx, cy, cx + c0 * r0, cy + s0 * r0, cx + c1 * r1, cy + s1 * r1, center, c0col, c1col)
     }
 }
 
@@ -127,26 +201,137 @@ pub fn push_ring(mut out: Vec<ui.engine.TriInst>, cx: f32, cy: f32, r_in: f32, r
     }
 }
 
+/// Annulus with independent inner/outer alpha — soft-edged shockwave rings.
+priv fn push_ring_soft(mut out: Vec<ui.engine.TriInst>, cx: f32, cy: f32, r_in: f32, r_out: f32, segs: u64, base: ui.Color, a_in: f32, a_out: f32) {
+    if segs < 3u64 || r_out <= r_in { return }
+    let step: f32 = TAU / segs.to_f32()
+    let ci = ui.Color.with_alpha(base, base.a * a_in)
+    let co = ui.Color.with_alpha(base, base.a * a_out)
+    for i in 0u64..segs {
+        let a0: f32 = i.to_f32() * step
+        let a1: f32 = (i + 1u64).to_f32() * step
+        let (s0, c0) = std.f32.sin_cos(a0)
+        let (s1, c1) = std.f32.sin_cos(a1)
+        let ix0: f32 = cx + c0 * r_in
+        let iy0: f32 = cy + s0 * r_in
+        let ox0: f32 = cx + c0 * r_out
+        let oy0: f32 = cy + s0 * r_out
+        let ix1: f32 = cx + c1 * r_in
+        let iy1: f32 = cy + s1 * r_in
+        let ox1: f32 = cx + c1 * r_out
+        let oy1: f32 = cy + s1 * r_out
+        push_tri_c(mut out, ix0, iy0, ox0, oy0, ox1, oy1, ci, co, co)
+        push_tri_c(mut out, ix0, iy0, ox1, oy1, ix1, iy1, ci, co, ci)
+    }
+}
+
+/// Soft radial glow: bright center fading to a transparent rim (one fan).
+priv fn push_glow(mut out: Vec<ui.engine.TriInst>, cx: f32, cy: f32, r: f32, rgb: u32, alpha: f32) {
+    if r <= 0.0 || alpha <= 0.004 { return }
+    let base = ui.Color.from_rgb(rgb, 1.0)
+    let center = ui.Color.with_alpha(base, alpha)
+    let rim = ui.Color.with_alpha(base, 0.0)
+    let segs: u64 = 18u64
+    let step: f32 = TAU / segs.to_f32()
+    for i in 0u64..segs {
+        let a0: f32 = i.to_f32() * step
+        let a1: f32 = (i + 1u64).to_f32() * step
+        let (s0, c0) = std.f32.sin_cos(a0)
+        let (s1, c1) = std.f32.sin_cos(a1)
+        push_tri_c(mut out, cx, cy, cx + c0 * r, cy + s0 * r, cx + c1 * r, cy + s1 * r, center, rim, rim)
+    }
+}
+
+/// Soft elliptical cast shadow: dark center, transparent rim (never a hard polygon).
+priv fn push_soft_shadow(mut out: Vec<ui.engine.TriInst>, cx: f32, cy: f32, rx: f32, ry: f32, alpha: f32) {
+    if rx <= 0.0 || ry <= 0.0 || alpha <= 0.004 { return }
+    let ink = ui.Color { r: 0.015, g: 0.012, b: 0.010, a: alpha }
+    let clear = ui.Color { r: 0.015, g: 0.012, b: 0.010, a: 0.0 }
+    let segs: u64 = 20u64
+    let step: f32 = TAU / segs.to_f32()
+    for i in 0u64..segs {
+        let a0: f32 = i.to_f32() * step
+        let a1: f32 = (i + 1u64).to_f32() * step
+        let (s0, c0) = std.f32.sin_cos(a0)
+        let (s1, c1) = std.f32.sin_cos(a1)
+        push_tri_c(mut out, cx, cy, cx + c0 * rx, cy + s0 * ry, cx + c1 * rx, cy + s1 * ry, ink, clear, clear)
+    }
+}
+
+/// Hot four-point impact flare with a bright core.
+priv fn push_flare(mut out: Vec<ui.engine.TriInst>, cx: f32, cy: f32, r: f32, rot: f32, rgb: u32, alpha: f32) {
+    if r <= 0.0 || alpha <= 0.004 { return }
+    let hot = ui.Color.from_rgb(0xfff8ecu32, alpha)
+    let edge = ui.Color.with_alpha(ui.Color.from_rgb(rgb, 1.0), alpha * 0.30)
+    let total: u64 = 8u64
+    let step: f32 = TAU / total.to_f32()
+    for i in 0u64..total {
+        let a0: f32 = rot + i.to_f32() * step
+        let a1: f32 = rot + (i + 1u64).to_f32() * step
+        let r0: f32 = if i % 2u64 == 0u64 { r } else { r * 0.26 }
+        let r1: f32 = if (i + 1u64) % 2u64 == 0u64 { r } else { r * 0.26 }
+        let (s0, c0) = std.f32.sin_cos(a0)
+        let (s1, c1) = std.f32.sin_cos(a1)
+        push_tri_c(mut out, cx, cy, cx + c0 * r0, cy + s0 * r0, cx + c1 * r1, cy + s1 * r1, hot, edge, edge)
+    }
+}
+
+/// Tapered rail beam: outer glow quad-strip fading along its length, plus a hot core.
+priv fn push_beam(mut out: Vec<ui.engine.TriInst>, x0: f32, y0: f32, x1: f32, y1: f32, frac: f32, rgb: u32) {
+    let dx: f32 = x1 - x0
+    let dy: f32 = y1 - y0
+    let len: f32 = std.f32.hypot(dx, dy)
+    if len <= 0.001 || frac <= 0.0 { return }
+    let ux: f32 = dx / len
+    let uy: f32 = dy / len
+    let nx: f32 = 0.0 - uy
+    let ny: f32 = ux
+    let base = ui.Color.from_rgb(rgb, 1.0)
+    let core = ui.Color.from_rgb(0xfff6e4u32, 1.0)
+    let segs: u64 = 8u64
+    for i in 0u64..segs {
+        let t0: f32 = i.to_f32() / segs.to_f32()
+        let t1: f32 = (i + 1u64).to_f32() / segs.to_f32()
+        let w0: f32 = (2.0 + 9.0 * frac) * (1.0 - 0.55 * t0)
+        let w1: f32 = (2.0 + 9.0 * frac) * (1.0 - 0.55 * t1)
+        let a0: f32 = frac * (0.36 - 0.24 * t0)
+        let a1: f32 = frac * (0.36 - 0.24 * t1)
+        let p0x: f32 = x0 + ux * (len * t0)
+        let p0y: f32 = y0 + uy * (len * t0)
+        let p1x: f32 = x0 + ux * (len * t1)
+        let p1y: f32 = y0 + uy * (len * t1)
+        let c0 = ui.Color.with_alpha(base, a0)
+        let c1 = ui.Color.with_alpha(base, a1)
+        push_tri_c(mut out, p0x + nx * w0, p0y + ny * w0, p1x + nx * w1, p1y + ny * w1, p1x - nx * w1, p1y - ny * w1, c0, c1, c1)
+        push_tri_c(mut out, p0x + nx * w0, p0y + ny * w0, p1x - nx * w1, p1y - ny * w1, p0x - nx * w0, p0y - ny * w0, c0, c1, c0)
+        let k0: f32 = (0.6 + 1.1 * frac) * (1.0 - 0.30 * t0)
+        let k1: f32 = (0.6 + 1.1 * frac) * (1.0 - 0.30 * t1)
+        let h0: f32 = frac * (1.0 - 0.35 * t0)
+        let h1: f32 = frac * (1.0 - 0.35 * t1)
+        let h0c = ui.Color.with_alpha(core, h0)
+        let h1c = ui.Color.with_alpha(core, h1)
+        push_tri_c(mut out, p0x + nx * k0, p0y + ny * k0, p1x + nx * k1, p1y + ny * k1, p1x - nx * k1, p1y - ny * k1, h0c, h1c, h1c)
+        push_tri_c(mut out, p0x + nx * k0, p0y + ny * k0, p1x - nx * k1, p1y - ny * k1, p0x - nx * k0, p0y - ny * k0, h0c, h1c, h0c)
+    }
+}
+
 /// Draws four architectural L-shaped corner drafting brackets inside cell `(col, row)`.
 priv fn push_corner_brackets(mut out: Vec<ui.engine.TriInst>, x: f32, y: f32, arm: f32, thick: f32, color: ui.Color) {
     let x1: f32 = x + TILE_PT
     let y1: f32 = y + TILE_PT
     let ins: f32 = 2.0
-    // Top-left
     push_rect(mut out, x + ins, y + ins, arm, thick, color)
     push_rect(mut out, x + ins, y + ins, thick, arm, color)
-    // Top-right
     push_rect(mut out, x1 - ins - arm, y + ins, arm, thick, color)
     push_rect(mut out, x1 - ins - thick, y + ins, thick, arm, color)
-    // Bottom-left
     push_rect(mut out, x + ins, y1 - ins - thick, arm, thick, color)
     push_rect(mut out, x + ins, y1 - ins - arm, thick, arm, color)
-    // Bottom-right
     push_rect(mut out, x1 - ins - arm, y1 - ins - thick, arm, thick, color)
     push_rect(mut out, x1 - ins - thick, y1 - ins - arm, thick, arm, color)
 }
 
-/// Draws a tower's machined brass-and-enamel tabletop silhouette at `(cx, cy)` with cast drop shadow.
+/// Draws a tower's machined brass-and-enamel tabletop silhouette at `(cx, cy)`:
+/// key-lit bezel with engraved ticks, soft cast shadow, lit chassis and barrel.
 pub fn draw_tower_shape(
     mut out: Vec<ui.engine.TriInst>,
     kind: TowerKind,
@@ -159,25 +344,34 @@ pub fn draw_tower_shape(
     elapsed: f32,
     alpha: f32,
 ) {
-    let primary = ui.Color.with_alpha(tower_color(kind), alpha)
-    let dark = ui.Color.with_alpha(tower_dark_color(kind), alpha)
-    let gleam = ui.Color.with_alpha(tower_gleam_color(kind), alpha)
-    let ink = ui.Color.from_rgb(0x1b1612u32, 0.96 * alpha)
-    let brass_hi = ui.Color.from_rgb(0xdcb86eu32, alpha)
-    let brass_mid = ui.Color.from_rgb(0xa87e3bu32, alpha)
-    let well_bg = ui.Color.from_rgb(0x211c17u32, 0.96 * alpha)
+    let primary = tower_color(kind)
+    let dark = tower_dark_color(kind)
+    let gleam = tower_gleam_color(kind)
+    let ink = ui.Color.from_rgb(0x1b1612u32, 1.0)
+    let brass_hi = ui.Color.from_rgb(0xdcb86eu32, 1.0)
+    let brass_mid = ui.Color.from_rgb(0xa87e3bu32, 1.0)
+    let well_bg = ui.Color.from_rgb(0x211c17u32, 1.0)
     let kick: f32 = recoil * 4.0 * scale
 
-    // Physical cast drop shadow onto the warm vellum drafting paper
+    // Soft cast shadow + tight contact shadow on the vellum.
     if alpha > 0.7 {
-        push_poly(mut out, cx + 2.8 * scale, cy + 3.8 * scale, 21.8 * scale, 8u64, PI / 8.0, ui.Color.from_rgb(0x1c1610u32, 0.24))
+        push_soft_shadow(mut out, cx + 3.2 * scale, cy + 4.6 * scale, 25.0 * scale, 13.0 * scale, 0.26 * alpha)
+        push_soft_shadow(mut out, cx + 1.2 * scale, cy + 2.0 * scale, 15.0 * scale, 7.5 * scale, 0.30 * alpha)
     }
 
-    // Machined octagonal brass bezel + recessed obsidian well
-    push_poly(mut out, cx, cy, 21.6 * scale, 8u64, PI / 8.0, ink)
-    push_poly(mut out, cx, cy, 20.1 * scale, 8u64, PI / 8.0, brass_mid)
-    push_poly(mut out, cx - 0.5 * scale, cy - 0.6 * scale, 18.8 * scale, 8u64, PI / 8.0, brass_hi)
-    push_poly(mut out, cx, cy, 17.3 * scale, 8u64, PI / 8.0, well_bg)
+    // Machined octagonal brass bezel + recessed obsidian well, key-lit.
+    push_poly_lit(mut out, cx, cy, 21.6 * scale, 8u64, PI / 8.0, ink, alpha, 0.55, 0.45, 0.0)
+    push_poly_lit(mut out, cx, cy, 20.1 * scale, 8u64, PI / 8.0, brass_mid, alpha, 0.62, 0.55, 0.35)
+    push_poly_lit(mut out, cx - 0.5 * scale, cy - 0.6 * scale, 18.8 * scale, 8u64, PI / 8.0, brass_hi, alpha, 0.66, 0.50, 0.45)
+    // Engraved radial ticks around the bezel.
+    for i in 0u64..8u64 {
+        let a: f32 = PI / 8.0 + i.to_f32() * TAU / 8.0
+        let (sa, ca) = std.f32.sin_cos(a)
+        let r0: f32 = 18.9 * scale
+        let r1: f32 = 20.0 * scale
+        push_segment(mut out, cx + ca * r0, cy + sa * r0, cx + ca * r1, cy + sa * r1, 1.1 * scale, ui.Color.with_alpha(ink, 0.55 * alpha))
+    }
+    push_poly_lit(mut out, cx, cy, 17.3 * scale, 8u64, PI / 8.0, well_bg, alpha, 0.50, 0.40, 0.0)
 
     let (sa, ca) = std.f32.sin_cos(angle)
     let px: f32 = 0.0 - sa
@@ -185,19 +379,19 @@ pub fn draw_tower_shape(
 
     match kind {
         .Dart => {
-            // Prussian-cobalt triangle chassis rotating toward target
-            push_poly(mut out, cx, cy, 15.2 * scale, 3u64, angle, ink)
-            push_poly(mut out, cx, cy, 13.6 * scale, 3u64, angle, primary)
-            push_poly(mut out, cx, cy, 7.2 * scale, 3u64, angle + PI, dark)
+            // Prussian-cobalt triangle chassis rotating toward target.
+            push_poly_lit(mut out, cx, cy, 15.2 * scale, 3u64, angle, ink, alpha, 0.55, 0.45, 0.0)
+            push_poly_lit(mut out, cx, cy, 13.6 * scale, 3u64, angle, primary, alpha, 0.60, 0.55, 0.25)
+            push_poly_lit(mut out, cx, cy, 7.2 * scale, 3u64, angle + PI, dark, alpha, 0.55, 0.50, 0.0)
             let bx0: f32 = cx + ca * (2.5 * scale - kick)
             let by0: f32 = cy + sa * (2.5 * scale - kick)
             let bx1: f32 = cx + ca * (21.5 * scale - kick)
             let by1: f32 = cy + sa * (21.5 * scale - kick)
-            push_segment(mut out, bx0, by0, bx1, by1, 5.6 * scale, ink)
-            push_segment(mut out, bx0, by0, bx1 - ca * 0.8 * scale, by1 - sa * 0.8 * scale, 3.4 * scale, gleam)
-            push_poly(mut out, cx, cy, 3.8 * scale, 8u64, 0.0, brass_hi)
+            push_segment(mut out, bx0, by0, bx1, by1, 5.6 * scale, ui.Color.with_alpha(ink, alpha))
+            push_segment_lit(mut out, bx0, by0, bx1 - ca * 0.8 * scale, by1 - sa * 0.8 * scale, 3.4 * scale, gleam, alpha)
+            push_poly_lit(mut out, cx, cy, 3.8 * scale, 8u64, 0.0, brass_hi, alpha, 0.60, 0.50, 0.40)
             if level >= 2u64 {
-                push_segment(
+                push_segment_lit(
                     mut out,
                     bx0 + px * 5.2 * scale,
                     by0 + py * 5.2 * scale,
@@ -205,8 +399,9 @@ pub fn draw_tower_shape(
                     by1 - sa * 4.5 * scale + py * 3.8 * scale,
                     2.6 * scale,
                     primary,
+                    alpha,
                 )
-                push_segment(
+                push_segment_lit(
                     mut out,
                     bx0 - px * 5.2 * scale,
                     by0 - py * 5.2 * scale,
@@ -214,77 +409,79 @@ pub fn draw_tower_shape(
                     by1 - sa * 4.5 * scale - py * 3.8 * scale,
                     2.6 * scale,
                     primary,
+                    alpha,
                 )
             }
         }
         .Cannon => {
-            // Burnished ochre-brass square bastion + heavy inked mortar barrel
-            push_poly(mut out, cx, cy, 15.8 * scale, 4u64, PI * 0.25, ink)
-            push_poly(mut out, cx, cy, 14.3 * scale, 4u64, PI * 0.25, primary)
-            push_poly(mut out, cx, cy, 9.8 * scale, 4u64, PI * 0.25, dark)
+            // Burnished ochre-brass square bastion + heavy inked mortar barrel.
+            push_poly_lit(mut out, cx, cy, 15.8 * scale, 4u64, PI * 0.25, ink, alpha, 0.55, 0.45, 0.0)
+            push_poly_lit(mut out, cx, cy, 14.3 * scale, 4u64, PI * 0.25, primary, alpha, 0.60, 0.55, 0.25)
+            push_poly_lit(mut out, cx, cy, 9.8 * scale, 4u64, PI * 0.25, dark, alpha, 0.55, 0.50, 0.0)
             let bx0: f32 = cx - ca * (2.5 * scale + kick)
             let by0: f32 = cy - sa * (2.5 * scale + kick)
             let bx1: f32 = cx + ca * (20.8 * scale - kick)
             let by1: f32 = cy + sa * (20.8 * scale - kick)
             let bw: f32 = if level >= 3u64 { 10.0 * scale } else { 8.4 * scale }
-            push_segment(mut out, bx0, by0, bx1, by1, bw + 2.2 * scale, ink)
-            push_segment(mut out, bx0, by0, bx1 - ca * 0.8 * scale, by1 - sa * 0.8 * scale, bw, primary)
-            push_segment(mut out, bx0 + ca * 4.0 * scale, by0 + sa * 4.0 * scale, bx1 - ca * 1.8 * scale, by1 - sa * 1.8 * scale, bw * 0.42, gleam)
-            push_poly(mut out, cx, cy, 6.8 * scale, 8u64, 0.0, ink)
-            push_poly(mut out, cx, cy, 5.4 * scale, 8u64, 0.0, primary)
-            push_poly(mut out, cx, cy, 2.8 * scale, 8u64, 0.0, brass_hi)
+            push_segment(mut out, bx0, by0, bx1, by1, bw + 2.2 * scale, ui.Color.with_alpha(ink, alpha))
+            push_segment_lit(mut out, bx0, by0, bx1 - ca * 0.8 * scale, by1 - sa * 0.8 * scale, bw, primary, alpha)
+            push_segment_lit(mut out, bx0 + ca * 4.0 * scale, by0 + sa * 4.0 * scale, bx1 - ca * 1.8 * scale, by1 - sa * 1.8 * scale, bw * 0.42, gleam, alpha)
+            push_poly_lit(mut out, cx, cy, 6.8 * scale, 8u64, 0.0, ink, alpha, 0.55, 0.45, 0.0)
+            push_poly_lit(mut out, cx, cy, 5.4 * scale, 8u64, 0.0, primary, alpha, 0.60, 0.50, 0.25)
+            push_poly_lit(mut out, cx, cy, 2.8 * scale, 8u64, 0.0, brass_hi, alpha, 0.62, 0.50, 0.40)
         }
         .Frost => {
-            // Verdigris hexagon crystal with counter-rotating inner prism
+            // Verdigris hexagon crystal with counter-rotating inner prism.
             let spin: f32 = elapsed * 1.15
-            push_poly(mut out, cx, cy, 15.6 * scale, 6u64, PI / 6.0, ink)
-            push_poly(mut out, cx, cy, 14.2 * scale, 6u64, PI / 6.0, primary)
-            push_poly(mut out, cx, cy, 10.4 * scale, 6u64, PI / 6.0, dark)
-            push_poly(mut out, cx, cy, 8.8 * scale, 3u64, spin, gleam)
-            push_poly(mut out, cx, cy, 6.5 * scale, 3u64, 0.0 - spin + PI, primary)
-            push_poly(mut out, cx, cy, 3.2 * scale, 8u64, 0.0, ui.Color.from_rgb(0xf2ead8u32, alpha))
+            push_poly_lit(mut out, cx, cy, 15.6 * scale, 6u64, PI / 6.0, ink, alpha, 0.55, 0.45, 0.0)
+            push_poly_lit(mut out, cx, cy, 14.2 * scale, 6u64, PI / 6.0, primary, alpha, 0.60, 0.55, 0.30)
+            push_poly_lit(mut out, cx, cy, 10.4 * scale, 6u64, PI / 6.0, dark, alpha, 0.55, 0.50, 0.0)
+            push_poly_lit(mut out, cx, cy, 8.8 * scale, 3u64, spin, gleam, alpha, 0.62, 0.50, 0.35)
+            push_poly_lit(mut out, cx, cy, 6.5 * scale, 3u64, 0.0 - spin + PI, primary, alpha, 0.60, 0.50, 0.20)
+            push_poly_lit(mut out, cx, cy, 3.2 * scale, 8u64, 0.0, ui.Color.from_rgb(0xf2ead8u32, 1.0), alpha, 0.65, 0.45, 0.30)
             if level >= 2u64 {
-                push_ring(mut out, cx, cy, 15.5 * scale, 17.2 * scale, 6u64, PI / 6.0, ui.Color.with_alpha(gleam, 0.72 * alpha))
+                push_ring_soft(mut out, cx, cy, 15.5 * scale, 17.4 * scale, 6u64, gleam, 0.72 * alpha, 0.10 * alpha)
             }
         }
         .Sniper => {
-            // Cinnabar vermilion diamond spire + elongated precision rail lance
-            push_poly(mut out, cx, cy, 16.0 * scale, 4u64, 0.0, ink)
-            push_poly(mut out, cx, cy, 14.4 * scale, 4u64, 0.0, primary)
-            push_poly(mut out, cx, cy, 9.2 * scale, 4u64, 0.0, dark)
+            // Cinnabar vermilion diamond spire + elongated precision rail lance.
+            push_poly_lit(mut out, cx, cy, 16.0 * scale, 4u64, 0.0, ink, alpha, 0.55, 0.45, 0.0)
+            push_poly_lit(mut out, cx, cy, 14.4 * scale, 4u64, 0.0, primary, alpha, 0.60, 0.55, 0.25)
+            push_poly_lit(mut out, cx, cy, 9.2 * scale, 4u64, 0.0, dark, alpha, 0.55, 0.50, 0.0)
             let bx0: f32 = cx - ca * (4.0 * scale + kick)
             let by0: f32 = cy - sa * (4.0 * scale + kick)
             let bx1: f32 = cx + ca * (25.5 * scale - kick)
             let by1: f32 = cy + sa * (25.5 * scale - kick)
-            push_segment(mut out, bx0, by0, bx1, by1, 6.2 * scale, ink)
-            push_segment(mut out, bx0, by0, bx1 - ca * 0.6 * scale, by1 - sa * 0.6 * scale, 4.0 * scale, primary)
-            push_segment(mut out, bx0 + ca * 4.0 * scale, by0 + sa * 4.0 * scale, bx1 + ca * 0.4 * scale, by1 + sa * 0.4 * scale, 1.8 * scale, gleam)
-            push_poly(mut out, cx, cy, 4.8 * scale, 4u64, 0.0, ink)
-            push_poly(mut out, cx, cy, 3.6 * scale, 4u64, 0.0, ui.Color.from_rgb(0xf2ead8u32, alpha))
+            push_segment(mut out, bx0, by0, bx1, by1, 6.2 * scale, ui.Color.with_alpha(ink, alpha))
+            push_segment_lit(mut out, bx0, by0, bx1 - ca * 0.6 * scale, by1 - sa * 0.6 * scale, 4.0 * scale, primary, alpha)
+            push_segment_lit(mut out, bx0 + ca * 4.0 * scale, by0 + sa * 4.0 * scale, bx1 + ca * 0.4 * scale, by1 + sa * 0.4 * scale, 1.8 * scale, gleam, alpha)
+            push_poly_lit(mut out, cx, cy, 4.8 * scale, 4u64, 0.0, ink, alpha, 0.55, 0.45, 0.0)
+            push_poly_lit(mut out, cx, cy, 3.6 * scale, 4u64, 0.0, ui.Color.from_rgb(0xf2ead8u32, 1.0), alpha, 0.65, 0.45, 0.30)
         }
     }
 
-    // Engraved brass tier gems along the bottom bevel of the mounting plinth (Tier II / III)
+    // Engraved brass tier gems along the bottom bevel of the mounting plinth.
     if level >= 2u64 && scale > 0.7 {
-        let gem_col = ui.Color.from_rgb(0xf5d682u32, alpha)
+        let gem_col = ui.Color.from_rgb(0xf5d682u32, 1.0)
         let pip_y: f32 = cy + 17.4 * scale
         if level == 2u64 {
-            push_poly(mut out, cx - 5.2 * scale, pip_y, 3.8 * scale, 4u64, 0.0, ink)
-            push_poly(mut out, cx + 5.2 * scale, pip_y, 3.8 * scale, 4u64, 0.0, ink)
-            push_poly(mut out, cx - 5.2 * scale, pip_y, 2.5 * scale, 4u64, 0.0, gem_col)
-            push_poly(mut out, cx + 5.2 * scale, pip_y, 2.5 * scale, 4u64, 0.0, gem_col)
+            push_poly(mut out, cx - 5.2 * scale, pip_y, 3.8 * scale, 4u64, 0.0, ui.Color.with_alpha(ink, alpha))
+            push_poly(mut out, cx + 5.2 * scale, pip_y, 3.8 * scale, 4u64, 0.0, ui.Color.with_alpha(ink, alpha))
+            push_poly_lit(mut out, cx - 5.2 * scale, pip_y, 2.5 * scale, 4u64, 0.0, gem_col, alpha, 0.62, 0.50, 0.45)
+            push_poly_lit(mut out, cx + 5.2 * scale, pip_y, 2.5 * scale, 4u64, 0.0, gem_col, alpha, 0.62, 0.50, 0.45)
         } else {
-            push_poly(mut out, cx - 8.2 * scale, pip_y, 3.8 * scale, 4u64, 0.0, ink)
-            push_poly(mut out, cx, pip_y, 4.2 * scale, 4u64, 0.0, ink)
-            push_poly(mut out, cx + 8.2 * scale, pip_y, 3.8 * scale, 4u64, 0.0, ink)
-            push_poly(mut out, cx - 8.2 * scale, pip_y, 2.6 * scale, 4u64, 0.0, gem_col)
-            push_poly(mut out, cx, pip_y, 3.0 * scale, 4u64, 0.0, gem_col)
-            push_poly(mut out, cx + 8.2 * scale, pip_y, 2.6 * scale, 4u64, 0.0, gem_col)
+            push_poly(mut out, cx - 8.2 * scale, pip_y, 3.8 * scale, 4u64, 0.0, ui.Color.with_alpha(ink, alpha))
+            push_poly(mut out, cx, pip_y, 4.2 * scale, 4u64, 0.0, ui.Color.with_alpha(ink, alpha))
+            push_poly(mut out, cx + 8.2 * scale, pip_y, 3.8 * scale, 4u64, 0.0, ui.Color.with_alpha(ink, alpha))
+            push_poly_lit(mut out, cx - 8.2 * scale, pip_y, 2.6 * scale, 4u64, 0.0, gem_col, alpha, 0.62, 0.50, 0.45)
+            push_poly_lit(mut out, cx, pip_y, 3.0 * scale, 4u64, 0.0, gem_col, alpha, 0.62, 0.50, 0.45)
+            push_poly_lit(mut out, cx + 8.2 * scale, pip_y, 2.6 * scale, 4u64, 0.0, gem_col, alpha, 0.62, 0.50, 0.45)
         }
     }
 }
 
-/// Draws an enemy lacquer token at `(cx, cy)` with cast trench shadow and crisp ink outline.
+/// Draws an enemy lacquer token at `(cx, cy)`: key-lit body, ink outline,
+/// soft trench shadow, frost crystals when slowed, hot rim gleam on hit flash.
 pub fn draw_enemy_shape(
     mut out: Vec<ui.engine.TriInst>,
     kind: EnemyKind,
@@ -298,55 +495,77 @@ pub fn draw_enemy_shape(
 ) {
     let base = enemy_color(kind)
     let inner = enemy_inner_color(kind)
-    let body = if hit_flash > 0.01 {
-        ui.Color.from_rgb(0xfff9ecu32, 1.0)
+    let flash: f32 = std.f32.clamp(hit_flash, 0.0, 1.0)
+    let body: ui.Color = if flash > 0.01 {
+        ui.Color.mix_srgb(base, ui.Color.from_rgb(0xfff9ecu32, 1.0), flash * 0.45)
     } else if slowed {
         ui.Color.mix_srgb(base, ui.Color.from_rgb(0x7dd8ccu32, 1.0), 0.50)
     } else {
         base
     }
     let outline = ui.Color.from_rgb(0x16120eu32, 0.94)
-    let shadow = ui.Color.from_rgb(0x0c0a08u32, 0.44)
 
-    // Cast shadow onto the carved basalt roadbed
+    // Soft cast shadow onto the carved basalt roadbed.
     if radius >= 9.0 {
-        push_poly(mut out, cx + 2.2, cy + 3.0, radius + 1.0, 12u64, 0.0, shadow)
+        push_soft_shadow(mut out, cx + 2.4, cy + 3.4, radius + 3.0, (radius + 3.0) * 0.55, 0.32)
     }
 
-    // Glacial verdigris frost collar around slowed enemies
+    // Glacial verdigris frost collar + crystalline spikes around slowed enemies.
     if slowed {
-        push_ring(mut out, cx, cy, radius + 2.0, radius + 4.4, 14u64, spin, ui.Color.from_rgb(0x7dd8ccu32, 0.82))
+        let frost = ui.Color.from_rgb(0x7dd8ccu32, 1.0)
+        push_ring_soft(mut out, cx, cy, radius + 2.0, radius + 5.2, 16u64, frost, 0.75, 0.0)
+        for i in 0u64..6u64 {
+            let a: f32 = spin * 0.6 + i.to_f32() * TAU / 6.0
+            let (sa, ca) = std.f32.sin_cos(a)
+            let r0: f32 = radius + 1.5
+            let r1: f32 = radius + 5.8
+            let tipx: f32 = cx + ca * r1
+            let tipy: f32 = cy + sa * r1
+            let b1x: f32 = cx + ca * r0 - sa * 2.4
+            let b1y: f32 = cy + sa * r0 + ca * 2.4
+            let b2x: f32 = cx + ca * r0 + sa * 2.4
+            let b2y: f32 = cy + sa * r0 - ca * 2.4
+            let bright = ui.Color.from_rgb(0xdff7f0u32, 0.90)
+            let dim = ui.Color.from_rgb(0x9fd8ccu32, 0.55)
+            push_tri_c(mut out, tipx, tipy, b1x, b1y, b2x, b2y, bright, dim, dim)
+        }
     }
 
     match kind {
         .Circle => {
             push_poly(mut out, cx, cy, radius + 1.8, 16u64, 0.0, outline)
-            push_poly(mut out, cx, cy, radius, 16u64, 0.0, body)
-            push_poly(mut out, cx, cy, radius * 0.44, 12u64, 0.0, inner)
+            push_poly_lit(mut out, cx, cy, radius, 16u64, 0.0, body, 1.0, 0.62, 0.50, 0.30)
+            push_poly_lit(mut out, cx, cy, radius * 0.44, 12u64, 0.0, inner, 1.0, 0.55, 0.45, 0.0)
         }
         .Square => {
             push_poly(mut out, cx, cy, radius + 2.0, 4u64, spin + PI * 0.25, outline)
-            push_poly(mut out, cx, cy, radius, 4u64, spin + PI * 0.25, body)
-            push_poly(mut out, cx, cy, radius * 0.48, 4u64, 0.0 - spin, inner)
+            push_poly_lit(mut out, cx, cy, radius, 4u64, spin + PI * 0.25, body, 1.0, 0.62, 0.50, 0.30)
+            push_poly_lit(mut out, cx, cy, radius * 0.48, 4u64, 0.0 - spin, inner, 1.0, 0.55, 0.45, 0.0)
         }
         .Triangle => {
             push_poly(mut out, cx, cy, radius + 2.0, 3u64, angle, outline)
-            push_poly(mut out, cx, cy, radius, 3u64, angle, body)
-            push_poly(mut out, cx, cy, radius * 0.44, 3u64, angle + PI, inner)
+            push_poly_lit(mut out, cx, cy, radius, 3u64, angle, body, 1.0, 0.62, 0.50, 0.30)
+            push_poly_lit(mut out, cx, cy, radius * 0.44, 3u64, angle + PI, inner, 1.0, 0.55, 0.45, 0.0)
         }
         .Pentagon => {
             push_poly(mut out, cx, cy, radius + 2.2, 5u64, spin, outline)
-            push_poly(mut out, cx, cy, radius, 5u64, spin, body)
-            push_poly(mut out, cx, cy, radius * 0.54, 5u64, spin + PI / 5.0, inner)
+            push_poly_lit(mut out, cx, cy, radius, 5u64, spin, body, 1.0, 0.62, 0.50, 0.30)
+            push_poly_lit(mut out, cx, cy, radius * 0.54, 5u64, spin + PI / 5.0, inner, 1.0, 0.55, 0.45, 0.0)
         }
         .StarBoss => {
             if radius >= 10.0 {
-                push_ring(mut out, cx, cy, radius + 2.6, radius + 6.0, 16u64, 0.0 - spin, ui.Color.from_rgb(0xe8bc64u32, 0.48))
+                push_ring_soft(mut out, cx, cy, radius + 2.6, radius + 6.4, 20u64, ui.Color.from_rgb(0xe8bc64u32, 1.0), 0.48, 0.0)
             }
             push_star(mut out, cx, cy, radius + 2.0, radius * 0.56, 8u64, spin, outline)
-            push_star(mut out, cx, cy, radius, radius * 0.50, 8u64, spin, body)
-            push_poly(mut out, cx, cy, radius * 0.36, 8u64, 0.0 - spin, inner)
+            push_star_lit(mut out, cx, cy, radius, radius * 0.50, 8u64, spin, body, 1.0, 0.62, 0.50, 0.35)
+            push_poly_lit(mut out, cx, cy, radius * 0.36, 8u64, 0.0 - spin, inner, 1.0, 0.60, 0.50, 0.25)
         }
+    }
+
+    // Hit flash: hot rim gleam + faint core glow instead of a flat white fill.
+    if flash > 0.01 {
+        push_ring_soft(mut out, cx, cy, radius * 0.92, radius + 2.6, 18u64, ui.Color.from_rgb(0xfff6e4u32, 1.0), flash * 0.65, 0.0)
+        push_glow(mut out, cx, cy, radius * 1.15, 0xfff1d8u32, flash * 0.15)
     }
 }
 
@@ -375,7 +594,7 @@ priv fn push_procedural_board_fallback(mut out: Vec<ui.engine.TriInst>) {
     }
 }
 
-/// Builds the dynamic playfield triangle buffer layered cleanly on top of `assets/board_plate.jpg`.
+/// Builds the dynamic playfield triangle buffer layered on top of `assets/board_plate.jpg`.
 pub fn build_board_tris(g: Game) -> Vec<ui.engine.TriInst> {
     let out: Vec<ui.engine.TriInst> = []
 
@@ -383,40 +602,68 @@ pub fn build_board_tris(g: Game) -> Vec<ui.engine.TriInst> {
         push_procedural_board_fallback(mut out)
     }
 
+    // 0. Persistent ground marks (scorch, frost, ink) under everything else.
+    for d in g.decals {
+        let life: f32 = 1.0 - std.f32.clamp(d.age / d.ttl, 0.0, 1.0)
+        let fade: f32 = std.f32.clamp(life * 2.5, 0.0, 1.0)
+        let a: f32 = d.max_alpha * fade
+        if a <= 0.004 { continue }
+        let jx: f32 = std.f32.rem_euclid(d.x * 7.0 + d.y * 13.0, 5.0) - 2.5
+        let jy: f32 = std.f32.rem_euclid(d.x * 3.0 + d.y * 11.0, 5.0) - 2.5
+        if d.kind == 0u8 {
+            // Scorch: pale ash deposit ringing a dark burnt core (reads on basalt and vellum).
+            push_glow(mut out, d.x, d.y, d.r, 0x9a9186u32, a * 0.55)
+            push_glow(mut out, d.x + jx, d.y + jy, d.r * 0.62, 0x9a9186u32, a * 0.40)
+            push_glow(mut out, d.x, d.y, d.r * 0.55, 0x141009u32, a * 0.90)
+        } else if d.kind == 1u8 {
+            // Frost patch with glinting crystals.
+            push_glow(mut out, d.x, d.y, d.r, d.rgb, a)
+            push_glow(mut out, d.x + jx, d.y + jy, d.r * 0.62, d.rgb, a * 0.70)
+            for i in 0u64..5u64 {
+                let ang: f32 = i.to_f32() * TAU / 5.0 + d.x * 0.01
+                let (sa, ca) = std.f32.sin_cos(ang)
+                let px: f32 = d.x + ca * d.r * 0.55
+                let py: f32 = d.y + sa * d.r * 0.55
+                push_poly(mut out, px, py, 2.2, 4u64, ang, ui.Color.from_rgb(0xdff7f0u32, a * 1.6))
+            }
+        } else {
+            // Ink stain: dark umber with a faint dry rim so it reads on the trench too.
+            push_glow(mut out, d.x, d.y, d.r * 1.12, 0xb8a88eu32, a * 0.22)
+            push_glow(mut out, d.x, d.y, d.r, d.rgb, a)
+            push_glow(mut out, d.x + jx, d.y + jy, d.r * 0.62, d.rgb, a * 0.70)
+        }
+    }
+
     // 1. Spawn Gate (engraved vermilion-and-brass diamond socket) & Core Nexus (verdigris-gold octagonal citadel)
     let spawn_p = waypoint_pos(0u64)
     let pulse: f32 = 0.5 + 0.5 * std.f32.sin(g.elapsed * 3.0)
     let ink = ui.Color.from_rgb(0x181410u32, 0.95)
     let brass = ui.Color.from_rgb(0xcba65cu32, 1.0)
-    push_poly(mut out, spawn_p.x, spawn_p.y, 18.5 + pulse * 1.8, 4u64, 0.0, ui.Color.from_rgb(0xbe3b2bu32, 0.28))
-    push_poly(mut out, spawn_p.x, spawn_p.y, 15.2, 4u64, 0.0, ink)
-    push_poly(mut out, spawn_p.x, spawn_p.y, 13.4, 4u64, 0.0, ui.Color.from_rgb(0xbe3b2bu32, 1.0))
-    push_poly(mut out, spawn_p.x, spawn_p.y, 8.2, 4u64, 0.0, brass)
-    push_poly(mut out, spawn_p.x, spawn_p.y, 4.8, 4u64, 0.0, ui.Color.from_rgb(0x28130fu32, 1.0))
+    push_glow(mut out, spawn_p.x, spawn_p.y, 22.0 + pulse * 3.0, 0xbe3b2bu32, 0.14 + pulse * 0.10)
+    push_poly_lit(mut out, spawn_p.x, spawn_p.y, 15.2, 4u64, 0.0, ink, 1.0, 0.55, 0.45, 0.0)
+    push_poly_lit(mut out, spawn_p.x, spawn_p.y, 13.4, 4u64, 0.0, ui.Color.from_rgb(0xbe3b2bu32, 1.0), 1.0, 0.60, 0.50, 0.30)
+    push_poly_lit(mut out, spawn_p.x, spawn_p.y, 8.2, 4u64, 0.0, brass, 1.0, 0.62, 0.50, 0.40)
+    push_poly_lit(mut out, spawn_p.x, spawn_p.y, 4.8, 4u64, 0.0, ui.Color.from_rgb(0x28130fu32, 1.0), 1.0, 0.50, 0.40, 0.0)
 
     let nexus_p = waypoint_pos(WAYPOINT_COUNT - 1u64)
-    let nexus_col = if g.lives <= 5u64 {
-        ui.Color.from_rgb(0xbe3b2bu32, 1.0)
-    } else {
-        ui.Color.from_rgb(0x2b856eu32, 1.0)
-    }
-    push_poly(mut out, nexus_p.x, nexus_p.y, 20.5 + pulse * 2.0, 8u64, g.elapsed * 0.5, ui.Color.with_alpha(nexus_col, 0.24))
-    push_poly(mut out, nexus_p.x, nexus_p.y, 17.0, 8u64, PI / 8.0, ink)
-    push_poly(mut out, nexus_p.x, nexus_p.y, 15.4, 8u64, PI / 8.0, brass)
-    push_poly(mut out, nexus_p.x, nexus_p.y, 12.6, 8u64, PI / 8.0, nexus_col)
-    push_poly(mut out, nexus_p.x, nexus_p.y, 6.8, 6u64, 0.0 - g.elapsed * 1.0, ui.Color.from_rgb(0x162620u32, 1.0))
-    push_poly(mut out, nexus_p.x, nexus_p.y, 3.6, 4u64, g.elapsed * 1.4, ui.Color.from_rgb(0xf2ead8u32, 0.96))
+    let nexus_rgb: u32 = if g.lives <= 5u64 { 0xbe3b2bu32 } else { 0x2b856eu32 }
+    let nexus_col = ui.Color.from_rgb(nexus_rgb, 1.0)
+    push_glow(mut out, nexus_p.x, nexus_p.y, 24.0 + pulse * 3.5, nexus_rgb, 0.13 + pulse * 0.09)
+    push_poly_lit(mut out, nexus_p.x, nexus_p.y, 17.0, 8u64, PI / 8.0, ink, 1.0, 0.55, 0.45, 0.0)
+    push_poly_lit(mut out, nexus_p.x, nexus_p.y, 15.4, 8u64, PI / 8.0, brass, 1.0, 0.62, 0.50, 0.40)
+    push_poly_lit(mut out, nexus_p.x, nexus_p.y, 12.6, 8u64, PI / 8.0, nexus_col, 1.0, 0.60, 0.50, 0.30)
+    push_poly_lit(mut out, nexus_p.x, nexus_p.y, 6.8, 6u64, 0.0 - g.elapsed * 1.0, ui.Color.from_rgb(0x162620u32, 1.0), 1.0, 0.55, 0.45, 0.0)
+    push_poly_lit(mut out, nexus_p.x, nexus_p.y, 3.6, 4u64, g.elapsed * 1.4, ui.Color.from_rgb(0xf2ead8u32, 0.96), 1.0, 0.65, 0.45, 0.30)
 
-    // 2. Selected tower subtle range wash & crisp architectural selection corner brackets
+    // 2. Selected tower soft range wash & crisp architectural selection corner brackets
     if selected_tower_copy(g) is .Some(st) {
         let sc = cell_center(st.col, st.row)
         let r = tower_effective_range(st.kind, st.level)
-        let tc = tower_color(st.kind)
-        push_poly(mut out, sc.x, sc.y, r, 40u64, 0.0, ui.Color.with_alpha(tc, 0.065))
+        push_glow(mut out, sc.x, sc.y, r, tower_rgb(st.kind), 0.07)
         let sx: f32 = st.col.to_f32() * TILE_PT
         let sy: f32 = st.row.to_f32() * TILE_PT
         push_corner_brackets(mut out, sx, sy, 12.0, 2.4, ink)
-        push_corner_brackets(mut out, sx + 1.0, sy + 1.0, 10.0, 1.6, tc)
+        push_corner_brackets(mut out, sx + 1.0, sy + 1.0, 10.0, 1.6, tower_color(st.kind))
     }
 
     // 3. Hover placement tile draftsman brackets + translucent ghost tower preview
@@ -433,7 +680,7 @@ pub fn build_board_tris(g: Game) -> Vec<ui.engine.TriInst> {
                 push_rect(mut out, hx + 2.0, hy + 2.0, TILE_PT - 4.0, TILE_PT - 4.0, ui.Color.with_alpha(tc, 0.08))
                 push_corner_brackets(mut out, hx, hy, 11.0, 2.0, ui.Color.from_rgb(0x1f1914u32, 0.78))
                 let r = tower_spec(g.selected_build).range
-                push_poly(mut out, center.x, center.y, r, 36u64, 0.0, ui.Color.with_alpha(tc, 0.055))
+                push_glow(mut out, center.x, center.y, r, tower_rgb(g.selected_build), 0.06)
                 draw_tower_shape(mut out, g.selected_build, center.x, center.y, 0.94, 0.0, 1u64, 0.0, g.elapsed, 0.62)
             } else {
                 let warn = ui.Color.from_rgb(0xbe3b2bu32, 0.22)
@@ -452,7 +699,14 @@ pub fn build_board_tris(g: Game) -> Vec<ui.engine.TriInst> {
         draw_tower_shape(mut out, t.kind, c.x, c.y, 1.0, t.aim_angle, t.level, t.recoil, g.elapsed, 1.0)
     }
 
-    // 5. Expanding splash / frost / upgrade shockwave rings
+    // 5. Muzzle / impact flares
+    for f in g.flashes {
+        let frac: f32 = 1.0 - std.f32.clamp(f.age / f.ttl, 0.0, 1.0)
+        push_glow(mut out, f.x, f.y, f.size * (1.6 - 0.6 * frac), f.rgb, frac * 0.40)
+        push_flare(mut out, f.x, f.y, f.size * frac + 1.5, f.angle + f.age * 6.0, f.rgb, frac * 0.95)
+    }
+
+    // 6. Expanding splash / frost / upgrade shockwave rings with soft edges
     for ring in g.rings {
         let frac: f32 = std.f32.clamp(ring.age / ring.ttl, 0.0, 1.0)
         let ease: f32 = 1.0 - (1.0 - frac) * (1.0 - frac)
@@ -460,11 +714,14 @@ pub fn build_board_tris(g: Game) -> Vec<ui.engine.TriInst> {
         let thickness: f32 = 4.2 * (1.0 - frac) + 1.4
         let r_in: f32 = if r_out > thickness { r_out - thickness } else { 0.0 }
         let base_c = tower_color(ring.kind)
-        push_ring(mut out, ring.x, ring.y, r_in, r_out, 24u64, 0.0, ui.Color.with_alpha(base_c, (1.0 - frac) * 0.85))
-        push_poly(mut out, ring.x, ring.y, r_in, 18u64, 0.0, ui.Color.with_alpha(base_c, (1.0 - frac) * 0.16))
+        let fade: f32 = 1.0 - frac
+        push_ring_soft(mut out, ring.x, ring.y, r_in, r_out, 28u64, base_c, fade * 0.85, fade * 0.18)
+        if frac < 0.55 {
+            push_glow(mut out, ring.x, ring.y, r_out * 0.55, tower_rgb(ring.kind), (0.55 - frac) * 0.50)
+        }
     }
 
-    // 6. Enemies + crisp dark-framed health gauges
+    // 7. Enemies + engraved inset health gauges
     for e in g.enemies {
         if !e.alive { continue }
         let spec = enemy_spec(e.kind)
@@ -485,33 +742,31 @@ pub fn build_board_tris(g: Game) -> Vec<ui.engine.TriInst> {
             let bx: f32 = e.x - bar_w * 0.5
             let by: f32 = e.y - spec.radius - 9.5
             let ratio: f32 = std.f32.clamp(e.hp / e.max_hp, 0.0, 1.0)
-            let fill_c = if ratio > 0.5 {
-                ui.Color.from_rgb(0x4cb596u32, 0.98)
+            let fill_rgb: u32 = if ratio > 0.5 {
+                0x4cb596u32
             } else if ratio > 0.25 {
-                ui.Color.from_rgb(0xe5a835u32, 0.98)
+                0xe5a835u32
             } else {
-                ui.Color.from_rgb(0xd9483bu32, 0.98)
+                0xd9483bu32
             }
-            push_rect(mut out, bx - 1.2, by - 1.2, bar_w + 2.4, bar_h + 2.4, ui.Color.from_rgb(0x181410u32, 0.94))
-            push_rect(mut out, bx, by, bar_w, bar_h, ui.Color.from_rgb(0x36302au32, 0.92))
+            // Inset well with a brass hairline frame.
+            push_rect(mut out, bx - 1.6, by - 1.6, bar_w + 3.2, bar_h + 3.2, ui.Color.from_rgb(0x141009u32, 0.92))
+            push_rect(mut out, bx - 0.8, by - 0.8, bar_w + 1.6, bar_h + 1.6, ui.Color.from_rgb(0x8a6a33u32, 0.85))
+            push_rect(mut out, bx, by, bar_w, bar_h, ui.Color.from_rgb(0x2a241cu32, 0.95))
             if ratio > 0.0 {
-                push_rect(mut out, bx, by, bar_w * ratio, bar_h, fill_c)
+                let fill = ui.Color.from_rgb(fill_rgb, 1.0)
+                push_rect_grad(mut out, bx, by, bar_w * ratio, bar_h, lit(fill, 1.25, 0.98), lit(fill, 0.80, 0.98))
+                for k in 1u64..4u64 {
+                    let tx: f32 = bx + bar_w * (k.to_f32() * 0.25)
+                    if tx < bx + bar_w * ratio {
+                        push_rect(mut out, tx, by, 0.8, bar_h, ui.Color.from_rgb(0x141009u32, 0.35))
+                    }
+                }
             }
         }
     }
 
-    // 7. Instant Sniper vermilion-gold rail beams
-    for beam in g.beams {
-        let frac: f32 = 1.0 - std.f32.clamp(beam.age / beam.ttl, 0.0, 1.0)
-        let dark_edge = ui.Color.from_rgb(0x28110eu32, frac * 0.55)
-        let outer = ui.Color.with_alpha(tower_color(beam.kind), frac * 0.88)
-        let core = ui.Color.from_rgb(0xfff5e2u32, frac * 0.98)
-        push_segment(mut out, beam.x0, beam.y0, beam.x1, beam.y1, 8.6 * frac + 2.0, dark_edge)
-        push_segment(mut out, beam.x0, beam.y0, beam.x1, beam.y1, 5.8 * frac + 1.4, outer)
-        push_segment(mut out, beam.x0, beam.y0, beam.x1, beam.y1, 2.2 * frac + 0.8, core)
-    }
-
-    // 8. Traveling projectiles with subtle shadow & ink rim
+    // 8. Traveling projectiles with lit heads and soft shadows
     for p in g.projectiles {
         if !p.alive { continue }
         let col = tower_color(p.kind)
@@ -521,40 +776,80 @@ pub fn build_board_tris(g: Game) -> Vec<ui.engine.TriInst> {
             .Dart => {
                 push_segment(mut out, p.prev_x, p.prev_y, p.x, p.y, 2.8, ui.Color.with_alpha(col, 0.65))
                 push_poly(mut out, p.x, p.y, 6.2, 3u64, ang, ink)
-                push_poly(mut out, p.x, p.y, 4.5, 3u64, ang, gleam)
+                push_poly_lit(mut out, p.x, p.y, 4.5, 3u64, ang, gleam, 1.0, 0.62, 0.50, 0.35)
             }
             .Cannon => {
-                push_poly(mut out, p.x + 1.8, p.y + 2.4, 6.0, 8u64, 0.0, ui.Color.from_rgb(0x14100cu32, 0.32))
+                push_soft_shadow(mut out, p.x + 1.8, p.y + 2.4, 7.0, 4.0, 0.30)
                 push_poly(mut out, p.x, p.y, 6.8, 8u64, 0.0, ink)
-                push_poly(mut out, p.x, p.y, 5.4, 8u64, 0.0, col)
-                push_poly(mut out, p.x - 1.0, p.y - 1.0, 2.4, 8u64, 0.0, gleam)
+                push_poly_lit(mut out, p.x, p.y, 5.4, 8u64, 0.0, col, 1.0, 0.60, 0.55, 0.35)
+                push_poly_lit(mut out, p.x - 1.0, p.y - 1.0, 2.4, 8u64, 0.0, gleam, 1.0, 0.65, 0.45, 0.30)
             }
             .Frost => {
                 push_poly(mut out, p.x, p.y, 6.4, 6u64, g.elapsed * 5.0, ink)
-                push_poly(mut out, p.x, p.y, 5.0, 6u64, g.elapsed * 5.0, col)
-                push_poly(mut out, p.x, p.y, 2.4, 6u64, 0.0, gleam)
+                push_poly_lit(mut out, p.x, p.y, 5.0, 6u64, g.elapsed * 5.0, col, 1.0, 0.60, 0.55, 0.35)
+                push_poly_lit(mut out, p.x, p.y, 2.4, 6u64, 0.0, gleam, 1.0, 0.65, 0.45, 0.30)
             }
             .Sniper => {}
         }
     }
 
-    // 9. Geometric shard death bursts
-    for sh in g.shards {
-        let frac: f32 = 1.0 - std.f32.clamp(sh.age / sh.ttl, 0.0, 1.0)
-        let col = ui.Color.with_alpha(enemy_color(sh.enemy_kind), frac)
-        let sz = sh.size * (0.42 + 0.58 * frac)
-        push_poly(mut out, sh.x, sh.y, sz + 0.9, 3u64, sh.angle, ui.Color.from_rgb(0x181410u32, frac * 0.7))
-        push_poly(mut out, sh.x, sh.y, sz, 3u64, sh.angle, col)
+    // 9. Instant Sniper rail beams: tapered glow + hot core + impact flare
+    for beam in g.beams {
+        let frac: f32 = 1.0 - std.f32.clamp(beam.age / beam.ttl, 0.0, 1.0)
+        push_beam(mut out, beam.x0, beam.y0, beam.x1, beam.y1, frac, tower_rgb(beam.kind))
+        push_glow(mut out, beam.x1, beam.y1, 12.0 * frac + 3.0, tower_rgb(beam.kind), frac * 0.38)
+        push_flare(mut out, beam.x1, beam.y1, 7.0 * frac + 2.5, beam.age * 9.0, 0xfff1d6u32, frac * 0.85)
+        push_glow(mut out, beam.x0, beam.y0, 8.0 * frac + 2.0, 0xfff1d6u32, frac * 0.35)
     }
 
-    // 10. Subtle vermilion edge flash on core breach
+    // 10. Gravity sparks as velocity streaks with hot heads
+    for s in g.sparks {
+        let frac: f32 = 1.0 - std.f32.clamp(s.age / s.ttl, 0.0, 1.0)
+        let base = ui.Color.from_rgb(s.rgb, 1.0)
+        let hx: f32 = s.x - s.vx * 0.022
+        let hy: f32 = s.y - s.vy * 0.022
+        let dx: f32 = s.x - hx
+        let dy: f32 = s.y - hy
+        let len: f32 = std.f32.hypot(dx, dy)
+        if len > 0.01 {
+            let nx: f32 = (0.0 - dy / len) * 1.1
+            let ny: f32 = (dx / len) * 1.1
+            let head = ui.Color.with_alpha(base, frac)
+            let tail = ui.Color.with_alpha(base, 0.0)
+            push_tri_c(mut out, s.x + nx, s.y + ny, hx + nx, hy + ny, hx - nx, hy - ny, head, tail, tail)
+            push_tri_c(mut out, s.x + nx, s.y + ny, hx - nx, hy - ny, s.x - nx, s.y - ny, head, tail, head)
+        }
+        push_glow(mut out, s.x, s.y, 2.4, s.rgb, frac * 0.80)
+    }
+
+    // 11. Rising smoke puffs (soft radial gradients, drawn over the action)
+    for s in g.smokes {
+        let frac: f32 = std.f32.clamp(s.age / s.ttl, 0.0, 1.0)
+        let grow: f32 = s.r * (1.0 + s.age * 2.4)
+        let a: f32 = (1.0 - frac) * 0.38
+        push_glow(mut out, s.x, s.y, grow, s.rgb, a)
+        push_glow(mut out, s.x + 2.0, s.y - 1.5, grow * 0.70, s.rgb, a * 0.80)
+    }
+
+    // 12. Geometric shard death bursts (key-lit)
+    for sh in g.shards {
+        let frac: f32 = 1.0 - std.f32.clamp(sh.age / sh.ttl, 0.0, 1.0)
+        let col = enemy_color(sh.enemy_kind)
+        let sz = sh.size * (0.42 + 0.58 * frac)
+        push_poly(mut out, sh.x, sh.y, sz + 0.9, 3u64, sh.angle, ui.Color.from_rgb(0x181410u32, frac * 0.7))
+        push_poly_lit(mut out, sh.x, sh.y, sz, 3u64, sh.angle, col, frac, 0.60, 0.50, 0.30)
+    }
+
+    // 13. Soft vermilion edge flash on core breach (gradient inward, not flat bars)
     if g.damage_flash > 0.01 {
-        let a: f32 = std.f32.clamp(g.damage_flash * 0.55, 0.0, 0.36)
+        let a: f32 = std.f32.clamp(g.damage_flash * 0.50, 0.0, 0.34)
         let red = ui.Color.from_rgb(0xbe3b2bu32, a)
-        push_rect(mut out, 0.0, 0.0, BOARD_W, 8.0, red)
-        push_rect(mut out, 0.0, BOARD_H - 8.0, BOARD_W, 8.0, red)
-        push_rect(mut out, 0.0, 8.0, 8.0, BOARD_H - 16.0, red)
-        push_rect(mut out, BOARD_W - 8.0, 8.0, 8.0, BOARD_H - 16.0, red)
+        let clear = ui.Color.from_rgb(0xbe3b2bu32, 0.0)
+        let band: f32 = 14.0
+        push_rect_grad(mut out, 0.0, 0.0, BOARD_W, band, red, clear)
+        push_rect_grad(mut out, 0.0, BOARD_H - band, BOARD_W, band, clear, red)
+        push_rect_grad_h(mut out, 0.0, 0.0, band, BOARD_H, red, clear)
+        push_rect_grad_h(mut out, BOARD_W - band, 0.0, band, BOARD_H, clear, red)
     }
 
     out

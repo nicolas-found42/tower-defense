@@ -6,14 +6,16 @@ namespace tower_defense
 pub const FACE_SERIF: u8 = 16u8
 pub const FACE_SANS: u8 = 17u8
 pub const FACE_MONO_CRAFT: u8 = 18u8
+pub const FACE_DISPLAY: u8 = 19u8
 
-/// Uploaded GPU texture handles and registered font face slots (56 bytes, `Copy`).
+/// Uploaded GPU texture handles and registered font face slots (`Copy`).
 @derive(Copy)
 pub struct ArtAtlas {
     pub board_plate: ui.ImageId
     pub desk_bg: ui.ImageId
     pub plaque_frame: ui.ImageId
     pub emblem_crest: ui.ImageId
+    pub folio_bg: ui.ImageId
     pub tower_dart: ui.ImageId
     pub tower_cannon: ui.ImageId
     pub tower_frost: ui.ImageId
@@ -26,6 +28,7 @@ pub struct ArtAtlas {
     pub serif_face: u8
     pub sans_face: u8
     pub mono_face: u8
+    pub display_face: u8
 }
 
 pub fn ArtAtlas.none() -> ArtAtlas {
@@ -35,6 +38,7 @@ pub fn ArtAtlas.none() -> ArtAtlas {
         desk_bg: none
         plaque_frame: none
         emblem_crest: none
+        folio_bg: none
         tower_dart: none
         tower_cannon: none
         tower_frost: none
@@ -47,6 +51,7 @@ pub fn ArtAtlas.none() -> ArtAtlas {
         serif_face: ui.FACE_BOLD
         sans_face: ui.FACE_REGULAR
         mono_face: ui.FACE_TABULAR_MONO
+        display_face: ui.FACE_BOLD
     }
 }
 
@@ -102,12 +107,14 @@ pub fn load_art_atlas(mut sh: ui.Window) -> ArtAtlas needs { ui.WindowHost, std.
     let serif = register_face(mut sh, FACE_SERIF, "assets/fonts/SourceSerif4-Bold.ttf", "Georgia", 3u8, ui.FACE_BOLD)
     let sans = register_face(mut sh, FACE_SANS, "assets/fonts/Figtree-SemiBold.ttf", "Avenir Next", 2u8, ui.FACE_MEDIUM)
     let mono = register_face(mut sh, FACE_MONO_CRAFT, "assets/fonts/LiberationMono-Bold.ttf", "Menlo", 3u8, ui.FACE_TABULAR_MONO)
+    let display = register_face(mut sh, FACE_DISPLAY, "assets/fonts/PlayfairDisplay.ttf", "Palatino", 4u8, ui.FACE_BOLD)
 
     ArtAtlas {
         board_plate: try_upload_asset(mut sh, "assets/board_plate.jpg")
         desk_bg: try_upload_asset(mut sh, "assets/desk_bg.jpg")
         plaque_frame: try_upload_asset(mut sh, "assets/plaque_frame.jpg")
         emblem_crest: try_upload_asset(mut sh, "assets/emblem_crest.png")
+        folio_bg: try_upload_asset(mut sh, "assets/folio_bg.jpg")
         tower_dart: try_upload_asset(mut sh, "assets/tower_dart.png")
         tower_cannon: try_upload_asset(mut sh, "assets/tower_cannon.png")
         tower_frost: try_upload_asset(mut sh, "assets/tower_frost.png")
@@ -120,5 +127,6 @@ pub fn load_art_atlas(mut sh: ui.Window) -> ArtAtlas needs { ui.WindowHost, std.
         serif_face: serif
         sans_face: sans
         mono_face: mono
+        display_face: display
     }
 }
