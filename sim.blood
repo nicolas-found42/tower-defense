@@ -396,6 +396,22 @@ priv fn step_enemies(mut g: Game, dt: f32) {
     }
 }
 
+priv fn beam_hits_circle(ax: f32, ay: f32, bx: f32, by: f32, cx: f32, cy: f32, radius: f32) -> bool {
+    let vx: f32 = bx - ax
+    let vy: f32 = by - ay
+    let len_sq: f32 = vx * vx + vy * vy
+    let t: f32 = if len_sq > 0.0001 {
+        std.f32.clamp(((cx - ax) * vx + (cy - ay) * vy) / len_sq, 0.0, 1.0)
+    } else {
+        0.0
+    }
+    let px: f32 = ax + vx * t
+    let py: f32 = ay + vy * t
+    let dx: f32 = cx - px
+    let dy: f32 = cy - py
+    dx * dx + dy * dy <= radius * radius
+}
+
 priv fn step_towers(mut g: Game, dt: f32) {
     if g.phase is .GameOver || g.phase is .Victory { return }
     for i in 0u64..g.towers.len() {
@@ -414,7 +430,7 @@ priv fn step_towers(mut g: Game, dt: f32) {
                 next_cd = tower_effective_interval(t.kind, t.level)
                 next_recoil = 1.0
                 if t.kind is .Sniper {
-                    // Instant rail beam hit + visual beam trace.
+                    // Instant piercing rail beam hit + visual beam trace.
                     let (sy, sx) = std.f32.sin_cos(aim)
                     let muzzle_x: f32 = center.x + sx * 19.0
                     let muzzle_y: f32 = center.y + sy * 19.0
@@ -427,15 +443,22 @@ priv fn step_towers(mut g: Game, dt: f32) {
                         ttl: 0.24
                         kind: .Sniper
                     })
-                    g.rings.push(RingFx {
-                        x: target.x
-                        y: target.y
-                        max_radius: 22.0
-                        age: 0.0
-                        ttl: 0.22
-                        kind: .Sniper
-                    })
-                    apply_damage_to_enemy(mut g, e_idx, dmg, 1.0, 0.0, t.id)
+                    for ei in 0u64..g.enemies.len() {
+                        let e = g.enemies[ei]
+                        if !e.alive { continue }
+                        let hit_r: f32 = enemy_spec(e.kind).radius + 3.0
+                        if ei == e_idx || beam_hits_circle(center.x, center.y, target.x, target.y, e.x, e.y, hit_r) {
+                            g.rings.push(RingFx {
+                                x: e.x
+                                y: e.y
+                                max_radius: if ei == e_idx { 22.0 } else { 16.0 }
+                                age: 0.0
+                                ttl: 0.22
+                                kind: .Sniper
+                            })
+                            apply_damage_to_enemy(mut g, ei, dmg, 1.0, 0.0, t.id)
+                        }
+                    }
                 } else {
                     let (sy, sx) = std.f32.sin_cos(aim)
                     let muzzle_x: f32 = center.x + sx * 16.0
