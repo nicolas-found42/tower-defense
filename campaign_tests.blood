@@ -196,6 +196,56 @@ test "each captain order affects combat and both ability clocks freeze on hold" 
     }
 }
 
+test "Draft adds shots beyond the Forge V Hive volley" {
+    let g = new_game()
+    g.gold = 50000u64
+    assert place_tower(mut g, 2u64, 3u64, .Hive).is_some()
+    for _ in 0u64..5u64 { assert advance_track(mut g, 0u64) }
+    g.seals[7u64] = 2u64
+    g.phase = .InWave
+    g.enemies.push(test_enemy(90u64, .Circle, 1000.0, 104.0))
+    step_towers(mut g, 0.01)
+    assert g.projectiles.len() == 10u64
+}
+
+test "stacked Relay reaches seventeen distinct targets with a Forge V Dynamo" {
+    let g = new_game()
+    g.gold = 50000u64
+    assert place_tower(mut g, 2u64, 3u64, .Dynamo).is_some()
+    for _ in 0u64..5u64 { assert advance_track(mut g, 0u64) }
+    g.seals[12u64] = 5u64
+    g.phase = .InWave
+    for i in 0u64..17u64 {
+        g.enemies.push(test_enemy(90u64 + i, .Circle, 1000.0, 104.0 + i.to_f32()))
+    }
+    step_towers(mut g, 0.01)
+    assert g.beams.len() == 17u64
+    for i in 0u64..17u64 { assert g.enemies[i].hp < 1000.0 }
+}
+
+test "choosing Iron cancels Risk before dispatch and payout" {
+    let g = new_game()
+    let w = ui.Scene.open<Msg>(512u64, WINDOW_W, WINDOW_H)
+    let sh = ui.FakeShell {}
+    let _ = w.step_with(g, mut sh, ui.OutlineText {}, draw_game)
+    let root = ui.key("desk_root").child("root")
+    let inspector = root.child("main").child("sidebar").child("sidebar_inner").child("folio_body").child("folio_upper").child("inspector")
+    w.input_with(mut g, .Activate { id: root.child("topbar").child("controls").child("wager") }, draw_game, on_game)
+    assert g.wager
+    for _ in 0u64..4u64 {
+        w.input_with(mut g, .Activate { id: inspector.child("chart_config").child("contract") }, draw_game, on_game)
+    }
+    assert g.contract is .Iron && g.lives == 1u64
+    assert !g.wager
+    assert start_next_wave(mut g)
+    let normal = build_wave_entries(1u64)
+    assert g.spawn_queue[0u64].hp_scale == normal[0u64].hp_scale
+    assert g.spawn_queue[1u64].delay == normal[1u64].delay
+    g.spawn_queue.clear()
+    step_sim(mut g, 0.05)
+    assert g.gold == START_GOLD + 35u64
+}
+
 test "risk reward requires a clean clear, Iron blocks bonuses and Outpost enforces capacity" {
     for lost in 0u64..2u64 {
         let g = new_game()

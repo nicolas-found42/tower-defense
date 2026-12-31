@@ -844,6 +844,10 @@ pub fn on_game(mut g: Game, move msg: Msg, move cmds: ui.Cmds<Msg>) -> ui.Cmds<M
             if configurable(g) {
                 g.contract = next_contract(g.contract)
                 g.lives = if g.contract is .Iron { 1u64 } else { START_LIVES }
+                if g.contract is .Iron && g.wager {
+                    g.wager = false
+                    g.banner = "Risk cancelled. Iron allows no wagers."
+                }
             }
         }
         .Captain => { if configurable(g) { g.captain = (g.captain + 1u64) % 6u64 } }

@@ -32,6 +32,7 @@ Regenerate current captures with `python3 tools/forge_evidence.py`, or rebuild t
 | [Combat](after-combat.jpg), [Star](after-boss.jpg), [folio](after-folio.jpg) | Scripted demonstrations with extra gold |
 | [Workshop clip](after-gameplay.mp4) | Funded showcase of placement, Relay IV, Salvo and Overdrive |
 | [Campaign clip](after-campaign.mp4) | Earned wave 15 draft, Intel, Risk and targeting on Switchback |
+| [Iron comparison](iron.mp4) and [old](before-iron.png) / [new](after-iron.png) banners | Enable Risk before deployment, cycle to Iron, launch wave one. The top sequence shows the original PR at `731b333`. The bottom shows the fix. Each UI event advances one frame of the comparison per second. |
 | [Masterwork reel](armament-parade.gif) | AniCraft sequence with all 34 Forge V signatures |
 
-The workshop and Relay stills use funded fixtures. The win, draft and Intel captures run the full policy to the requested wave and fail the capture if the game never reaches that state. The older `before-*` files preserve the original four-tower comparison.
+The workshop and Relay stills use funded fixtures. The win, draft and Intel captures run the full policy to the requested wave and fail the capture if the game never reaches that state. The Iron comparison uses a separate headless replay of the button sequence in the contract regression test.

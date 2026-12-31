@@ -820,7 +820,7 @@ priv fn step_towers(mut g: Game, dt: f32) {
                         let last_x: f32 = target.x
                         let last_y: f32 = target.y
                         let jump: u64 = 1u64
-                        while jump < spec.chain_jumps && jump < 16u64 {
+                        while jump < spec.chain_jumps {
                             let best_idx: Option<u64> = .None
                             let best_sq: f32 = spec.chain_range * spec.chain_range
                             for ei in 0u64..g.enemies.len() {
@@ -906,8 +906,7 @@ priv fn step_towers(mut g: Game, dt: f32) {
                     }
                     .Projectile => {
                         let used: Vec<u64> = []
-                        let shot_i: u64 = 0u64
-                        while shot_i < spec.shots && shot_i < 8u64 {
+                        for shot_i in 0u64..spec.shots {
                             let shot_idx: u64 = e_idx
                             if shot_i > 0u64 {
                                 if pick_target_excluding(g, t, range, used.view_of()) is .Some(other_idx) {
@@ -955,7 +954,6 @@ priv fn step_towers(mut g: Game, dt: f32) {
                                     alive: true
                                 })
                             }
-                            shot_i += 1u64
                         }
                     }
                     .Aura => {}
