@@ -40,10 +40,12 @@ photocraft-cli run "$OUT/desk_bg.jpg" --in-place \
   --cmd image.adjustments.levels --params '{"inBlack":8,"inWhite":248,"gamma":1.03}' \
   --cmd image.adjustments.colorBalance --params '{"midtones":[3,1,-4],"shadows":[2,0,-3],"preserveLuminosity":true}' \
   --out "$OUT/desk_bg.jpg" >/dev/null
-photocraft-cli run "$OUT/board_plate.jpg" --in-place \
+for plate in "$OUT"/board_plate*.jpg; do
+  photocraft-cli run "$plate" --in-place \
   --cmd image.adjustments.levels --params '{"inBlack":4,"inWhite":252,"gamma":1.0}' \
   --cmd image.adjustments.colorBalance --params '{"highlights":[2,1,-3],"preserveLuminosity":true}' \
-  --out "$OUT/board_plate.jpg" >/dev/null
+  --out "$plate" >/dev/null
+done
 photocraft-cli run "$OUT/folio_bg.jpg" --in-place \
   --cmd image.adjustments.levels --params '{"gamma":1.02}' \
   --cmd image.adjustments.colorBalance --params '{"midtones":[2,1,-3],"preserveLuminosity":true}' \

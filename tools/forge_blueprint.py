@@ -9,6 +9,7 @@ Outputs (via Storytold CADCraft):
   docs/blueprints/shape-bastion-survey.png
   docs/blueprints/shape-bastion-survey.pdf
 """
+from forge_assets import charts
 import json
 import os
 import subprocess
@@ -20,7 +21,7 @@ os.makedirs(OUT, exist_ok=True)
 COLS, ROWS = 16, 10
 TILE = 52
 W, H = 832, 520
-WAYPOINTS_GAME = [(0, 1), (4, 1), (4, 7), (8, 7), (8, 2), (12, 2), (12, 8), (15, 8)]
+WAYPOINTS_GAME = next(charts())
 
 
 def waypoint_cad(c, r):

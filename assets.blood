@@ -49,7 +49,8 @@ priv const TOWER_ICON_PATHS: [str; 34] = [
 /// Uploaded GPU texture handles and registered font face slots (`Copy`).
 @derive(Copy)
 pub struct ArtAtlas {
-    pub board_plate: ui.ImageId
+    pub tracks: [ui.ImageId; 3]
+    pub boards: [ui.ImageId; 6]
     pub desk_bg: ui.ImageId
     pub plaque_frame: ui.ImageId
     pub emblem_crest: ui.ImageId
@@ -69,7 +70,8 @@ pub struct ArtAtlas {
 pub fn ArtAtlas.none() -> ArtAtlas {
     let none = ui.ImageId.none()
     ArtAtlas {
-        board_plate: none
+        tracks: [none; 3]
+        boards: [none; 6]
         desk_bg: none
         plaque_frame: none
         emblem_crest: none
@@ -142,7 +144,19 @@ pub fn load_art_atlas(mut sh: ui.Window) -> ArtAtlas needs { ui.WindowHost, std.
     }
 
     ArtAtlas {
-        board_plate: try_upload_asset(mut sh, "assets/board_plate.jpg")
+        tracks: [
+            try_upload_asset(mut sh, "assets/track_forge.png")
+            try_upload_asset(mut sh, "assets/track_relay.png")
+            try_upload_asset(mut sh, "assets/track_watch.png")
+        ]
+        boards: [
+            try_upload_asset(mut sh, "assets/board_plate.jpg")
+            try_upload_asset(mut sh, "assets/board_plate1.jpg")
+            try_upload_asset(mut sh, "assets/board_plate2.jpg")
+            try_upload_asset(mut sh, "assets/board_plate3.jpg")
+            try_upload_asset(mut sh, "assets/board_plate4.jpg")
+            try_upload_asset(mut sh, "assets/board_plate5.jpg")
+        ]
         desk_bg: try_upload_asset(mut sh, "assets/desk_bg.jpg")
         plaque_frame: try_upload_asset(mut sh, "assets/plaque_frame.jpg")
         emblem_crest: try_upload_asset(mut sh, "assets/emblem_crest.png")

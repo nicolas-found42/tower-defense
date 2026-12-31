@@ -216,6 +216,16 @@ def write_outputs(rows):
     docs = os.path.join(ROOT, "docs")
     os.makedirs(docs, exist_ok=True)
     derived = [derive(r) for r in rows]
+    with open(os.path.join(ROOT, "workshop.blood"), encoding="utf-8") as f:
+        source = f.read()
+    names = re.findall(r'"([^"]+)"', source.split("pub const MASTERWORKS:", 1)[1].split("\n]", 1)[0])
+    rates = list(map(int, re.findall(r"(\d+)u64", source.split("let rates:", 1)[1].split("= [", 1)[1].split("]", 1)[0])))
+    assert len(names) == len(derived) and len(rates) == 5
+    for row in derived:
+        row["forge_v"] = names[row["index"]]
+        prices = [int(row["cost"]) * rate // 100 for rate in rates]
+        row["track_v"] = sum(prices)
+        row["minor_ii"] = sum(prices[:2])
     fields = sorted({k for r in derived for k in r.keys()}, key=lambda k: (list(derived[0].keys()).index(k) if k in derived[0] else 999, k))
     # Stable, readable column order.
     preferred = [
@@ -229,7 +239,7 @@ def write_outputs(rows):
     ]
     fields = [f for f in preferred if f in {k for r in derived for k in r}] + [f for f in fields if f not in preferred]
     with open(os.path.join(docs, "balance.csv"), "w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore")
+        writer = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore", lineterminator="\n")
         writer.writeheader()
         writer.writerows(derived)
     with open(os.path.join(docs, "balance.json"), "w", encoding="utf-8") as f:
@@ -238,9 +248,16 @@ def write_outputs(rows):
 
     lines = []
     lines.append("# Shape Bastion — 34-Tower Balance Ledger\n")
-    lines.append("Generated directly from `model.blood` by `python3 tools/balance_report.py`. "
+    lines.append("Base chassis figures come from `model.blood`, track prices and signatures from `workshop.blood` by `python3 tools/balance_report.py`. "
                  "`Sustained DPS` includes expected critical damage and steady burn; "
                  "`Packed ×3` estimates three clustered enemies for splash/nova/chain/pierce hulls.\n")
+    lines.append("## Workshop commissions\n")
+    lines.append("Gold below covers just the specialization. The base tower and chassis upgrades are separate purchases.\n")
+    lines.append("| Tower | Forge V | Major V | Minor II |")
+    lines.append("| --- | --- | ---: | ---: |")
+    for row in derived:
+        lines.append(f"| {row['name']} | {row['forge_v']} | {row['track_v']} | {row['minor_ii']} |")
+    lines.append("")
     lines.append("## Balance guardrails\n")
     combat = [r for r in derived if r["attack"] != "Aura" and r["support_total_pct"] == 0.0]
     direct = [r for r in combat if r["income_on_wave"] == 0 and r["slow_factor"] == 1.0 and r["bounty_bonus"] == 0.0]

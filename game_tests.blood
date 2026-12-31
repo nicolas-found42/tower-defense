@@ -3,7 +3,7 @@
 namespace tower_defense
 
 priv fn test_enemy(id: u64, kind: EnemyKind, hp: f32, path_dist: f32) -> Enemy {
-    let (pos, ang) = sample_path(path_dist)
+    let (pos, ang) = sample_path(0u64, path_dist)
     Enemy {
         id
         kind
@@ -151,32 +151,32 @@ test "targeted bonuses, marks, stuns, execute, and bounty apply correctly" {
     g.enemies.push(test_enemy(1u64, .Circle, 100.0, 100.0))
     g.enemies.push(test_enemy(2u64, .Square, 100.0, 100.0))
     // Chevron fast bonus: Circle speed 74 qualifies, Square speed 55 does not.
-    apply_hit(mut g, 0u64, .Chaser, 10.0, 0u64, 0.0)
-    apply_hit(mut g, 1u64, .Chaser, 10.0, 0u64, 0.0)
+    apply_hit(mut g, 0u64, .Chaser, 10.0, 0u64, 0.0, [0u64; 3])
+    apply_hit(mut g, 1u64, .Chaser, 10.0, 0u64, 0.0, [0u64; 3])
     assert g.enemies[0u64].hp < 85.0
     assert g.enemies[1u64].hp == 90.0
     // Overwatch mark amplifies the following Dart hit by 20%.
-    apply_hit(mut g, 1u64, .Overwatch, 0.0, 0u64, 0.0)
+    apply_hit(mut g, 1u64, .Overwatch, 0.0, 0u64, 0.0, [0u64; 3])
     assert g.enemies[1u64].mark_bonus > 0.19
     let hp_before = g.enemies[1u64].hp
-    apply_hit(mut g, 1u64, .Dart, 20.0, 0u64, 0.0)
+    apply_hit(mut g, 1u64, .Dart, 20.0, 0u64, 0.0, [0u64; 3])
     assert hp_before - g.enemies[1u64].hp > 23.9
     assert hp_before - g.enemies[1u64].hp < 24.1
     // Reaper execute bonus below 35% health.
     let low = test_enemy(3u64, .Pentagon, 100.0, 300.0)
     g.enemies.push(Enemy { hp: 30.0, ..low })
-    apply_hit(mut g, 2u64, .Reaper, 30.0, 0u64, 0.0)
+    apply_hit(mut g, 2u64, .Reaper, 30.0, 0u64, 0.0, [0u64; 3])
     assert !g.enemies[2u64].alive
     // Arrow Ballista bonus against Star Boss only.
     g.enemies.push(test_enemy(4u64, .StarBoss, 500.0, 400.0))
     g.enemies.push(test_enemy(5u64, .Pentagon, 500.0, 400.0))
-    apply_hit(mut g, 3u64, .Ballista, 100.0, 0u64, 0.0)
-    apply_hit(mut g, 4u64, .Ballista, 100.0, 0u64, 0.0)
+    apply_hit(mut g, 3u64, .Ballista, 100.0, 0u64, 0.0, [0u64; 3])
+    apply_hit(mut g, 4u64, .Ballista, 100.0, 0u64, 0.0, [0u64; 3])
     assert g.enemies[3u64].hp < 340.0
     assert g.enemies[4u64].hp == 400.0
     // Heptagon Hammer stun: deterministic roll 0.0 triggers for enemy id 6 (22.2%).
     g.enemies.push(test_enemy(6u64, .Square, 1000.0, 600.0))
-    apply_hit(mut g, 5u64, .Hammer, 1.0, 0u64, 0.0)
+    apply_hit(mut g, 5u64, .Hammer, 1.0, 0u64, 0.0, [0u64; 3])
     assert g.enemies[5u64].stun_timer > 0.0
     let dist_before = g.enemies[5u64].dist
     g.wave = 1u64
@@ -191,7 +191,7 @@ test "targeted bonuses, marks, stuns, execute, and bounty apply correctly" {
     let gold_before = g.gold
     g.enemies.push(test_enemy(7u64, .Circle, 10.0, 800.0))
     let last_idx = g.enemies.len() - 1u64
-    apply_hit(mut g, last_idx, .Larcenist, 50.0, 0u64, 0.0)
+    apply_hit(mut g, last_idx, .Larcenist, 50.0, 0u64, 0.0, [0u64; 3])
     assert g.gold == gold_before + 18u64
 }
 
@@ -277,6 +277,7 @@ priv fn bot_wave(mut g: Game) -> bool {
 
 test "real-economy campaign with a mixed added-tower roster reaches victory" {
     let g = new_game()
+    g.contract = .Patrol
     // Wave 1: cheap kinetic anchor + early Mint economy.
     bot_buy(mut g, 5u64, 2u64, .Dart, 1u64)
     bot_buy(mut g, 5u64, 3u64, .Mint, 1u64)
@@ -336,22 +337,22 @@ test "real-economy campaign with a mixed added-tower roster reaches victory" {
     assert bot_wave(mut g)
 
     assert g.phase is .Victory
-    assert g.wave == MAX_WAVES
+    assert g.wave == 10u64
     assert g.lives > 0u64
     assert g.kills > 100u64
 }
 
 test "path tiles are non-buildable and off-path tiles are buildable" {
     let g = new_game()
-    assert is_path_cell(0u64, 1u64)
-    assert is_path_cell(4u64, 4u64)
-    assert is_path_cell(15u64, 8u64)
+    assert is_path_cell(0u64, 0u64, 1u64)
+    assert is_path_cell(0u64, 4u64, 4u64)
+    assert is_path_cell(0u64, 15u64, 8u64)
     assert !can_build_at(g, 0u64, 1u64)
     assert !can_build_at(g, 4u64, 4u64)
     assert !can_build_at(g, 16u64, 0u64)
     assert can_build_at(g, 5u64, 3u64)
     assert can_build_at(g, 3u64, 4u64)
-    assert total_path_length() > 1600.0
+    assert total_path_length(0u64) > 1600.0
 }
 
 test "tower placement, upgrade, and 70 percent sell refund economy" {
@@ -391,8 +392,8 @@ test "frost tower chills and cannon tower deals splash damage" {
     g.wave = 1u64
     g.phase = .InWave
     // Spawn two tight enemies on track segment 0..4 at row 1
-    let (p1, a1) = sample_path(100.0)
-    let (p2, a2) = sample_path(112.0)
+    let (p1, a1) = sample_path(0u64, 100.0)
+    let (p2, a2) = sample_path(0u64, 112.0)
     g.enemies.push(Enemy {
         id: 100u64, kind: .Pentagon, hp: 300.0, max_hp: 300.0, dist: 100.0,
         x: p1.x, y: p1.y, angle: a1, spin: 0.0, slow_timer: 0.0, slow_factor: 1.0,
@@ -436,8 +437,8 @@ test "sniper fires instant long-range beam and targets strongest when configured
     g.wave = 1u64
     g.phase = .InWave
     // Place weaker Circle off the Sniper->Pentagon beam line to verify targeting priority.
-    let (p_front, a_front) = sample_path(330.0)
-    let (p_back, a_back) = sample_path(180.0)
+    let (p_front, a_front) = sample_path(0u64, 330.0)
+    let (p_back, a_back) = sample_path(0u64, 180.0)
     g.enemies.push(Enemy {
         id: 201u64, kind: .Circle, hp: 40.0, max_hp: 40.0, dist: 330.0,
         x: p_front.x, y: p_front.y, angle: a_front, spin: 0.0, slow_timer: 0.0, slow_factor: 1.0,
@@ -470,11 +471,11 @@ test "sniper piercing beam damages aligned enemies along the segment" {
     g.wave = 1u64
     g.phase = .InWave
     // Primary strongest target farther left along row 1 (x = 126, y = 78).
-    let (p_far, a_far) = sample_path(100.0)
+    let (p_far, a_far) = sample_path(0u64, 100.0)
     // Intersecting enemy directly between Sniper (338, 78) and target (126, 78) at (226, 78).
-    let (p_mid, a_mid) = sample_path(200.0)
+    let (p_mid, a_mid) = sample_path(0u64, 200.0)
     // Off-line enemy down column 4 (x = 234, y = 180) outside the beam segment.
-    let (p_off, a_off) = sample_path(310.0)
+    let (p_off, a_off) = sample_path(0u64, 310.0)
 
     g.enemies.push(Enemy {
         id: 210u64, kind: .Pentagon, hp: 220.0, max_hp: 220.0, dist: 100.0,
@@ -511,8 +512,8 @@ test "enemy leaking past nexus deducts lives and triggers game over" {
     g.lives = 1u64
     g.wave = 1u64
     g.phase = .InWave
-    let end_dist = total_path_length() - 2.0
-    let (pos, ang) = sample_path(end_dist)
+    let end_dist = total_path_length(0u64) - 2.0
+    let (pos, ang) = sample_path(0u64, end_dist)
     g.enemies.push(Enemy {
         id: 300u64, kind: .Circle, hp: 50.0, max_hp: 50.0, dist: end_dist,
         x: pos.x, y: pos.y, angle: ang, spin: 0.0, slow_timer: 0.0, slow_factor: 1.0,
@@ -529,6 +530,7 @@ test "enemy leaking past nexus deducts lives and triggers game over" {
 
 test "full 10-wave defense reaches victory" {
     let g = new_game()
+    g.contract = .Patrol
     g.gold = 2200u64
     // Build a well-balanced geometric defense line covering every turn.
     let _ = place_tower(mut g, 5u64, 2u64, .Dart)
@@ -555,7 +557,7 @@ test "full 10-wave defense reaches victory" {
         ticks += 1u64
     }
     assert g.phase is .Victory
-    assert g.wave == MAX_WAVES
+    assert g.wave == 10u64
     assert g.lives > 0u64
     assert g.kills > 80u64
     // Every projectile-firing and beam-firing tower tracks its own kill count.

@@ -44,7 +44,7 @@ def main():
         "cost": 8, "range": 8, "damage": 9, "fire_interval": 11, "attack": 12,
         "attack_kind": 12, "shots": 7, "splash_radius": 11, "tags": 46, "desc": 27,
         "sustained_dps": 13, "packed3_dps": 12, "dps_per_gold": 12, "packed3_per_gold": 13,
-        "raw_dps": 10,
+        "raw_dps": 10, "forge_v": 38,
     }
     for h, w in widths.items():
         if h in col:
@@ -53,7 +53,7 @@ def main():
     for h in ("index", "page", "slot"):
         if h in col:
             cmd("home.columnWidth", {"cols": f"{col[h]}:{col[h]}", "chars": 7})
-    for h in ("name", "tags", "desc"):
+    for h in ("name", "tags", "desc", "forge_v"):
         if h in col:
             cmd("home.columnWidth", {"cols": f"{col[h]}:{col[h]}", "chars": widths[h]})
     for h in ("key", "asset"):

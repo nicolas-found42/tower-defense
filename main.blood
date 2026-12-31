@@ -154,28 +154,11 @@ priv fn run_headless_demo(out_dir: str) -> u8 needs { ui.WindowHost, std.sys.Fs,
         return 4u8
     }
 
-    // 5. Victory commemorative plaque showcase
-    let g_win = new_game()
+    // Use an actual full-price campaign. A failed policy must never
+    // produce a victory image or silently pass the media forge.
+    let g_win = survey_run(0u64, .Expedition, 0u64, MAX_WAVES)
+    if !(g_win.phase is .Victory) { return 5u8 }
     g_win.art = atlas
-    g_win.gold = 1400u64
-    let _ = place_tower(mut g_win, 5u64, 2u64, .Dart)
-    let _ = upgrade_selected_tower(mut g_win)
-    let _ = place_tower(mut g_win, 3u64, 4u64, .Cannon)
-    let _ = upgrade_selected_tower(mut g_win)
-    let _ = place_tower(mut g_win, 5u64, 5u64, .Frost)
-    let _ = place_tower(mut g_win, 7u64, 4u64, .Sniper)
-    let _ = upgrade_selected_tower(mut g_win)
-    let _ = place_tower(mut g_win, 10u64, 5u64, .Dart)
-    let _ = place_tower(mut g_win, 6u64, 6u64, .Cataclysm)
-    g_win.selected_tower = .None
-    g_win.wave = MAX_WAVES
-    g_win.phase = .Victory
-    g_win.score = 18450u64
-    g_win.kills = 112u64
-    g_win.towers_built = 9u64
-    g_win.lives = 17u64
-    g_win.gold = 420u64
-    g_win.banner = "Victory! All 10 waves defeated. Final score: 18450!"
     if !capture_headless_png(g_win, mut w, mut sh, "${out_dir}/05-victory.png")? {
         return 4u8
     }
@@ -191,11 +174,46 @@ priv fn run_headless_demo(out_dir: str) -> u8 needs { ui.WindowHost, std.sys.Fs,
         return 4u8
     }
 
-    std.sys.Stdio.write_out("Wrote 6 headless Retina screenshots to ${out_dir}\n")?
+    let field = new_game()
+    field.art = atlas
+    field.chart = 1u64
+    field.contract = .Outpost
+    field.captain = 2u64
+    if !capture_headless_png(field, mut w, mut sh, "${out_dir}/07-chart.png")? { return 4u8 }
+    field.gold = 4000u64
+    let _ = place_tower(mut field, 5u64, 3u64, .Dart)
+    for _ in 0u64..5u64 { let _ = advance_track(mut field, 0u64) }
+    for _ in 0u64..2u64 { let _ = advance_track(mut field, 2u64) }
+    let _ = place_tower(mut field, 7u64, 3u64, .Hammer)
+    for _ in 0u64..4u64 { let _ = advance_track(mut field, 1u64) }
+    let _ = advance_track(mut field, 0u64)
+    let hammer_id = field.selected_tower
+    let _ = place_tower(mut field, 6u64, 4u64, .Overwatch)
+    for _ in 0u64..3u64 { let _ = advance_track(mut field, 2u64) }
+    field.selected_tower = hammer_id
+    field.wave = 13u64
+    field.wager = true
+    let _ = start_next_wave(mut field)
+    for _ in 0u64..420u64 { step_sim(mut field, 1.0 / 60.0) }
+    issue_order(mut field)
+    invoke_tower(mut field)
+    for _ in 0u64..12u64 { step_sim(mut field, 1.0 / 60.0) }
+    if !capture_headless_png(field, mut w, mut sh, "${out_dir}/08-relay.png")? { return 4u8 }
+    field.selected_tower = .Some(field.towers[0u64].id)
+    if !capture_headless_png(field, mut w, mut sh, "${out_dir}/09-masterwork.png")? { return 4u8 }
+    let award = survey_run(0u64, .Expedition, 0u64, 15u64)
+    award.art = atlas
+    if !award.draft { return 5u8 }
+    if !capture_headless_png(award, mut w, mut sh, "${out_dir}/10-draft.png")? { return 4u8 }
+    claim_seal(mut award, 0u64)
+    award.briefing = true
+    if !capture_headless_png(award, mut w, mut sh, "${out_dir}/11-intel.png")? { return 4u8 }
+
+    std.sys.Stdio.write_out("Wrote 11 headless Retina screenshots to ${out_dir}\n")?
     0u8
 }
 
-priv fn run_headless_video(out_dir: str) -> u8 needs { ui.WindowHost, std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, image.Error } {
+priv fn run_headless_video(out_dir: str, campaign: bool) -> u8 needs { ui.WindowHost, std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, image.Error } {
     std.sys.Fs.make_dir_all(out_dir)?
     let sh = ui.Window.open(
         WINDOW_W,
@@ -210,7 +228,33 @@ priv fn run_headless_video(out_dir: str) -> u8 needs { ui.WindowHost, std.sys.Fs
     let w = ui.Scene.open<Msg>(512u64, WINDOW_W, WINDOW_H)
     let g = new_game()
     g.art = load_art_atlas(mut sh)
-    g.gold = 800u64
+    g.gold = 2200u64
+
+    if campaign {
+        let atlas = g.art
+        g = survey_run(1u64, .Expedition, 1u64, 15u64)
+        if !g.draft { return 5u8 }
+        g.art = atlas
+        for f in 0u64..300u64 {
+            if f == 60u64 {
+                claim_seal(mut g, 1u64)
+                g.briefing = true
+            } else if f == 120u64 {
+                g.briefing = false
+                g.wager = true
+            } else if f == 155u64 {
+                let _ = start_next_wave(mut g)
+                g.fast_forward = true
+            } else if f == 190u64 {
+                g.selected_tower = .Some(g.towers[0u64].id)
+                let _ = cycle_selected_target_mode(mut g)
+            }
+            step_sim(mut g, 1.0 / 60.0)
+            step_sim(mut g, 1.0 / 60.0)
+            if !capture_headless_png(g, mut w, mut sh, "${out_dir}/frame_${pad4(f)}.png")? { return 4u8 }
+        }
+        return 0u8
+    }
 
     // 300 frames at 30 FPS = 10 seconds of scripted armament building, folio paging, upgrades, and combat.
     let total_frames: u64 = 300u64
@@ -256,7 +300,12 @@ priv fn run_headless_video(out_dir: str) -> u8 needs { ui.WindowHost, std.sys.Fs
             }
         } else if f == 188u64 {
             let _ = upgrade_selected_tower(mut g)
-        } else if f == 225u64 {
+        } else if f == 195u64 || f == 203u64 || f == 211u64 || f == 219u64 {
+            let _ = advance_track(mut g, 1u64)
+        } else if f == 230u64 {
+            issue_order(mut g)
+            invoke_tower(mut g)
+        } else if f == 265u64 {
             g.selected_tower = .None
         }
 
@@ -348,7 +397,10 @@ priv fn dispatch_cli() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio, ui.
         return run_headless_demo(args[1u64])?
     }
     if args.len() >= 2u64 && args[0u64] == "--headless-video" {
-        return run_headless_video(args[1u64])?
+        return run_headless_video(args[1u64], false)?
+    }
+    if args.len() >= 2u64 && args[0u64] == "--headless-campaign" {
+        return run_headless_video(args[1u64], true)?
     }
     if args.len() >= 2u64 && args[0u64] == "--frames" {
         let n = std.num.parse_u64(args[1u64]) ?? 20u64

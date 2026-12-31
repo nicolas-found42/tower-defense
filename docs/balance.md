@@ -1,6 +1,47 @@
 # Shape Bastion — 34-Tower Balance Ledger
 
-Generated directly from `model.blood` by `python3 tools/balance_report.py`. `Sustained DPS` includes expected critical damage and steady burn; `Packed ×3` estimates three clustered enemies for splash/nova/chain/pierce hulls.
+Base chassis figures come from `model.blood`, track prices and signatures from `workshop.blood` by `python3 tools/balance_report.py`. `Sustained DPS` includes expected critical damage and steady burn; `Packed ×3` estimates three clustered enemies for splash/nova/chain/pierce hulls.
+
+## Workshop commissions
+
+Gold below covers just the specialization. The base tower and chassis upgrades are separate purchases.
+
+| Tower | Forge V | Major V | Minor II |
+| --- | --- | ---: | ---: |
+| Triangle Dart | Triad · three darts | 684 | 72 |
+| Square Cannon | Caldera · burning shells | 1162 | 122 |
+| Hexagon Frost | Glacier · freeze on impact | 1026 | 108 |
+| Diamond Sniper | Eclipse · triple vs Stars | 1506 | 159 |
+| Circle Repeater | Barrage · seven shots | 888 | 93 |
+| Chevron Chaser | Pursuit · shred runners | 711 | 74 |
+| Pentagon Pulse | Rift · stun the ring | 1096 | 116 |
+| Hexagram Hive | Brood · eight shards | 1424 | 150 |
+| Heptagon Hammer | Anvil · guaranteed stun | 1615 | 170 |
+| Octagon Obelisk | Citadel · adds haste | 1096 | 116 |
+| Nonagon Needle | Stiletto · always crit | 1205 | 127 |
+| Decagon Dynamo | Tempest · twelve links | 1670 | 176 |
+| Star Pentagram | Sigil · mark +90% | 1479 | 156 |
+| Cross Cardinal | Chorus · adds range | 1067 | 112 |
+| Crescent Reaper | Requiem · execute below 65% | 1177 | 124 |
+| Trapezoid Tar | Pitch · ignite tar | 985 | 103 |
+| Rhombus Ricochet | Mirror · eight links | 1286 | 135 |
+| Parallelogram Piercer | Skewer · 60% crit | 1232 | 130 |
+| Arrow Ballista | Harpoon · pin escorts | 1533 | 161 |
+| Oval Overwatch | Beacon · mark for 12s | 1314 | 138 |
+| Teardrop Toxin | Venom · 500 burn per sec | 848 | 89 |
+| Spiral Vortex | Singularity · mark the ring | 1436 | 151 |
+| Ring Compass | Atlas · adds damage | 985 | 103 |
+| Shield Aegis | Sanctum · adds range | 1615 | 170 |
+| Hendecagon Hydra | Leviathan · no falloff | 2054 | 217 |
+| Dodecagon Dirge | Knell · execute below 50% | 2122 | 224 |
+| Heptagram Hail | Whiteout · 85% slow | 1479 | 156 |
+| Octagram Overdrive | Redline · triple crit power | 2301 | 243 |
+| Enneagram Echo | Aftershock · four blasts | 1834 | 193 |
+| Decagram Doom | Ruin · execute below 35% | 1984 | 209 |
+| Quatrefoil Mint | Treasury · triple income | 1370 | 145 |
+| Semicircle Scald | Oilfield · 120pt splash | 1396 | 147 |
+| Lozenge Larcenist | Heist · triple bounty | 1067 | 112 |
+| Crown Cataclysm | Inferno · 360 burn per sec | 2740 | 290 |
 
 ## Balance guardrails
 

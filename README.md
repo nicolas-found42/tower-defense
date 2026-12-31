@@ -2,17 +2,52 @@
 
 A geometric tower defense game written entirely in [Blood](https://blood-lang.org) (`v0.0.26`), styled as a tactile **Cartographer's War-Table** (archival cotton-rag vellum, carved basalt track trench, smoked-walnut drafting desk, machined brass octagonal tower medallions, and editorial typography) with **zero AI image generation**.
 
-The armory now fields **34 distinct towers** — the four founding archetypes plus **30 new additions** — across a **six-page Armament Folio** with balanced roles, twelve distinct combat mechanics, support auras, crowd control, marks, and an economy tower.
+Defend the Octagon Nexus on six [survey charts](docs/route-atlas.pdf). Commission a captain, fit out **34 towers**, and take on the **100-wave Expedition** or one of five shorter or stricter contracts. Every chart uses the same five geometric enemy tokens.
 
-All static textures, survey blueprints, medallions, plaques, fonts, balance ledgers, blueprints, compendiums, reels, and video evidence are authored by reproducible pipelines in `tools/` using **Storytold Craft suite** programs (`VectorCraft`, `PhotoCraft`, `CADCraft`, `MaterialCraft`, `GridCraft`, `FigCraft`, `PDFCraft`, `LightCraft`, `AniCraft`, `SoundCraft`, `FilmCraft`) plus OFL `craft-fonts` and deterministic Python/numpy bases. Dynamic entities and effects render natively on the GPU via Blood's first-party `ui` (`View.image` + `View.tris` + `View.canvas`) and `image` packages.
+![Switchback with three linked emplacements](docs/evidence/after-relay.jpg)
 
-## Gameplay
+## First expedition
 
-Defend the **Octagon Nexus** across **10 escalating waves** (`I`–`X`, with Star Boss encounters on Waves `V` and `X`) along a winding 16×10 cartographic survey grid (`A–P`, `01–10`).
+1. Choose the chart, contract and captain in the folio before buying your first tower. For the original ten waves, select **Patrol**.
+2. On Meridian, start with a Dart at F·03 and a Mint at G·03. Press Space to launch. A tower opens its workshop when deployed. Return to the shop with Esc or a number key.
+3. Spend gold on new firing angles, chassis upgrades or specialization. A compact triangle of three different specialists gives its members +30% impact damage and 50% faster Relay recharge. Every side must be at most four tiles. Select a member to see the links.
+4. Open **Intel** to scout ahead. The first Star arrives on wave 5. Clearing a nonfinal Star wave offers three seals in eligible contracts. Pick one to resume dispatch. Seals last until reset.
+5. Activate the captain in combat. Cooldowns advance only during live waves. Risk makes the next formation 50% tougher and 25% faster with 35% shorter gaps. Clear without a leak for 75g extra. Toggle it off before launch to cancel.
+
+### Contracts
+
+| Contract | Waves | Rules |
+| --- | ---: | --- |
+| Expedition | 100 | Standard campaign with seals |
+| Rush | 40 | +35% speed and 28% shorter gaps, stacking with Risk |
+| Outpost | 60 | Eight live towers maximum |
+| Siege | 80 | An extra heavy Star every fifth wave |
+| Iron | 100 | One life, no selling, seals, Risk, Mint income or bonus bounties |
+| Patrol | 10 | Original opening dispatches, no seals |
+
+A win offers another ten waves, repeatable with the same defenses. Sessions are in memory. Reset or quitting ends the run.
+
+### Workshop
+
+Each tower has three chassis tiers and three five-rank tracks. Open at most two tracks. Once one goes past II, the other stops at II. Rank V is unique per tower kind and track on the board. Salvage returns 70% of total invested gold and frees the commission.
+
+| Track | Attacking tower | Support tower |
+| --- | --- | --- |
+| Forge | Impact, shell breaking, heavy damage, finishing blows and a [kind-specific masterwork](docs/balance.md) | Stronger aura and a second or third bonus |
+| Relay | Haste, then split shots, wider beams, longer chains or wider novas | Greater aura reach |
+| Watch | Reach, veil detection, marking, slowing and shattering marked enemies | Damage, haste, range and ultimately global coverage |
+
+Relay IV unlocks a six-second burst doubling attack rate or aura strength. Relay V extends it to ten seconds and cuts base recharge from 32s to 24s. Support bonuses apply independently, with only the strongest source of each type counting. Mint, Tithe and Reserve share a 300g wave income cap. Kill rewards taper after wave ten.
+
+### Captains and scouting
+
+The Marshal doubles rate of fire. The Warden slows the entire line, including Stars. The Surveyor reveals veiled targets, breaks shells and adds 60% damage. The Alchemist adds fire to hits. The Corsair doubles eligible kill income and adds 40% Star damage. The Clockmaker moves all enemies backward. Rank increases every fifth wave up to 20, improving cooldown and duration or displacement.
+
+After wave ten, read the wave orders. Beams, marks and Forge III answer shells. Burn stops healing. Watch II acquires veiled enemies at full range. Insulation reduces chains and novas, while steeled shapes resist crowd control. Later chapters mix in guards, outriders and pincers. Stars on waves 15, 25 and so on release five scouts on crossing half health. Stars on waves 20, 30 and so on accelerate below half health.
 
 ### Armament Folio — 34 Towers on 6 Pages
 
-Open the folio to page with the header `<` / `>` buttons or **`[`** / **`]`**. Digits **`1`–`6`** arm the slot on the *visible* page (`01`–`06`); the first page keeps the four founders on keys `1`–`4` and adds the first two new towers on `5`–`6`. Each tower upgrades to **Tier III** (`U`), cycles **FIRST / STRONGEST / CLOSEST** priority, and salvages (`S`) for a **70%** treasury refund.
+Open the folio to page with the header `<` / `>` buttons or **`[`** / **`]`**. Digits **`1`–`6`** arm the slot on the *visible* page (`01`–`06`); the first page keeps the four founders on keys `1`–`4` and adds the first two new towers on `5`–`6`. Each tower upgrades to **Tier III** (`U`), cycles **First / Strongest / Closest / Last / Weakest / Unmarked** priority, and salvages (`S`) for a **70%** treasury refund.
 
 | Page · Slot | Tower | Cost | Role & mechanic |
 | :-: | --- | ---: | --- |
@@ -54,7 +89,7 @@ Open the folio to page with the header `<` / `>` buttons or **`[`** / **`]`**. D
 **Squad-building notes**
 
 - Support auras do **not** stack; the strongest single aura of each type applies. `Shield Aegis` compresses a weaker damage + haste pair into one tower slot.
-- Upgrades follow one uniform curve: damage `×1.55 / ×2.35`, range `×1.12 / ×1.24`, interval `×0.87 / ×0.75`, splash `×1.15 / ×1.30`; support auras scale `×1.35 / ×1.70` and Mint income `×2 / ×3` (upgrade costs `85% / 145%` of base).
+- Chassis upgrades follow one uniform curve: damage `×1.55 / ×2.35`, range `×1.12 / ×1.24`, interval `×0.87 / ×0.75`, splash `×1.15 / ×1.30`; support auras scale `×1.35 / ×1.70` and Mint income `×2 / ×3` (upgrade costs `85% / 145%` of base).
 - Burn, slow, stun, mark, crit, execute, boss/speed bonuses, multi-shot volleys, bouncing chains, and nova pulses are all simulated deterministically in `sim.blood`; see [Balance ledger](#balance-evidence-and-tooling) for the full numbers.
 
 ### Enemy Shapes
@@ -63,7 +98,7 @@ Open the folio to page with the header `<` / `>` buttons or **`[`** / **`]`**. D
 - **Square Grunt** — balanced burnt-sienna trooper
 - **Triangle Swarm** — rapid ochre-gold pack attackers
 - **Pentagon Tank** — high-HP royal-plum bruiser
-- **Star Boss** — 8-point carmine-and-gold boss arriving on Waves `V` and `X`
+- **Star Boss** — 8-point carmine-and-gold boss arriving every fifth wave
 
 ## Controls
 
@@ -75,7 +110,12 @@ Open the folio to page with the header `<` / `>` buttons or **`[`** / **`]`**. D
 - `F`: toggle `1X` / `2X` simulation tempo
 - `P`: hold / resume
 - `A`: toggle auto-dispatch
-- `U`: upgrade selected tower
+- `B` opens Intel with the current or next three waves and your seals
+- `E` activates the captain and `V` activates the selected Relay IV or V
+- `T` changes targeting priority
+- `Z` / `X` / `C` buy Forge / Relay / Watch ranks
+- `1`–`3` choose a seal during a draft
+- `U`: upgrade selected chassis
 - `S` / `Backspace`: salvage selected tower
 - `R`: reset / new campaign
 - `Q`: quit
@@ -85,7 +125,7 @@ Open the folio to page with the header `<` / `>` buttons or **`[`** / **`]`**. D
 Requires [Blood `0.0.26`](https://blood-lang.org) (and Xcode Command Line Tools 16.3+ on macOS, or `ui` platform prerequisites on Linux/Windows).
 
 ```sh
-# Typecheck, lint, and run all simulation + headless UI tests (16 tests)
+# Typecheck, lint, and run all simulation + headless UI tests
 blood check
 blood lint
 blood test
@@ -98,15 +138,16 @@ blood build tower_defense.main -o shape-bastion
 ./shape-bastion
 
 # Background-safe headless GPU capture modes (Metal / wgpu / D3D12 offscreen readback)
-./shape-bastion --headless-demo ./out-shots   # 6 Retina screenshots incl. folio page 6
+./shape-bastion --headless-demo ./out-shots   # 11 Retina captures including an earned win
 ./shape-bastion --headless-video ./out-frames # 300 frames (10s) gameplay capture
+./shape-bastion --headless-campaign ./campaign-frames # seal, Intel and Risk
 ```
 
 If `blood` is not on your `PATH`, use `~/.blood/bin/blood` or add `~/.blood/bin` to `PATH`.
 
 ## Balance, Evidence, and Tooling
 
-All numbers come from `model.blood`; the report generator parses the actual Blood source so code and documentation cannot drift.
+The ledger reads chassis statistics from `model.blood` and prices and Forge V effects from `workshop.blood`. DPS columns describe base towers. See [campaign evidence](docs/evidence/README.md) for the 60 Hz simulations and [design references](docs/strategy.md) for the research and remaining uncertainties.
 
 | Artifact | Producer | Contents |
 | --- | --- | --- |
@@ -121,7 +162,7 @@ All numbers come from `model.blood`; the report generator parses the actual Bloo
 | [`docs/evidence/after-open.jpg`](docs/evidence/after-open.jpg), [after-combat](docs/evidence/after-combat.jpg), [after-inspector](docs/evidence/after-inspector.jpg), [after-boss](docs/evidence/after-boss.jpg), [after-win](docs/evidence/after-win.jpg), [after-folio](docs/evidence/after-folio.jpg) | **LightCraft** | Developed Retina screenshots from the current build |
 | `assets/tower_*.png`, paper/brass plates, tokens, crest | **VectorCraft** + **PhotoCraft** | 34 vector medallions + crest + tokens rasterized by VectorCraft; levels/color-balance passes by PhotoCraft |
 
-Test coverage in `game_tests.blood` includes: roster uniqueness across 34 towers, every tower attacking or projecting a measurable aura, chain falloff vs no-falloff, burn persistence after salvage, mark/execute/boss/fast/stun/bounty bonuses, aura non-stacking + upgrades + Mint income, folio paging/hotkeys/placement/layout lint, and a **real-economy 10-wave campaign victory using a mixed roster** (starting at 175g, no gold cheats).
+Legacy coverage in `game_tests.blood` includes: roster uniqueness across 34 towers, every tower attacking or projecting a measurable aura, chain falloff vs no-falloff, burn persistence after salvage, mark/execute/boss/fast/stun/bounty bonuses, aura non-stacking + upgrades + Mint income, folio paging/hotkeys/placement/layout lint, and a **real-economy 10-wave campaign victory using a mixed roster** (starting at 175g, no gold cheats).
 
 ## Reproducible Asset Forge
 
@@ -137,6 +178,8 @@ sh tools/forge_assets.sh assets
 
 Requires `python3` with `numpy` + `Pillow`, and the Storytold Craft CLIs on `PATH`. All noise is seeded and deterministic; the board plate's grid, trench and labels are computed from the same constants as `model.blood`, so baked cartography always aligns with play.
 
+The three workshop insignia use MaterialCraft brass and TextureCraft roughness, StencilCraft cutting patterns, VectorCraft rasterization, PhotoCraft grading and EffectCraft export. Run `python3 tools/forge_insignia.py` to rebuild them. The six graded boards share their paths with the game. `python3 tools/forge_atlas.py` assembles the offline atlas with WordCraft, DeckCraft, DesignCraft and PDFCraft.
+
 ## Reproducible Media Forge
 
 ```sh
@@ -146,13 +189,16 @@ sh tools/forge_media.sh
 ```
 
 Requires `blood` (or `~/.blood/bin/blood`), `python3`, and Storytold CLIs:
-`vectorcraft-cli`, `photocraft-cli`, `cadcraft-cli`, `materialcraft-cli`, `gridcraft-cli`, `figcraft-cli`, `pdfcraft-cli`, `lightcraft-cli`, `anicraft-cli`, `soundcraft-cli`, `filmcraft-cli` (repositories at <https://github.com/storytold>), plus `craft-fonts` in `assets/fonts/`. No AI image generation is used anywhere in the pipelines.
+`vectorcraft-cli`, `photocraft-cli`, `cadcraft-cli`, `materialcraft-cli`, `gridcraft-cli`, `figcraft-cli`, `pdfcraft-cli`, `lightcraft-cli`, `anicraft-cli`, `soundcraft-cli`, `filmcraft-cli`, `texturecraft-cli`, `stencilcraft-cli`, `effectcraft-cli`, `loopcraft-cli`, `wordcraft-cli`, `deckcraft-cli`, `designcraft-cli` (repositories at <https://github.com/storytold>), plus `craft-fonts` in `assets/fonts/`. No AI image generation is used anywhere in the pipelines.
 
 ## Architecture
 
 Every executable source file is pure Blood:
 
-- `model.blood` — grid geometry, S-curve waypoints, surveyor coordinates (`A·01`–`P·10`), 34 tower specs/names/descriptions/pigments, page/slot indexing, enemy specs, wave manifests, state & `Msg`, FX records
+- `campaign.blood` — contracts, orders, wave composition, seals and timing
+- `workshop.blood` — specialization rules, attack profiles and survey triangles
+- `survey.blood` and `campaign_tests.blood` — deterministic play policies and progression tests
+- `model.blood` — grid geometry, six sets of waypoints, surveyor coordinates (`A·01`–`P·10`), 34 tower specs/names/descriptions/pigments, page/slot indexing, enemy specs, wave manifests, state & `Msg`, FX records
 - `sim.blood` — deterministic simulation: placement, economy (including Mint wave stipends and Larcenist bounties), targeting, projectiles/volleys, splash AoE, slows/stuns, burn DoT, marks, crits/executes/bonuses, chain lightning, piercing beams, radial novas, non-stacking support auras, and physical FX spawning
 - `assets.blood` — GPU texture atlas loader (`image.decode` -> `ui.Window.upload_image`) for all 34 medallions + plates, and Storytold OFL font registration
 - `shapes.blood` — key-lit 2D renderer (`View.tris` with per-vertex-color `ui.engine.tri_inst`) for the 4 founder silhouettes and a data-driven geometric hull/barrel system for the 30 additions, plus projectiles, beams, auras, status rings, health gauges, and `View.canvas` range arcs

@@ -6,6 +6,8 @@
 # Prerequisites: Blood 0.0.26 on PATH, python3, and Storytold CLIs:
 #   vectorcraft-cli photocraft-cli cadcraft-cli materialcraft-cli gridcraft-cli
 #   figcraft-cli pdfcraft-cli lightcraft-cli anicraft-cli soundcraft-cli filmcraft-cli
+#   texturecraft-cli stencilcraft-cli effectcraft-cli loopcraft-cli
+#   designcraft-cli wordcraft-cli deckcraft-cli
 set -e
 cd "$(dirname "$0")/.."
 if ! command -v blood >/dev/null 2>&1 && [ -x "$HOME/.blood/bin/blood" ]; then
@@ -25,6 +27,8 @@ python3 tools/forge_blueprint.py >/dev/null
 
 echo "== 4/9 MaterialCraft brass-enamel PBR package =="
 python3 tools/forge_material.py >/dev/null
+python3 tools/forge_insignia.py
+python3 tools/forge_atlas.py
 
 echo "== 5/9 FigCraft armament compendium poster =="
 python3 tools/forge_compendium.py >/dev/null

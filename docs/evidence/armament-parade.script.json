@@ -82,7 +82,7 @@
   {
     "cmd": "text.create",
     "params": {
-      "text": "SHAPE BASTION \u00b7 34-TOWER ARMAMENT PARADE",
+      "text": "SHAPE BASTION \u00b7 FORGE V MASTERWORKS",
       "x": 120,
       "y": 26,
       "width": 720,
@@ -129,7 +129,7 @@
   {
     "cmd": "file.import",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_dart.png",
+      "path": "assets/tower_dart.png",
       "layer": "active",
       "cx": 480,
       "cy": 226
@@ -166,7 +166,7 @@
   {
     "cmd": "text.create",
     "params": {
-      "text": "PAGE 1 \u00b7 SLOT 01 \u00b7 RAPID SHARDS \u00b7 RNG 145",
+      "text": "PAGE 1 \u00b7 SLOT 01 \u00b7 Triad \u00b7 three darts",
       "x": 100,
       "y": 448,
       "width": 760,
@@ -213,7 +213,7 @@
   {
     "cmd": "file.import",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_cannon.png",
+      "path": "assets/tower_cannon.png",
       "layer": "active",
       "cx": 480,
       "cy": 226
@@ -250,7 +250,7 @@
   {
     "cmd": "text.create",
     "params": {
-      "text": "PAGE 1 \u00b7 SLOT 02 \u00b7 SPLASH MORTAR \u00b7 AOE 68",
+      "text": "PAGE 1 \u00b7 SLOT 02 \u00b7 Caldera \u00b7 burning shells",
       "x": 100,
       "y": 448,
       "width": 760,
@@ -297,7 +297,7 @@
   {
     "cmd": "file.import",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_frost.png",
+      "path": "assets/tower_frost.png",
       "layer": "active",
       "cx": 480,
       "cy": 226
@@ -334,7 +334,7 @@
   {
     "cmd": "text.create",
     "params": {
-      "text": "PAGE 1 \u00b7 SLOT 03 \u00b7 CRYO PULSE \u00b7 SLOW 48%",
+      "text": "PAGE 1 \u00b7 SLOT 03 \u00b7 Glacier \u00b7 freeze on impact",
       "x": 100,
       "y": 448,
       "width": 760,
@@ -381,7 +381,7 @@
   {
     "cmd": "file.import",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_sniper.png",
+      "path": "assets/tower_sniper.png",
       "layer": "active",
       "cx": 480,
       "cy": 226
@@ -418,7 +418,7 @@
   {
     "cmd": "text.create",
     "params": {
-      "text": "PAGE 1 \u00b7 SLOT 04 \u00b7 RAIL LANCE \u00b7 RNG 265",
+      "text": "PAGE 1 \u00b7 SLOT 04 \u00b7 Eclipse \u00b7 triple vs Stars",
       "x": 100,
       "y": 448,
       "width": 760,
@@ -465,7 +465,7 @@
   {
     "cmd": "file.import",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_repeater.png",
+      "path": "assets/tower_repeater.png",
       "layer": "active",
       "cx": 480,
       "cy": 226
@@ -502,7 +502,7 @@
   {
     "cmd": "text.create",
     "params": {
-      "text": "PAGE 1 \u00b7 SLOT 05 \u00b7 3-SHARD VOLLEY \u00b7 RNG 128",
+      "text": "PAGE 1 \u00b7 SLOT 05 \u00b7 Barrage \u00b7 seven shots",
       "x": 100,
       "y": 448,
       "width": 760,
@@ -549,7 +549,7 @@
   {
     "cmd": "file.import",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_chevron.png",
+      "path": "assets/tower_chevron.png",
       "layer": "active",
       "cx": 480,
       "cy": 226
@@ -586,7 +586,7 @@
   {
     "cmd": "text.create",
     "params": {
-      "text": "PAGE 1 \u00b7 SLOT 06 \u00b7 ANTI-SWIFT +55% \u00b7 RNG 122",
+      "text": "PAGE 1 \u00b7 SLOT 06 \u00b7 Pursuit \u00b7 shred runners",
       "x": 100,
       "y": 448,
       "width": 760,
@@ -633,7 +633,7 @@
   {
     "cmd": "file.import",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_pulse.png",
+      "path": "assets/tower_pulse.png",
       "layer": "active",
       "cx": 480,
       "cy": 226
@@ -670,7 +670,7 @@
   {
     "cmd": "text.create",
     "params": {
-      "text": "PAGE 2 \u00b7 SLOT 01 \u00b7 RADIAL NOVA \u00b7 RNG 105",
+      "text": "PAGE 2 \u00b7 SLOT 01 \u00b7 Rift \u00b7 stun the ring",
       "x": 100,
       "y": 448,
       "width": 760,
@@ -717,7 +717,7 @@
   {
     "cmd": "file.import",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_hive.png",
+      "path": "assets/tower_hive.png",
       "layer": "active",
       "cx": 480,
       "cy": 226
@@ -754,7 +754,7 @@
   {
     "cmd": "text.create",
     "params": {
-      "text": "PAGE 2 \u00b7 SLOT 02 \u00b7 4-SHARD SPLASH \u00b7 AOE 28",
+      "text": "PAGE 2 \u00b7 SLOT 02 \u00b7 Brood \u00b7 eight shards",
       "x": 100,
       "y": 448,
       "width": 760,
@@ -801,7 +801,7 @@
   {
     "cmd": "file.import",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_hammer.png",
+      "path": "assets/tower_hammer.png",
       "layer": "active",
       "cx": 480,
       "cy": 226
@@ -838,7 +838,7 @@
   {
     "cmd": "text.create",
     "params": {
-      "text": "PAGE 2 \u00b7 SLOT 03 \u00b7 STUN MORTAR \u00b7 AOE 86",
+      "text": "PAGE 2 \u00b7 SLOT 03 \u00b7 Anvil \u00b7 guaranteed stun",
       "x": 100,
       "y": 448,
       "width": 760,
@@ -885,7 +885,7 @@
   {
     "cmd": "file.import",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_obelisk.png",
+      "path": "assets/tower_obelisk.png",
       "layer": "active",
       "cx": 480,
       "cy": 226
@@ -922,7 +922,7 @@
   {
     "cmd": "text.create",
     "params": {
-      "text": "PAGE 2 \u00b7 SLOT 04 \u00b7 AURA +18% DMG \u00b7 RNG 150",
+      "text": "PAGE 2 \u00b7 SLOT 04 \u00b7 Citadel \u00b7 adds haste",
       "x": 100,
       "y": 448,
       "width": 760,
@@ -969,7 +969,7 @@
   {
     "cmd": "file.import",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_needle.png",
+      "path": "assets/tower_needle.png",
       "layer": "active",
       "cx": 480,
       "cy": 226
@@ -1006,7 +1006,7 @@
   {
     "cmd": "text.create",
     "params": {
-      "text": "PAGE 2 \u00b7 SLOT 05 \u00b7 CRIT 25% x2 \u00b7 RNG 185",
+      "text": "PAGE 2 \u00b7 SLOT 05 \u00b7 Stiletto \u00b7 always crit",
       "x": 100,
       "y": 448,
       "width": 760,
@@ -1053,7 +1053,7 @@
   {
     "cmd": "file.import",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_dynamo.png",
+      "path": "assets/tower_dynamo.png",
       "layer": "active",
       "cx": 480,
       "cy": 226
@@ -1090,7 +1090,7 @@
   {
     "cmd": "text.create",
     "params": {
-      "text": "PAGE 2 \u00b7 SLOT 06 \u00b7 CHAIN x4 \u00b7 RNG 160",
+      "text": "PAGE 2 \u00b7 SLOT 06 \u00b7 Tempest \u00b7 twelve links",
       "x": 100,
       "y": 448,
       "width": 760,
@@ -1137,7 +1137,7 @@
   {
     "cmd": "file.import",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_pentagram.png",
+      "path": "assets/tower_pentagram.png",
       "layer": "active",
       "cx": 480,
       "cy": 226
@@ -1174,7 +1174,7 @@
   {
     "cmd": "text.create",
     "params": {
-      "text": "PAGE 3 \u00b7 SLOT 01 \u00b7 MARK BEAM +18% \u00b7 RNG 210",
+      "text": "PAGE 3 \u00b7 SLOT 01 \u00b7 Sigil \u00b7 mark +90%",
       "x": 100,
       "y": 448,
       "width": 760,
@@ -1221,7 +1221,7 @@
   {
     "cmd": "file.import",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_cardinal.png",
+      "path": "assets/tower_cardinal.png",
       "layer": "active",
       "cx": 480,
       "cy": 226
@@ -1258,7 +1258,7 @@
   {
     "cmd": "text.create",
     "params": {
-      "text": "PAGE 3 \u00b7 SLOT 02 \u00b7 AURA +15% HASTE \u00b7 RNG 138",
+      "text": "PAGE 3 \u00b7 SLOT 02 \u00b7 Chorus \u00b7 adds range",
       "x": 100,
       "y": 448,
       "width": 760,
@@ -1305,7 +1305,7 @@
   {
     "cmd": "file.import",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_reaper.png",
+      "path": "assets/tower_reaper.png",
       "layer": "active",
       "cx": 480,
       "cy": 226
@@ -1342,7 +1342,7 @@
   {
     "cmd": "text.create",
     "params": {
-      "text": "PAGE 3 \u00b7 SLOT 03 \u00b7 EXECUTE +90% \u00b7 RNG 152",
+      "text": "PAGE 3 \u00b7 SLOT 03 \u00b7 Requiem \u00b7 execute below 65%",
       "x": 100,
       "y": 448,
       "width": 760,
@@ -1389,7 +1389,7 @@
   {
     "cmd": "file.import",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_tar.png",
+      "path": "assets/tower_tar.png",
       "layer": "active",
       "cx": 480,
       "cy": 226
@@ -1426,7 +1426,7 @@
   {
     "cmd": "text.create",
     "params": {
-      "text": "PAGE 3 \u00b7 SLOT 04 \u00b7 TAR SLOW 58% \u00b7 AOE 62",
+      "text": "PAGE 3 \u00b7 SLOT 04 \u00b7 Pitch \u00b7 ignite tar",
       "x": 100,
       "y": 448,
       "width": 760,
@@ -1473,7 +1473,7 @@
   {
     "cmd": "file.import",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_ricochet.png",
+      "path": "assets/tower_ricochet.png",
       "layer": "active",
       "cx": 480,
       "cy": 226
@@ -1510,7 +1510,7 @@
   {
     "cmd": "text.create",
     "params": {
-      "text": "PAGE 3 \u00b7 SLOT 05 \u00b7 CHAIN x3 NO FALL \u00b7 RNG 128",
+      "text": "PAGE 3 \u00b7 SLOT 05 \u00b7 Mirror \u00b7 eight links",
       "x": 100,
       "y": 448,
       "width": 760,
@@ -1557,7 +1557,7 @@
   {
     "cmd": "file.import",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_piercer.png",
+      "path": "assets/tower_piercer.png",
       "layer": "active",
       "cx": 480,
       "cy": 226
@@ -1594,7 +1594,7 @@
   {
     "cmd": "text.create",
     "params": {
-      "text": "PAGE 3 \u00b7 SLOT 06 \u00b7 PIERCE RAIL \u00b7 RNG 178",
+      "text": "PAGE 3 \u00b7 SLOT 06 \u00b7 Skewer \u00b7 60% crit",
       "x": 100,
       "y": 448,
       "width": 760,
@@ -1641,7 +1641,7 @@
   {
     "cmd": "file.import",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_ballista.png",
+      "path": "assets/tower_ballista.png",
       "layer": "active",
       "cx": 480,
       "cy": 226
@@ -1678,7 +1678,7 @@
   {
     "cmd": "text.create",
     "params": {
-      "text": "PAGE 4 \u00b7 SLOT 01 \u00b7 BOSS +65% \u00b7 RNG 225",
+      "text": "PAGE 4 \u00b7 SLOT 01 \u00b7 Harpoon \u00b7 pin escorts",
       "x": 100,
       "y": 448,
       "width": 760,
@@ -1725,7 +1725,7 @@
   {
     "cmd": "file.import",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_overwatch.png",
+      "path": "assets/tower_overwatch.png",
       "layer": "active",
       "cx": 480,
       "cy": 226
@@ -1762,7 +1762,7 @@
   {
     "cmd": "text.create",
     "params": {
-      "text": "PAGE 4 \u00b7 SLOT 02 \u00b7 MARK +20% \u00b7 RNG 205",
+      "text": "PAGE 4 \u00b7 SLOT 02 \u00b7 Beacon \u00b7 mark for 12s",
       "x": 100,
       "y": 448,
       "width": 760,
@@ -1809,7 +1809,7 @@
   {
     "cmd": "file.import",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_toxin.png",
+      "path": "assets/tower_toxin.png",
       "layer": "active",
       "cx": 480,
       "cy": 226
@@ -1846,7 +1846,7 @@
   {
     "cmd": "text.create",
     "params": {
-      "text": "PAGE 4 \u00b7 SLOT 03 \u00b7 TOXIN 20/s \u00b7 RNG 136",
+      "text": "PAGE 4 \u00b7 SLOT 03 \u00b7 Venom \u00b7 500 burn per sec",
       "x": 100,
       "y": 448,
       "width": 760,
@@ -1893,7 +1893,7 @@
   {
     "cmd": "file.import",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_vortex.png",
+      "path": "assets/tower_vortex.png",
       "layer": "active",
       "cx": 480,
       "cy": 226
@@ -1930,7 +1930,7 @@
   {
     "cmd": "text.create",
     "params": {
-      "text": "PAGE 4 \u00b7 SLOT 04 \u00b7 VORTEX SLOW 54% \u00b7 RNG 118",
+      "text": "PAGE 4 \u00b7 SLOT 04 \u00b7 Singularity \u00b7 mark the ring",
       "x": 100,
       "y": 448,
       "width": 760,
@@ -1977,7 +1977,7 @@
   {
     "cmd": "file.import",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_compass.png",
+      "path": "assets/tower_compass.png",
       "layer": "active",
       "cx": 480,
       "cy": 226
@@ -2014,7 +2014,7 @@
   {
     "cmd": "text.create",
     "params": {
-      "text": "PAGE 4 \u00b7 SLOT 05 \u00b7 AURA +22% RNG \u00b7 RNG 165",
+      "text": "PAGE 4 \u00b7 SLOT 05 \u00b7 Atlas \u00b7 adds damage",
       "x": 100,
       "y": 448,
       "width": 760,
@@ -2061,7 +2061,7 @@
   {
     "cmd": "file.import",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_aegis.png",
+      "path": "assets/tower_aegis.png",
       "layer": "active",
       "cx": 480,
       "cy": 226
@@ -2098,7 +2098,7 @@
   {
     "cmd": "text.create",
     "params": {
-      "text": "PAGE 4 \u00b7 SLOT 06 \u00b7 AURA +12%D +9%H \u00b7 RNG 155",
+      "text": "PAGE 4 \u00b7 SLOT 06 \u00b7 Sanctum \u00b7 adds range",
       "x": 100,
       "y": 448,
       "width": 760,
@@ -2145,7 +2145,7 @@
   {
     "cmd": "file.import",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_hydra.png",
+      "path": "assets/tower_hydra.png",
       "layer": "active",
       "cx": 480,
       "cy": 226
@@ -2182,7 +2182,7 @@
   {
     "cmd": "text.create",
     "params": {
-      "text": "PAGE 5 \u00b7 SLOT 01 \u00b7 CHAIN x6 \u00b7 RNG 170",
+      "text": "PAGE 5 \u00b7 SLOT 01 \u00b7 Leviathan \u00b7 no falloff",
       "x": 100,
       "y": 448,
       "width": 760,
@@ -2229,7 +2229,7 @@
   {
     "cmd": "file.import",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_dirge.png",
+      "path": "assets/tower_dirge.png",
       "layer": "active",
       "cx": 480,
       "cy": 226
@@ -2266,7 +2266,7 @@
   {
     "cmd": "text.create",
     "params": {
-      "text": "PAGE 5 \u00b7 SLOT 02 \u00b7 DIRGE NOVA +SLOW \u00b7 RNG 140",
+      "text": "PAGE 5 \u00b7 SLOT 02 \u00b7 Knell \u00b7 execute below 50%",
       "x": 100,
       "y": 448,
       "width": 760,
@@ -2313,7 +2313,7 @@
   {
     "cmd": "file.import",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_hail.png",
+      "path": "assets/tower_hail.png",
       "layer": "active",
       "cx": 480,
       "cy": 226
@@ -2350,7 +2350,7 @@
   {
     "cmd": "text.create",
     "params": {
-      "text": "PAGE 5 \u00b7 SLOT 03 \u00b7 FREEZE MORTAR \u00b7 AOE 60",
+      "text": "PAGE 5 \u00b7 SLOT 03 \u00b7 Whiteout \u00b7 85% slow",
       "x": 100,
       "y": 448,
       "width": 760,
@@ -2397,7 +2397,7 @@
   {
     "cmd": "file.import",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_overdrive.png",
+      "path": "assets/tower_overdrive.png",
       "layer": "active",
       "cx": 480,
       "cy": 226
@@ -2434,7 +2434,7 @@
   {
     "cmd": "text.create",
     "params": {
-      "text": "PAGE 5 \u00b7 SLOT 04 \u00b7 OVERDRIVE CRIT \u00b7 RNG 195",
+      "text": "PAGE 5 \u00b7 SLOT 04 \u00b7 Redline \u00b7 triple crit power",
       "x": 100,
       "y": 448,
       "width": 760,
@@ -2481,7 +2481,7 @@
   {
     "cmd": "file.import",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_echo.png",
+      "path": "assets/tower_echo.png",
       "layer": "active",
       "cx": 480,
       "cy": 226
@@ -2518,7 +2518,7 @@
   {
     "cmd": "text.create",
     "params": {
-      "text": "PAGE 5 \u00b7 SLOT 05 \u00b7 2-SHARD ECHO \u00b7 AOE 38",
+      "text": "PAGE 5 \u00b7 SLOT 05 \u00b7 Aftershock \u00b7 four blasts",
       "x": 100,
       "y": 448,
       "width": 760,
@@ -2565,7 +2565,7 @@
   {
     "cmd": "file.import",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_doom.png",
+      "path": "assets/tower_doom.png",
       "layer": "active",
       "cx": 480,
       "cy": 226
@@ -2602,7 +2602,7 @@
   {
     "cmd": "text.create",
     "params": {
-      "text": "PAGE 5 \u00b7 SLOT 06 \u00b7 DOOM BEAM +30% BOSS \u00b7 230",
+      "text": "PAGE 5 \u00b7 SLOT 06 \u00b7 Ruin \u00b7 execute below 35%",
       "x": 100,
       "y": 448,
       "width": 760,
@@ -2649,7 +2649,7 @@
   {
     "cmd": "file.import",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_mint.png",
+      "path": "assets/tower_mint.png",
       "layer": "active",
       "cx": 480,
       "cy": 226
@@ -2686,7 +2686,7 @@
   {
     "cmd": "text.create",
     "params": {
-      "text": "PAGE 6 \u00b7 SLOT 01 \u00b7 MINT +20g/WAVE \u00b7 RNG 132",
+      "text": "PAGE 6 \u00b7 SLOT 01 \u00b7 Treasury \u00b7 triple income",
       "x": 100,
       "y": 448,
       "width": 760,
@@ -2733,7 +2733,7 @@
   {
     "cmd": "file.import",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_scald.png",
+      "path": "assets/tower_scald.png",
       "layer": "active",
       "cx": 480,
       "cy": 226
@@ -2770,7 +2770,7 @@
   {
     "cmd": "text.create",
     "params": {
-      "text": "PAGE 6 \u00b7 SLOT 02 \u00b7 SCALD BURN AOE \u00b7 AOE 44",
+      "text": "PAGE 6 \u00b7 SLOT 02 \u00b7 Oilfield \u00b7 120pt splash",
       "x": 100,
       "y": 448,
       "width": 760,
@@ -2817,7 +2817,7 @@
   {
     "cmd": "file.import",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_larcenist.png",
+      "path": "assets/tower_larcenist.png",
       "layer": "active",
       "cx": 480,
       "cy": 226
@@ -2854,7 +2854,7 @@
   {
     "cmd": "text.create",
     "params": {
-      "text": "PAGE 6 \u00b7 SLOT 03 \u00b7 BOUNTY +50% \u00b7 RNG 158",
+      "text": "PAGE 6 \u00b7 SLOT 03 \u00b7 Heist \u00b7 triple bounty",
       "x": 100,
       "y": 448,
       "width": 760,
@@ -2901,7 +2901,7 @@
   {
     "cmd": "file.import",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_cataclysm.png",
+      "path": "assets/tower_cataclysm.png",
       "layer": "active",
       "cx": 480,
       "cy": 226
@@ -2938,7 +2938,7 @@
   {
     "cmd": "text.create",
     "params": {
-      "text": "PAGE 6 \u00b7 SLOT 04 \u00b7 CATACLYSM NOVA \u00b7 RNG 152",
+      "text": "PAGE 6 \u00b7 SLOT 04 \u00b7 Inferno \u00b7 360 burn per sec",
       "x": 100,
       "y": 448,
       "width": 760,
