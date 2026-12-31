@@ -59,7 +59,7 @@ def text(x, y, w, content, name, size, family, color, weight=400, align="left"):
 
 
 def image(path, x, y, w, h, name):
-    return {"command": "image.place", "params": {"path": path, "x": x, "y": y, "width": w, "height": h, "name": name, "parent": 2}}
+    return {"command": "image.place", "params": {"path": os.path.relpath(path, ROOT), "x": x, "y": y, "width": w, "height": h, "name": name, "parent": 2}}
 
 
 def build_script(rows):
@@ -71,9 +71,9 @@ def build_script(rows):
     s.append(image(os.path.join(ROOT, "assets/emblem_crest.png"), 70, 42, 112, 112, "Bastion crest"))
     s.append(text(206, 38, 760, "SHAPE BASTION", "Title", 62, "Georgia", "#f2ead8", 700))
     s.append(text(210, 120, 900, "ARMAMENT COMPENDIUM · 34 TOWERS · SIX FOLIO PAGES", "Subtitle", 20, "Menlo", "#c8a462", 700))
-    s.append(text(1120, 58, 610, "4 FOUNDERS + 30 ADDED", "Header right 1", 21, "Menlo", "#e8c068", 700, "right"))
-    s.append(text(1120, 94, 610, "NO AI IMAGE GENERATION", "Header right 2", 18, "Menlo", "#b8a88e", 400, "right"))
-    s.append(text(1120, 126, 610, "BALANCE LEDGER · TIER I–III", "Header right 3", 16, "Menlo", "#b8a88e", 400, "right"))
+    s.append(text(1120, 58, 610, "WORKSHOP  /  FORGE V", "Header right 1", 21, "Menlo", "#e8c068", 700, "right"))
+    s.append(text(1120, 94, 610, "ONE SIGNATURE PER KIND", "Header right 2", 18, "Menlo", "#b8a88e", 400, "right"))
+    s.append(text(1120, 126, 610, "MAJOR V  +  MINOR II", "Header right 3", 16, "Menlo", "#b8a88e", 400, "right"))
 
     for i, r in enumerate(rows):
         col = i % COLS
@@ -93,7 +93,7 @@ def build_script(rows):
         s.append(rect(x + 76, y + 200, CARD_W - 152, 2, f"Rule {idx:02d}", accent))
         s.append(text(x + 10, y + 210, CARD_W - 20, r["desc"], f"Desc {idx:02d}", 11, "Menlo", "#5a4b39", 700, "center"))
         s.append(text(x + 10, y + 240, CARD_W - 20, f"RNG {int(float(r['range']))} · {r['attack'].upper()}", f"Meta {idx:02d}", 11, "Menlo", "#7a6a56", 400, "center"))
-        s.append(text(x + 10, y + 264, CARD_W - 20, r["tags"].split(" + ")[0], f"Role {idx:02d}", 11, "Menlo", "#2c5a50", 700, "center"))
+        s.append(text(x + 10, y + 264, CARD_W - 20, r["forge_v"], f"Role {idx:02d}", 11, "Menlo", "#2c5a50", 700, "center"))
 
     # Footer rule and colophon.
     s.append(rect(MARGIN_X, 2176, W - 2 * MARGIN_X, 2, "Footer rule", "#7c6138"))
@@ -103,6 +103,7 @@ def build_script(rows):
 
 
 def main():
+    os.chdir(ROOT)
     csv_path = os.path.join(DOCS, "balance.csv")
     with open(csv_path, newline="", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))

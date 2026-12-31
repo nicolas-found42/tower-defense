@@ -12,6 +12,8 @@ Usage: python3 tools/forge_assets.py [out_dir]   (default: assets/)
 """
 import math
 import os
+import re
+from pathlib import Path
 import sys
 
 import numpy as np
@@ -24,7 +26,16 @@ BOARD_W_PT, BOARD_H_PT = 832.0, 520.0
 SS = 2  # supersample / retina scale for baked plates
 TILE = int(TILE_PT * SS)          # 104 px
 BOARD_W, BOARD_H = int(BOARD_W_PT * SS), int(BOARD_H_PT * SS)  # 1664 x 1040
-WAYPOINTS = [(0, 1), (4, 1), (4, 7), (8, 7), (8, 2), (12, 2), (12, 8), (15, 8)]
+
+
+def charts():
+    source = (Path(__file__).resolve().parents[1] / "model.blood").read_text()
+    rows = source.split("pub const ROUTES:", 1)[1].split("= [", 1)[1].split("\n]", 1)[0]
+    for row in rows.strip().splitlines():
+        points = list(map(int, re.findall(r"(\d+)u64", row)))
+        assert len(points) == 16
+        yield list(zip(points[::2], points[1::2]))
+
 
 FONT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "fonts")
 MONO = os.path.join(FONT_DIR, "LiberationMono-Bold.ttf")
@@ -108,18 +119,18 @@ def vignette(h, w, strength=0.35, power=2.2):
 
 
 # --- Path geometry (mirrors is_path_cell / sample_path) ----------------------
-def path_cell_mask():
+def path_cell_mask(points):
     mask = np.zeros((GRID_ROWS, GRID_COLS), dtype=bool)
-    for i in range(len(WAYPOINTS) - 1):
-        (c0, r0), (c1, r1) = WAYPOINTS[i], WAYPOINTS[i + 1]
+    for i in range(len(points) - 1):
+        (c0, r0), (c1, r1) = points[i], points[i + 1]
         for c in range(min(c0, c1), max(c0, c1) + 1):
             for r in range(min(r0, r1), max(r0, r1) + 1):
                 mask[r, c] = True
     return mask
 
 
-def waypoint_px():
-    return [((c + 0.5) * TILE, (r + 0.5) * TILE) for c, r in WAYPOINTS]
+def waypoint_px(points):
+    return [((c + 0.5) * TILE, (r + 0.5) * TILE) for c, r in points]
 
 
 def dist_to_polyline(h, w, pts):
@@ -200,7 +211,7 @@ def vellum_field(h, w, rng, base_rgb, elong=(3.0, 1.0), foxing=36, mottle_amt=0.
 
 
 # --- Board plate: vellum + survey linework + carved basalt trench ------------
-def forge_board(out_dir):
+def forge_board(out_dir, points, chart):
     w, h = BOARD_W, BOARD_H
     rng = np.random.default_rng(22)
     rgb = vellum_field(h, w, rng, (0.935, 0.893, 0.805), elong=(3.0, 1.0), foxing=48, mottle_amt=0.06)
@@ -220,7 +231,7 @@ def forge_board(out_dir):
             d.line([(x - 3, y), (x + 3, y)], fill=ink + (80,), width=1)
             d.line([(x, y - 3), (x, y + 3)], fill=ink + (80,), width=1)
 
-    mask = path_cell_mask()
+    mask = path_cell_mask(points)
     mono_s = ImageFont.truetype(MONO, 17)
     mono_xs = ImageFont.truetype(MONO, 15)
     letters = "ABCDEFGHIJKLMNOP"
@@ -243,7 +254,7 @@ def forge_board(out_dir):
                        dark=(58, 44, 28, 90), light=(255, 248, 232, 60), width=1)
     serif_s = ImageFont.truetype(SERIF, 21)
     mono_t = ImageFont.truetype(MONO, 12)
-    t1 = "SECTOR IV"
+    t1 = "SECTOR " + ("IV", "V", "VI", "VII", "VIII", "IX")[chart]
     bb = d.textbbox((0, 0), t1, font=serif_s)
     d.text(((x0 + x1) / 2 - (bb[2] - bb[0]) / 2, y0 + 10), t1, font=serif_s, fill=(70, 56, 36, 210))
     t2 = "BASTION SURVEY"
@@ -302,7 +313,7 @@ def forge_board(out_dir):
     m64 = np.asarray(cell_img, dtype=np.float32) / 255.0
     soft = np.asarray(Image.fromarray((m64 * 255).astype(np.uint8), "L").filter(ImageFilter.GaussianBlur(2.2 * SS)),
                       dtype=np.float32) / 255.0
-    pts = waypoint_px()
+    pts = waypoint_px(points)
     dist_center = dist_to_polyline(h, w, pts)
     floor_noise = fbm(h, w, 50, 4, rng)
     speckle = ridged(h, w, 260, 2, rng, sharp=2.0)
@@ -397,8 +408,8 @@ def forge_board(out_dir):
     rgb = np.asarray(img, dtype=np.float32) / 255.0
     rgb *= vignette(h, w, 0.14, 2.4)[..., None]
     rgb = add_grain(rgb, rng, 0.006)
-    to_img(rgb).save(os.path.join(out_dir, "board_plate.jpg"), quality=90)
-    print("board_plate.jpg", w, "x", h)
+    to_img(rgb).save(os.path.join(out_dir, f"board_plate{chart or ''}.jpg"), quality=90)
+    print(f"board_plate{chart or ''}.jpg", w, "x", h)
 
 
 # --- Folio: laid parchment for the sidebar -----------------------------------
@@ -487,7 +498,8 @@ def main():
     out_dir = os.path.abspath(out_dir)
     os.makedirs(out_dir, exist_ok=True)
     forge_desk(out_dir)
-    forge_board(out_dir)
+    for chart, points in enumerate(charts()):
+        forge_board(out_dir, points, chart)
     forge_folio(out_dir)
     forge_plaque(out_dir)
     print("raster forge complete ->", out_dir)

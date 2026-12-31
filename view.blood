@@ -93,14 +93,14 @@ priv fn draw_masthead(g: Game, mut v: ui.View<Msg>) {
             }
             v.col("titles", ui.Box { w: .Hug, h: .Hug, gap: 1.0 }) { mut v =>
                 v.text("title", "SHAPE BASTION", title_st)
-                v.text("sub", "PLATE IV · CARTOGRAPHIC DEFENSE", sub_st)
+                v.text("sub", "${CHART_NAMES[g.chart]} · ${contract_title(g.contract)}", sub_st)
             }
         }
 
         // Center: Engraved hairline-ruled tabular ledger strip (no floating pill bubbles)
         v.row("stats", ui.Box { w: .Hug, align: .Center, gap: 14.0 }) { mut v =>
             draw_vrule(mut v, "vr0", 26.0, 0x5c482bu32)
-            let w_txt = if g.wave < 10u64 { "0${g.wave}/${MAX_WAVES}" } else { "${g.wave}/${MAX_WAVES}" }
+            let w_txt = if g.wave < 10u64 { "0${g.wave}/${wave_limit(g)}" } else { "${g.wave}/${wave_limit(g)}" }
             draw_ledger_cell(g, mut v, "wave", "WAVE", w_txt, 0xf2ead8u32)
             draw_vrule(mut v, "vr1", 26.0, 0x5c482bu32)
             draw_ledger_cell(g, mut v, "gold", "TREASURY", "${g.gold}g", 0xe8c068u32)
@@ -119,17 +119,28 @@ priv fn draw_masthead(g: Game, mut v: ui.View<Msg>) {
             } else {
                 switch_btn_style(g, mut v, 0x26201bu32, 0x26201bu32, 0x4d4032u32, 0x8f806bu32)
             }
-            let wave_label = if g.phase is .InWave {
+            let wave_label = if g.draft { "PICK SEAL" } else if g.phase is .GameOver { "BREACHED" } else if g.phase is .InWave {
                 "WAVE ${g.wave} ACTIVE"
             } else if g.wave == 0u64 {
                 "LAUNCH WAVE 1"
-            } else if g.wave < MAX_WAVES {
+            } else if g.wave < wave_limit(g) {
                 "NEXT WAVE ${g.wave + 1u64}"
             } else {
                 "SECURED"
             }
             v.button_styled("start_wave", wave_label, wave_btn_st, .StartWave)
 
+            let order_st = if g.order > 0.0 {
+                switch_btn_style(g, mut v, 0x1e5c4du32, 0x267360u32, 0x78c8b3u32, 0xeafaf4u32)
+            } else {
+                switch_btn_style(g, mut v, 0x392c1cu32, 0x514029u32, 0xb99755u32, 0xf2d89eu32)
+            }
+            let timer = if g.order > 0.0 { "+${std.f32.ceil(g.order).to_u64()}s" }
+                else if g.recovery > 0.0 { "${std.f32.ceil(g.recovery).to_u64()}s" } else { "E" }
+            v.button_styled("order", "${ORDERS[g.captain]}  ${timer}", order_st, .Order)
+            if g.phase is .Ready && !(g.contract is .Iron) && !g.draft {
+                v.button_styled("wager", if g.wager { "RISK ON" } else { "RISK +75" }, order_st, .Wager)
+            }
             let spd_st = if g.fast_forward {
                 switch_btn_style(g, mut v, 0x8f621eu32, 0xa87526u32, 0xe4c278u32, 0xfff6e0u32)
             } else {
@@ -246,6 +257,11 @@ priv fn draw_tower_entry(g: Game, kind: TowerKind, key: str, mut v: ui.View<Msg>
     }
 }
 
+priv fn rank_pips(rank: u64) -> str {
+    let pips: [str; 6] = ["-----", "I----", "II---", "III--", "IIII-", "IIIII"]
+    pips[rank].clone()
+}
+
 priv fn draw_dossier(g: Game, mut v: ui.View<Msg>) {
     let sec_st = v.style(ui.Style {
         color: .Some(ui.Color.from_rgb(0x705f49u32, 1.0))
@@ -279,29 +295,63 @@ priv fn draw_dossier(g: Game, mut v: ui.View<Msg>) {
         pad: ui.Insets.xy(8.0, 5.0)
     })
 
-    v.col("inspector", ui.Box { gap: 8.0 }) { mut v =>
-        if selected_tower_copy(g) is .Some(t) {
-            let spec = tower_spec(t.kind)
-            let dmg = tower_effective_damage(t.kind, t.level).to_u64()
+    v.col("inspector", ui.Box { gap: if g.briefing { 4.0 } else { 8.0 } }) { mut v =>
+        let ink = switch_btn_style(g, mut v, 0x322820u32, 0x564434u32, 0x957448u32, 0xffedc6u32)
+        let brass = switch_btn_style(g, mut v, 0xdccaa4u32, 0xf1dfb9u32, 0x9b793au32, 0x5c3e0eu32)
+        let next = std.num.min(g.wave + 1u64, wave_limit(g))
+        if g.draft {
+            v.text("pick", "CHARTER · WAVE ${g.wave}", sec_st)
+            v.text("name", "Choose a permanent seal", title_st)
+            v.text("hint", "Choose one for this campaign. Copies stack.", body_st)
+            for i in 0u64..3u64 {
+                let id = offered_seal(g, i)
+                v.button_styled("seal_${i}", "${i + 1u64}  ${SEALS[id]}", ink, .Draft(i))
+            }
+            draw_hrule(mut v, "dispatch", 0x9b783cu32, 0.9)
+            v.text("next", "NEXT · ${next}", sec_st)
+            v.text("forecast", threat_hint(next), body_st)
+            v.text("formation", wave_preview_text(next), mono_body_st)
+            draw_hrule(mut v, "draft_rule", 0x9b783cu32, 0.9)
+            v.text("draft_tip", "SURVEYOR’S NOTE", sec_st)
+            v.text("tip", "Link a Forge, Relay and Watch at rank III or", body_st)
+            v.text("tip2", "higher in a triangle. Keep all sides within four", body_st)
+            v.text("tip3", "tiles for +30% damage and faster recharge.", body_st)
+        } else if g.briefing {
+            v.text("captain", "${CAPTAINS[g.captain]} · Rank ${command_rank(g)}", title_st)
+            v.text("skill", COMMANDS[g.captain], body_st)
+            v.text("rule", contract_rule(g.contract), body_st)
+            if !(g.contract is .Iron) {
+                v.text("risk", "Risk · +50% HP, +25% speed, tighter spacing", body_st)
+            }
+            draw_hrule(mut v, "hr_wave", 0x9b783cu32, 0.8)
+            v.text("forecast", "FIELD INTELLIGENCE", sec_st)
+            let start = if g.phase is .InWave { g.wave } else { next }
+            if start > 10u64 {
+                v.text("formation", formation_name(start), mono_body_st)
+                v.text("escort", escort_hint(start), body_st)
+            }
+            for i in start..std.num.min(start + 3u64, wave_limit(g) + 1u64) {
+                v.text("threat_${i}", "${i}  ·  ${threat_hint(i)}", body_st)
+            }
+            draw_hrule(mut v, "hr_seals", 0x9b783cu32, 0.8)
+            v.text("seals", "SEALS HELD · COPIES STACK", sec_st)
+            for i in 0u64..15u64 {
+                if g.seals[i] > 0u64 { v.text("held_${i}", "${g.seals[i]}  ${SEALS[i]}", mono_body_st) }
+            }
+            v.button_styled("close", "B  /  BACK", ink, .Briefing)
+        } else if selected_tower_copy(g) is .Some(t) {
+            let spec = crafted_spec(t.kind, t.paths)
+            let dmg = battery_damage(g, t).to_u64()
             let rng = tower_combat_range(g, t).to_u64()
             let up_cost = tower_upgrade_cost(t.kind, t.level)
             let refund = tower_sell_refund(t.invested)
             let is_aura = spec.attack is .Aura
-            let sm = tower_effective_support_mult(t.level)
-            let m1_lbl = if is_aura { "AURA" } else if spec.income_on_wave > 0u64 { "DPS" } else { "DMG" }
+            let sm = support_strength(t)
+            let m1_lbl = if is_aura { "BOOST" } else { "DMG" }
             let m1_val = if is_aura {
-                if spec.support_damage > 0.0 && spec.support_haste > 0.0 {
-                    "+${(spec.support_damage * sm * 100.0).to_u64()}D/+${(spec.support_haste * sm * 100.0).to_u64()}H"
-                } else if spec.support_damage > 0.0 {
-                    "+${(spec.support_damage * sm * 100.0).to_u64()}%"
-                } else if spec.support_haste > 0.0 {
-                    "+${(spec.support_haste * sm * 100.0).to_u64()}%"
-                } else {
-                    "+${(spec.support_range * sm * 100.0).to_u64()}%"
-                }
-            } else {
-                "${dmg}"
-            }
+                let strongest = std.f32.max(spec.support_damage, std.f32.max(spec.support_haste, spec.support_range))
+                "+${(strongest * sm * 100.0).to_u64()}%"
+            } else { "${dmg}" }
 
             v.row("hdr", ui.Box { justify: .SpaceBetween, align: .Center }) { mut v =>
                 v.text("sec", "FIELD DOSSIER · ${sector_code(t.col, t.row)}", sec_st)
@@ -334,14 +384,16 @@ priv fn draw_dossier(g: Game, mut v: ui.View<Msg>) {
                 }
             }
 
-            let mode_st = switch_btn_style(g, mut v, 0xe4dac4u32, 0xdad0b8u32, 0x8c7b63u32, 0x241e18u32)
-            let mode_lbl = match t.target_mode {
-                .First => "FIRST"
-                .Strongest => "STRONGEST"
-                .Closest => "CLOSEST"
+            if is_aura {
+                v.text("aura_values", "Damage +${(spec.support_damage * sm * 100.0).to_u64()}%   Haste +${(spec.support_haste * sm * 100.0).to_u64()}%   Range +${(spec.support_range * sm * 100.0).to_u64()}%", body_st)
+            } else if t.kind is .Mint {
+                let income = if g.contract is .Iron { 0u64 } else { spec.income_on_wave * t.level }
+                v.text("income", "Stipend +${income}g · economy cap 300g / wave", body_st)
             }
-            v.button_styled("target_mode", "PRIORITY: ${mode_lbl}", mode_st, .CycleTargetMode)
-
+            let mode_st = switch_btn_style(g, mut v, 0xe4dac4u32, 0xdad0b8u32, 0x8c7b63u32, 0x241e18u32)
+            if !is_aura {
+                v.button_styled("target_mode", "T · Priority  /  ${target_mode_label(t.target_mode)}", mode_st, .CycleTargetMode)
+            }
             v.row("acts", ui.Box { gap: 6.0 }) { mut v =>
                 if t.level < MAX_TOWER_LEVEL {
                     let can_up = g.gold >= up_cost
@@ -356,26 +408,77 @@ priv fn draw_dossier(g: Game, mut v: ui.View<Msg>) {
                     v.button_styled("upgrade", "MAX TIER", max_st, .UpgradeSelected)
                 }
                 let sell_st = switch_btn_style(g, mut v, 0x9e3222u32, 0xb53c2au32, 0x591810u32, 0xfaf1e8u32)
-                v.button_styled("sell", "SALVAGE +${refund}g", sell_st, .SellSelected)
+                if !(g.contract is .Iron) { v.button_styled("sell", "SALVAGE +${refund}g", sell_st, .SellSelected) }
             }
+            draw_hrule(mut v, "workshop_rule", 0x9b783cu32, 0.85)
+            v.text("workshop", "SPECIALIZE  /  ONE MAJOR V + ONE MINOR II", sec_st)
+            let keys: [str; 3] = ["Z", "X", "C"]
+            for path in 0u64..3u64 {
+                let rank = t.paths[path]
+                let cost = track_cost(t, path)
+                let lock = track_lock(g, t, path)
+                let price = if lock.is_empty() { "${cost}g" } else { lock.clone() }
+                let st = if !lock.is_empty() || cost > g.gold { mode_st } else { ink }
+                let effect = if lock == "Sealed" {
+                    "Locked · both other tracks are in use"
+                } else if lock == "Unique" {
+                    "Another tower holds this masterwork"
+                } else if !lock.is_empty() {
+                    "Active · ${track_effect(t.kind, path, rank)}"
+                } else {
+                    "Next · ${track_effect(t.kind, path, rank + 1u64)}"
+                }
+                v.row("path_${path}", ui.Box { align: .Center, justify: .SpaceBetween }) { mut v =>
+                    let badge = g.art.tracks[path]
+                    if !badge.is_none() { v.image("badge", ui.Size { w: 26.0, h: 26.0 }, badge) }
+                    v.button_styled("buy", "${keys[path]}  ${TRACKS[path]}  ${rank}/5   ${price}", st, .Invest(path))
+                    let pips = rank_pips(rank)
+                    v.text("marks", pips, mono_body_st)
+                }
+                v.text("effect_${path}", effect, body_st)
+            }
+            if t.paths[0u64] < 4u64 && t.paths[1u64] < 4u64 && t.paths[2u64] < 4u64 {
+                v.text("capstone", "Forge V  /  ${MASTERWORKS[tower_index(t.kind)]}", mono_body_st)
+            }
+            if t.paths[1u64] >= 4u64 {
+                let status = if t.burst > 0.0 { "Active" } else if t.recharge > 0.0 { "${std.f32.ceil(t.recharge).to_u64()}s" } else { "Ready" }
+                v.button_styled("invoke", "V · Overdrive  /  ${status}", brass, .Invoke)
+            }
+            if survey_triangle(g, t).is_some() {
+                v.text("triangle", "TRIANGLE · +30% DMG · +50% COOLDOWN RATE", mono_body_st)
+            } else {
+                v.text("triangle", "Triangle · link 3 different majors within 4 tiles", body_st)
+            }
+            v.button_styled("back", "ESC  /  ARMAMENT FOLIO", mode_st, .BoardRightClick)
         } else if g.phase is .Victory {
             v.text("sec", "CAMPAIGN LEDGER", sec_st)
-            v.text("next_w", "All ${MAX_WAVES} Waves Repelled", title_st)
+            v.text("next_w", "All ${wave_limit(g)} Waves Repelled", title_st)
             v.text("hint1", "Score ${g.score} · ${g.kills} shapes defeated", mono_body_st)
             v.text("hint2", "Press R to commission a new survey.", body_st)
         } else if g.phase is .GameOver {
             v.text("sec", "CAMPAIGN LEDGER", sec_st)
-            v.text("next_w", "Fallen on Wave ${g.wave}/${MAX_WAVES}", title_st)
+            v.text("next_w", "Fallen on Wave ${g.wave}/${wave_limit(g)}", title_st)
             v.text("hint1", "Score ${g.score} · ${g.kills} shapes defeated", mono_body_st)
             v.text("hint2", "Press R to reinforce and retry.", body_st)
         } else {
-            let next_wave = if g.wave < MAX_WAVES { g.wave + 1u64 } else { MAX_WAVES }
-            v.text("sec", "NEXT DISPATCH", sec_st)
-            v.text("next_w", "Wave ${next_wave} Manifest", title_st)
-            v.text("manifest", wave_preview_text(next_wave), body_st)
-            draw_hrule(mut v, "hr_keys", 0x9b8970u32, 0.45)
-            v.text("hint1", "1-6 ARMAMENT · [ ] FOLIO · SPACE WAVE", mono_body_st)
-            v.text("hint2", "U UPGRADE · S SALVAGE · RMB CLEAR", mono_body_st)
+            if configurable(g) {
+                v.text("sec", "COMMISSION  /  LOCKS ON DEPLOYMENT", sec_st)
+                v.row("chart_config", ui.Box { gap: 5.0 }) { mut v =>
+                    v.button_styled("chart", "${CHART_NAMES[g.chart]} >", ink, .Chart)
+                    v.button_styled("contract", "${contract_title(g.contract)} · ${wave_limit(g)} >", ink, .ContractNext)
+                }
+                v.text("rule", contract_rule(g.contract), body_st)
+                v.button_styled("captain", "Captain  /  ${CAPTAINS[g.captain]} >", brass, .Captain)
+                v.text("order", COMMANDS[g.captain], body_st)
+            } else {
+                v.text("sec", "${CAPTAINS[g.captain]} · RANK ${command_rank(g)} · E TO COMMAND", sec_st)
+                v.text("order", COMMANDS[g.captain], body_st)
+                draw_hrule(mut v, "hr_keys", 0x9b8970u32, 0.45)
+                v.text("next_w", "Wave ${next} Manifest", title_st)
+                v.text("manifest", wave_preview_text(next), body_st)
+                if next > 10u64 { v.text("threat", threat_hint(next), mono_body_st) }
+            }
+            v.text("hint", "1–6 ARM · [ ] PAGE · SPACE LAUNCH / HOLD", mono_body_st)
         }
     }
 }
@@ -385,17 +488,18 @@ priv fn draw_campaign_track(g: Game, mut v: ui.View<Msg>) {
         color: .Some(ui.Color.from_rgb(0x705f49u32, 1.0))
         font: mono_font(g, 8.5)
     })
-    let romans: [str; 10] = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"]
+    let focus = if g.phase is .Ready { g.wave } else if g.wave > 0u64 { g.wave - 1u64 } else { 0u64 }
+    let offset = focus / 10u64 * 10u64
     v.col("campaign_track", ui.Box { gap: 5.0 }) { mut v =>
         draw_hrule(mut v, "ct_rule", 0x9b8970u32, 0.45)
         v.row("ct_hdr", ui.Box { justify: .SpaceBetween, align: .Center }) { mut v =>
-            v.text("ct_l", "CAMPAIGN TRACK", hdr_st)
-            v.text("ct_r", "BOSS: V · X", hdr_st)
+            v.text("ct_l", "WAVES  ${offset + 1u64} – ${offset + 10u64}", hdr_st)
+            v.text("ct_r", "STAR EVERY FIFTH", hdr_st)
         }
         v.row("ct_pips", ui.Box { gap: 3.0 }) { mut v =>
-            for i in 0u64..MAX_WAVES {
-                let w_num = i + 1u64
-                let is_boss = w_num == 5u64 || w_num == 10u64
+            for i in 0u64..10u64 {
+                let w_num = offset + i + 1u64
+                let is_boss = w_num % 5u64 == 0u64
                 let cleared = (g.phase is .Victory) || (w_num < g.wave) || (w_num == g.wave && g.phase is .Ready && g.wave > 0u64)
                 let active = w_num == g.wave && (g.phase is .InWave)
                 let bg_rgb: u32 = if active {
@@ -435,7 +539,7 @@ priv fn draw_campaign_track(g: Game, mut v: ui.View<Msg>) {
                     font: mono_font(g, 8.5)
                 })
                 v.row_ix(i, ui.Box { w: .Fill, h: .Hug, align: .Center, justify: .Center, style: pip_st }) { mut v =>
-                    v.text("r", romans[i], txt_st)
+                    v.text("r", "${w_num}", txt_st)
                 }
             }
         }
@@ -507,12 +611,15 @@ priv fn draw_commemorative_overlay(g: Game, mut v: ui.View<Msg>) {
                 if !g.art.emblem_crest.is_none() {
                     v.image("seal", ui.Size { w: 42.0, h: 42.0 }, g.art.emblem_crest)
                 }
-                v.text("kicker", if is_win { "SURVEY COMPLETE · SECTOR IV" } else { "CITADEL REPORT · SECTOR IV" }, sub_st)
+                v.text("kicker", if is_win { "SURVEY COMPLETE · ${CHART_NAMES[g.chart]}" } else { "CITADEL REPORT · ${CHART_NAMES[g.chart]}" }, sub_st)
                 v.text("heading", if is_win { "BASTION SECURED" } else { "NEXUS BREACHED" }, h1_st)
                 draw_hrule(mut v, "ov_rule", 0x9b783cu32, 0.80)
-                v.text("s1", "SCORE ${g.score}  ·  WAVES ${g.wave}/${MAX_WAVES}", stat_st)
+                v.text("s1", "SCORE ${g.score}  ·  WAVES ${g.wave}/${wave_limit(g)}", stat_st)
                 v.text("s2", "DEFEATED ${g.kills}  ·  TOWERS ${g.towers_built}  ·  NEXUS ${g.lives}", stat_st)
-                v.button_styled("play_again", "NEW CAMPAIGN (R)", btn_st, .Restart)
+                v.row("end_actions", ui.Box { gap: 8.0, justify: .Center }) { mut v =>
+                    v.button_styled("play_again", "NEW CAMPAIGN (R)", btn_st, .Restart)
+                    if is_win { v.button_styled("overtime", "CONTINUE +10", btn_st, .Continue) }
+                }
             }
         }
     }
@@ -595,13 +702,22 @@ pub fn draw_game(g: Game, mut v: ui.View<Msg>) {
             // Global hotkeys: digits 1-6 pick the visible folio slot; [ ] page the folio.
             for i in 0u64..FOLIO_PAGE_SIZE {
                 let idx = g.folio_page * FOLIO_PAGE_SIZE + i
-                if idx < TOWER_COUNT {
+                if g.draft && i < 3u64 {
+                    v.key(ui.KeyIn.Char { ch: 49u32 + i.to_u32() }, ui.Mods {}, .Draft(i))
+                } else if !g.draft && idx < TOWER_COUNT {
                     let kind = tower_kind_at(idx)
                     v.key(ui.KeyIn.Char { ch: 49u32 + i.to_u32() }, ui.Mods {}, .SelectBuild(kind))
                 }
             }
             v.key(ui.KeyIn.Char { ch: 91u32 }, ui.Mods {}, .FolioPrev)
             v.key(ui.KeyIn.Char { ch: 93u32 }, ui.Mods {}, .FolioNext)
+            v.key(ui.KeyIn.Char { ch: 101u32 }, ui.Mods {}, .Order)
+            v.key(ui.KeyIn.Char { ch: 122u32 }, ui.Mods {}, .Invest(0u64))
+            v.key(ui.KeyIn.Char { ch: 120u32 }, ui.Mods {}, .Invest(1u64))
+            v.key(ui.KeyIn.Char { ch: 99u32 }, ui.Mods {}, .Invest(2u64))
+            v.key(ui.KeyIn.Char { ch: 118u32 }, ui.Mods {}, .Invoke)
+            v.key(ui.KeyIn.Char { ch: 116u32 }, ui.Mods {}, .CycleTargetMode)
+            v.key(ui.KeyIn.Char { ch: 98u32 }, ui.Mods {}, .Briefing)
             v.key(ui.KeyIn.Space, ui.Mods {}, if g.phase is .Ready { Msg.StartWave } else { Msg.TogglePause })
             v.key(ui.KeyIn.Char { ch: 112u32 }, ui.Mods {}, .TogglePause)
             v.key(ui.KeyIn.Char { ch: 102u32 }, ui.Mods {}, .ToggleSpeed)
@@ -619,8 +735,8 @@ pub fn draw_game(g: Game, mut v: ui.View<Msg>) {
                 // Left: Archival Vellum Drafting Board + Bottom Dispatch & Unit Key
                 v.col("left", ui.Box { w: .Fixed { pt: BOARD_W }, h: .Fill, gap: 9.0 }) { mut v =>
                     v.stack("board", ui.Box { w: .Fixed { pt: BOARD_W }, h: .Fixed { pt: BOARD_H }, style: board_frame_st }) { mut v =>
-                        if !g.art.board_plate.is_none() {
-                            v.image("board_plate", ui.Size { w: BOARD_W, h: BOARD_H }, g.art.board_plate)
+                        if !g.art.boards[g.chart].is_none() {
+                            v.image("board_plate", ui.Size { w: BOARD_W, h: BOARD_H }, g.art.boards[g.chart])
                         }
                         v.stack("board_entities", ui.Box { w: .Fixed { pt: BOARD_W }, h: .Fixed { pt: BOARD_H } }) { mut v =>
                             v.tris(board_tris.view_of())
@@ -681,8 +797,11 @@ pub fn draw_game(g: Game, mut v: ui.View<Msg>) {
                     }
                     v.col("sidebar_inner", ui.Box { w: .Fill, h: .Fill }) { mut v =>
                         v.row("folio_hdr", ui.Box { justify: .SpaceBetween, align: .Center, style: folio_hdr_st }) { mut v =>
-                            v.text("ft", "ARMAMENT FOLIO", folio_title_st)
+                            let title = if g.draft { "STAR CHARTER" } else if g.briefing { "FIELD ORDERS" }
+                                else if g.selected_tower.is_some() { "WORKSHOP" } else { "ARMAMENT FOLIO" }
+                            v.text("ft", title, folio_title_st)
                             v.row("folio_nav", ui.Box { w: .Hug, align: .Center, gap: 5.0 }) { mut v =>
+                                if !g.draft { v.button_styled("brief", if g.briefing { "BACK" } else { "INTEL" }, folio_nav_btn_st, .Briefing) }
                                 v.button_styled("folio_prev", "<", folio_nav_btn_st, .FolioPrev)
                                 v.text("fk", "${g.folio_page + 1u64}/${FOLIO_PAGES}", folio_sub_st)
                                 v.button_styled("folio_next", ">", folio_nav_btn_st, .FolioNext)
@@ -690,18 +809,20 @@ pub fn draw_game(g: Game, mut v: ui.View<Msg>) {
                         }
                         v.col("folio_body", ui.Box { h: .Fill, gap: 5.0, justify: .SpaceBetween, pad: ui.Insets.all(10.0) }) { mut v =>
                             v.col("folio_upper", ui.Box { gap: 6.0 }) { mut v =>
-                                v.col("shop", ui.Box { gap: 4.0 }) { mut v =>
-                                    for i in 0u64..FOLIO_PAGE_SIZE {
-                                        let idx = g.folio_page * FOLIO_PAGE_SIZE + i
-                                        if idx < TOWER_COUNT {
-                                            let kind = tower_kind_at(idx)
-                                            let card_key = "card_${i}"
-                                            draw_tower_entry(g, kind, card_key, mut v)
+                                if !g.draft && !g.briefing && g.selected_tower.is_none() {
+                                    v.col("shop", ui.Box { gap: 4.0 }) { mut v =>
+                                        for i in 0u64..FOLIO_PAGE_SIZE {
+                                            let idx = g.folio_page * FOLIO_PAGE_SIZE + i
+                                            if idx < TOWER_COUNT {
+                                                let kind = tower_kind_at(idx)
+                                                let card_key = "card_${i}"
+                                                draw_tower_entry(g, kind, card_key, mut v)
+                                            }
                                         }
                                     }
+                                    draw_hrule(mut v, "folio_div_1", 0x241e18u32, 0.85)
+                                    draw_hrule(mut v, "folio_div_2", 0x9b783cu32, 0.70)
                                 }
-                                draw_hrule(mut v, "folio_div_1", 0x241e18u32, 0.85)
-                                draw_hrule(mut v, "folio_div_2", 0x9b783cu32, 0.70)
                                 draw_dossier(g, mut v)
                             }
                             draw_campaign_track(g, mut v)
@@ -716,16 +837,54 @@ pub fn draw_game(g: Game, mut v: ui.View<Msg>) {
 /// Pure update function invoked by `pkg/ui` on every UI/input/timer message.
 pub fn on_game(mut g: Game, move msg: Msg, move cmds: ui.Cmds<Msg>) -> ui.Cmds<Msg> {
     match msg {
+        .Chart => {
+            if configurable(g) { g.chart = (g.chart + 1u64) % CHARTS }
+        }
+        .ContractNext => {
+            if configurable(g) {
+                g.contract = next_contract(g.contract)
+                g.lives = if g.contract is .Iron { 1u64 } else { START_LIVES }
+                if g.contract is .Iron && g.wager {
+                    g.wager = false
+                    g.banner = "Risk cancelled. Iron allows no wagers."
+                }
+            }
+        }
+        .Captain => { if configurable(g) { g.captain = (g.captain + 1u64) % 6u64 } }
+        .Briefing => { if !g.draft { g.briefing = !g.briefing } }
+        .Order => { issue_order(mut g) }
+        .Wager => {
+            if g.phase is .Ready && !g.draft && !(g.contract is .Iron) {
+                g.wager = !g.wager
+                g.banner = if g.wager { "Risk · +50% HP, +25% speed, tight ranks. No leaks earns 75g." }
+                    else { "Risk cancelled. Normal dispatch." }
+            }
+        }
+        .Invoke => { invoke_tower(mut g) }
+        .Invest(path) => { let _ = advance_track(mut g, path) }
+        .Draft(slot) => { claim_seal(mut g, slot) }
+        .Continue => {
+            if g.phase is .Victory {
+                g.overtime += 10u64
+                g.phase = .Ready
+                g.auto_wave = false
+                g.banner = "Overtime · ten more waves commissioned."
+            }
+        }
         .Tick => {
             step_sim(mut g, 0.016)
             cmds.after(std.time.millis(16), .Tick)
         }
         .SelectBuild(kind) => {
+            g.briefing = false
+            g.selected_tower = .None
             g.selected_build = kind
             g.folio_page = tower_page(kind)
             g.banner = "Armed ${tower_name(kind)} (${tower_spec(kind).cost}g) — click a survey sector."
         }
         .FolioPrev => {
+            g.briefing = false
+            g.selected_tower = .None
             if g.folio_page == 0u64 {
                 g.folio_page = FOLIO_PAGES - 1u64
             } else {
@@ -735,6 +894,8 @@ pub fn on_game(mut g: Game, move msg: Msg, move cmds: ui.Cmds<Msg>) -> ui.Cmds<M
             g.banner = "Folio page ${g.folio_page + 1u64}/${FOLIO_PAGES} — starting at ${tower_name(first)}."
         }
         .FolioNext => {
+            g.briefing = false
+            g.selected_tower = .None
             if g.folio_page + 1u64 >= FOLIO_PAGES {
                 g.folio_page = 0u64
             } else {
@@ -750,9 +911,13 @@ pub fn on_game(mut g: Game, move msg: Msg, move cmds: ui.Cmds<Msg>) -> ui.Cmds<M
             g.hover_cell = .None
         }
         .BoardClick { col, row } => {
-            click_board(mut g, col, row)
+            if !g.draft {
+                g.briefing = false
+                click_board(mut g, col, row)
+            }
         }
         .BoardRightClick => {
+            g.briefing = false
             g.selected_tower = .None
             g.banner = "Selection cleared."
         }

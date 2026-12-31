@@ -843,7 +843,7 @@ priv fn draw_enemy_shape(
 }
 
 /// Fallback procedural board background used only when `assets/board_plate.jpg` is not loaded (e.g. unit tests).
-priv fn push_procedural_board_fallback(mut out: Vec<ui.engine.TriInst>) {
+priv fn push_procedural_board_fallback(g: Game, mut out: Vec<ui.engine.TriInst>) {
     let vellum_a = ui.Color.from_rgb(0xede4d1u32, 1.0)
     let vellum_b = ui.Color.from_rgb(0xe8dec9u32, 1.0)
     let pip = ui.Color.from_rgb(0x8c7b63u32, 0.35)
@@ -855,7 +855,7 @@ priv fn push_procedural_board_fallback(mut out: Vec<ui.engine.TriInst>) {
         for c in 0u64..GRID_COLS {
             let x: f32 = c.to_f32() * TILE_PT
             let y: f32 = r.to_f32() * TILE_PT
-            if is_path_cell(c, r) {
+            if is_path_cell(g.chart, c, r) {
                 push_rect(mut out, x, y, TILE_PT, TILE_PT, curb)
                 push_rect(mut out, x + 2.5, y + 2.5, TILE_PT - 5.0, TILE_PT - 5.0, slate)
             } else {
@@ -871,8 +871,8 @@ priv fn push_procedural_board_fallback(mut out: Vec<ui.engine.TriInst>) {
 pub fn build_board_tris(g: Game) -> Vec<ui.engine.TriInst> {
     let out: Vec<ui.engine.TriInst> = []
 
-    if g.art.board_plate.is_none() {
-        push_procedural_board_fallback(mut out)
+    if g.art.boards[g.chart].is_none() {
+        push_procedural_board_fallback(g, mut out)
     }
 
     // 0. Persistent ground marks (scorch, frost, ink) under everything else.
@@ -908,7 +908,7 @@ pub fn build_board_tris(g: Game) -> Vec<ui.engine.TriInst> {
     }
 
     // 1. Spawn Gate (engraved vermilion-and-brass diamond socket) & Core Nexus (verdigris-gold octagonal citadel)
-    let spawn_p = waypoint_pos(0u64)
+    let spawn_p = waypoint_pos(g.chart, 0u64)
     let pulse: f32 = 0.5 + 0.5 * std.f32.sin(g.elapsed * 3.0)
     let ink = ui.Color.from_rgb(0x181410u32, 0.95)
     let brass = ui.Color.from_rgb(0xcba65cu32, 1.0)
@@ -918,7 +918,7 @@ pub fn build_board_tris(g: Game) -> Vec<ui.engine.TriInst> {
     push_poly_lit(mut out, spawn_p.x, spawn_p.y, 8.2, 4u64, 0.0, brass, 1.0, 0.62, 0.50, 0.40)
     push_poly_lit(mut out, spawn_p.x, spawn_p.y, 4.8, 4u64, 0.0, ui.Color.from_rgb(0x28130fu32, 1.0), 1.0, 0.50, 0.40, 0.0)
 
-    let nexus_p = waypoint_pos(WAYPOINT_COUNT - 1u64)
+    let nexus_p = waypoint_pos(g.chart, WAYPOINT_COUNT - 1u64)
     let nexus_rgb: u32 = if g.lives <= 5u64 { 0xbe3b2bu32 } else { 0x2b856eu32 }
     let nexus_col = ui.Color.from_rgb(nexus_rgb, 1.0)
     push_glow(mut out, nexus_p.x, nexus_p.y, 24.0 + pulse * 3.5, nexus_rgb, 0.13 + pulse * 0.09)
@@ -966,9 +966,48 @@ pub fn build_board_tris(g: Game) -> Vec<ui.engine.TriInst> {
         }
     }
 
+    if selected_tower_copy(g) is .Some(a) {
+        if survey_triangle(g, a) is .Some(pair) {
+            let (i, j) = pair
+            let first = cell_center(a.col, a.row)
+            let second = cell_center(g.towers[i].col, g.towers[i].row)
+            let third = cell_center(g.towers[j].col, g.towers[j].row)
+            let points: [Vec2; 4] = [first, second, third, first]
+            for k in 0u64..3u64 {
+                let p = points[k]
+                let q = points[k + 1u64]
+                push_segment(mut out, p.x, p.y, q.x, q.y, 3.5, ui.Color.from_rgb(0x3b2618u32, 0.82))
+                push_segment(mut out, p.x, p.y, q.x, q.y, 1.8, ui.Color.from_rgb(0xffcf72u32, 1.0))
+            }
+        }
+    }
+
     // 4. Placed towers
     for t in g.towers {
         let c = cell_center(t.col, t.row)
+        // Enamel sockets on the outer bezel show the two commissions even
+        // with the workshop closed. A masterwork gets a second brass rim.
+        let inks: [u32; 3] = [0xe86542u32, 0x56debau32, 0x79bff6u32]
+        let ink = ui.Color.from_rgb(0x271c14u32, 1.0)
+        for path in 0u64..3u64 {
+            let rank = t.paths[path]
+            if rank == 0u64 { continue }
+            if rank == 5u64 {
+                push_ring(mut out, c.x, c.y, 21.0, 25.5, 8u64, PI / 8.0, ink)
+                push_ring(mut out, c.x, c.y, 22.0, 24.0, 8u64, PI / 8.0, ui.Color.from_rgb(0xf6ca6eu32, 1.0))
+            }
+            for k in 0u64..rank {
+                let angle = PI * 1.5 + (path.to_f32() - 1.0) * 1.42 + (k.to_f32() - (rank - 1u64).to_f32() * 0.5) * 0.25
+                let (sy, sx) = std.f32.sin_cos(angle)
+                let x = c.x + sx * 23.0
+                let y = c.y + sy * 23.0
+                push_poly(mut out, x, y, 3.9, 4u64, angle, ink)
+                push_poly_lit(mut out, x, y, 2.7, 4u64, angle, ui.Color.from_rgb(inks[path], 1.0), 1.0, 0.85, 0.35, 0.4)
+            }
+        }
+        if t.burst > 0.0 {
+            push_ring_soft(mut out, c.x, c.y, 21.0, 31.0, 24u64, ui.Color.from_rgb(0x51ffdeu32, 1.0), 0.8, 0.0)
+        }
         draw_tower_shape(mut out, t.kind, c.x, c.y, 1.0, t.aim_angle, t.level, t.recoil, g.elapsed, 1.0)
     }
 
@@ -1194,7 +1233,7 @@ pub fn paint_board_strokes(g: Game, mut c: ui.canvas.Ctx) {
     }
 
     // Animated brass rotating ring accents on Spawn Gate and Core Nexus
-    let spawn_p = waypoint_pos(0u64)
+    let spawn_p = waypoint_pos(g.chart, 0u64)
     let spawn_st = ui.canvas.StrokeStyle {
         width: 1.8
         ink: ui.Color.from_rgb(0xd8a85cu32, 0.80)
@@ -1203,7 +1242,7 @@ pub fn paint_board_strokes(g: Game, mut c: ui.canvas.Ctx) {
     }
     c.arc(ui.canvas.Pt.new(spawn_p.x, spawn_p.y), 20.5, 0.0, 2.3, spawn_st)
 
-    let nexus_p = waypoint_pos(WAYPOINT_COUNT - 1u64)
+    let nexus_p = waypoint_pos(g.chart, WAYPOINT_COUNT - 1u64)
     let nexus_ink = if g.lives <= 5u64 {
         ui.Color.from_rgb(0xd9483bu32, 0.90)
     } else {

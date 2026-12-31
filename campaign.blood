@@ -1,0 +1,231 @@
+/// The survey contract fixes the rules before the first purchase. The same
+/// deterministic chart and contract always yield the same formations and draft.
+namespace tower_defense
+
+@derive(Copy, Eq, Show)
+pub enum Contract {
+    Expedition
+    Rush
+    Outpost
+    Siege
+    Iron
+    Patrol
+}
+
+pub const CHART_NAMES: [str; 6] = ["Meridian", "Switchback", "Narrows", "Palisade", "Short Cut", "East Lock"]
+
+pub fn next_contract(c: Contract) -> Contract {
+    match c {
+        .Expedition => .Rush
+        .Rush => .Outpost
+        .Outpost => .Siege
+        .Siege => .Iron
+        .Iron => .Patrol
+        .Patrol => .Expedition
+    }
+}
+
+pub fn contract_title(c: Contract) -> str {
+    match c {
+        .Expedition => "Expedition"
+        .Rush => "Rush"
+        .Outpost => "Outpost"
+        .Siege => "Siege"
+        .Iron => "Iron"
+        .Patrol => "Patrol"
+    }
+}
+
+pub fn contract_rule(c: Contract) -> str {
+    match c {
+        .Expedition => "Draft a seal after each Star wave."
+        .Rush => "35% faster foes, tighter formations."
+        .Outpost => "Only eight emplacements. Build tall."
+        .Siege => "An extra heavy Star every fifth wave."
+        .Iron => "One life. No salvage, seals or extra gold."
+        .Patrol => "Original ten waves. No seal drafts."
+    }
+}
+
+pub fn wave_limit(g: Game) -> u64 {
+    let length = match g.contract {
+        .Patrol => 10u64
+        .Rush => 40u64
+        .Outpost => 60u64
+        .Siege => 80u64
+        _ => MAX_WAVES
+    }
+    length + g.overtime
+}
+
+pub fn configurable(g: Game) -> bool {
+    g.wave == 0u64 && g.towers_built == 0u64 && g.phase is .Ready
+}
+
+pub fn formation_name(w: u64) -> str {
+    match w % 10u64 {
+        1u64 => "Scout screen · heavy rear"
+        2u64 => "Twin flights of triangles"
+        3u64 => "Square column · scout flanks"
+        4u64 => "Pentagon wedge · fast pursuit"
+        5u64 => "Star vanguard · swarm escort"
+        6u64 => "Staggered scout relays"
+        7u64 => "Pentagon wall · swarm reserve"
+        8u64 => "Triangle flood · square guard"
+        9u64 => "Heavy convoy · scout pursuit"
+        _ => "Star procession · mixed guard"
+    }
+}
+
+/// Each order applies to the entire dispatch so silhouettes need no badges.
+pub fn threat_hint(w: u64) -> str {
+    if w <= 10u64 { return wave_preview_text(w) }
+    match w % 10u64 {
+        1u64 => "Shells · mark or use beams"
+        2u64 => "Tailwind · slow the rush"
+        3u64 => "Mending · burn stops healing"
+        4u64 => "Veil · mark or close to half range"
+        5u64 => "Star · sheds scouts at half health"
+        6u64 => "Insulated · chains & novas weakened"
+        7u64 => "Shells · mark or use beams"
+        8u64 => "Mending · burn stops healing"
+        9u64 => "Steeled · shrugs off slow & stun"
+        _ => "Stars · enrage below half health"
+    }
+}
+
+pub fn escort_hint(w: u64) -> str {
+    if w < 20u64 { return "Standard formation" }
+    match w / 10u64 % 3u64 {
+        2u64 => "Pentagon guards"
+        0u64 => "Scout outriders"
+        _ => "Swarm pincer"
+    }
+}
+
+pub fn expedition_wave(w: u64) -> Vec<SpawnEntry> {
+    let entries: Vec<SpawnEntry> = []
+    let leg = w % 10u64
+    let x = (w - 10u64).to_f32()
+    let scale: f32 = 3.0 + x * 0.64 + x * x * 0.025
+    // Chapters add a second unit group to the familiar vanguard. Alternate
+    // spaced heavy guards, fast outriders and a compressed pincer from the rear.
+    let chapter = w / 10u64
+    let size = 14u64 + std.num.min(w / 4u64, 32u64)
+    let gap: f32 = if leg == 2u64 || leg == 8u64 { 0.18 } else { 0.38 }
+    for i in 0u64..size {
+        let kind: EnemyKind = match leg {
+            1u64 => if i < size * 3u64 / 4u64 { .Circle } else { .Pentagon }
+            2u64 => .Triangle
+            3u64 => if i % 4u64 == 0u64 { .Circle } else { .Square }
+            4u64 => if i < size / 3u64 { .Pentagon } else { .Triangle }
+            5u64 => if i == 0u64 { .StarBoss } else { .Triangle }
+            6u64 => if i % 3u64 == 0u64 { .Square } else { .Circle }
+            7u64 => if i < size / 2u64 { .Pentagon } else { .Triangle }
+            8u64 => if i % 5u64 == 0u64 { .Square } else { .Triangle }
+            9u64 => if i < size / 2u64 { .Pentagon } else { .Circle }
+            _ => if i % 12u64 == 0u64 { .StarBoss } else if i % 3u64 == 0u64 { .Pentagon } else { .Square }
+        }
+        if chapter >= 2u64 && !(kind is .StarBoss) {
+            if chapter % 3u64 == 2u64 && i % 7u64 == 1u64 { kind = .Pentagon }
+            if chapter % 3u64 == 0u64 && i % 4u64 == 2u64 { kind = .Circle }
+            if chapter % 3u64 == 1u64 && i >= size * 3u64 / 4u64 { kind = .Triangle }
+        }
+        let pause = (leg == 2u64 && i == size / 2u64) || (leg == 6u64 && i % 6u64 == 0u64)
+        let hp_scale = if kind is .StarBoss { scale * 1.5 } else { scale }
+        let spacing = if chapter >= 2u64 && chapter % 3u64 == 1u64 && i >= size * 3u64 / 4u64 { 0.10 } else { gap }
+        entries.push(SpawnEntry { kind, delay: if pause { 1.8 } else { spacing }, hp_scale })
+    }
+    entries
+}
+
+pub fn dispatch(g: Game) -> Vec<SpawnEntry> {
+    let queue = build_wave_entries(g.wave)
+    if g.contract is .Rush || g.wager {
+        for i in 0u64..queue.len() {
+            let entry = queue[i]
+            queue[i] = SpawnEntry { delay: entry.delay * (if g.contract is .Rush { 0.72 } else { 1.0 }) * (if g.wager { 0.65 } else { 1.0 })
+                hp_scale: if g.wager { entry.hp_scale * 1.50 } else { entry.hp_scale }
+                ..entry }
+        }
+    }
+    if g.contract is .Siege && g.wave % 5u64 == 0u64 {
+        let scale = queue[0u64].hp_scale
+        queue.push(SpawnEntry { kind: .StarBoss, delay: 0.8, hp_scale: scale * 2.0 })
+    }
+    move queue
+}
+
+pub const SEALS: [str; 15] = [
+    "Cinder · +35% burn", "Survey · +8% range", "Tithe · +35g per wave",
+    "Fusillade · +12% haste", "Quarry · +30% vs Stars", "Triage · repair 3 lives",
+    "Flint · +25% vs slowed", "Draft · +1 projectile", "Lens · +20% vs marked",
+    "Furnace · +40% vs burning", "Spill · +18% splash", "Reserve · 3% interest up to 60g",
+    "Relay · +1 chain link", "Bore · +25% beam damage", "Fervor · +22% nova damage"
+]
+
+pub fn offered_seal(g: Game, slot: u64) -> u64 {
+    (g.wave / 5u64 * 7u64 + g.chart * 2u64 + g.captain + slot * 5u64) % 15u64
+}
+
+pub fn claim_seal(mut g: Game, slot: u64) {
+    if !g.draft || slot >= 3u64 || !(g.phase is .Ready) { return }
+    let id = offered_seal(g, slot)
+    g.seals[id] += 1u64
+    if id == 5u64 { g.lives += 3u64 }
+    g.draft = false
+    g.banner = "Seal granted · ${SEALS[id]}"
+}
+
+pub const CAPTAINS: [str; 6] = ["Marshal", "Warden", "Surveyor", "Alchemist", "Corsair", "Clockmaker"]
+pub const ORDERS: [str; 6] = ["Salvo", "Lockdown", "Expose", "Wildfire", "Plunder", "Rewind"]
+pub const COMMANDS: [str; 6] = [
+    "Salvo · double the battery’s fire rate",
+    "Lockdown · cut enemy speed by 70%",
+    "Expose · reveal, break shells, +60% damage",
+    "Wildfire · ignite targets on every hit",
+    "Plunder · double kill gold, +40% vs Stars",
+    "Rewind · push back all foes on the track"
+]
+
+pub fn command_rank(g: Game) -> u64 {
+    std.num.min(20u64, 1u64 + g.wave / 5u64)
+}
+
+pub fn issue_order(mut g: Game) {
+    if !(g.phase is .InWave) || g.paused || g.recovery > 0.0 || g.enemies.len() == 0u64 { return }
+    let rank = command_rank(g).to_f32()
+    g.order = 4.0 + rank * 0.2
+    g.recovery = 32.0 - rank * 0.4
+    if g.captain == 5u64 {
+        g.order = 0.0
+        for i in 0u64..g.enemies.len() {
+            let e = g.enemies[i]
+            let dist = std.f32.max(0.0, e.dist - 160.0 - rank * 12.0)
+            let (pt, angle) = sample_path(g.chart, dist)
+            g.enemies[i] = Enemy { dist, x: pt.x, y: pt.y, angle, ..e }
+        }
+    }
+    g.banner = "${CAPTAINS[g.captain]} · ${COMMANDS[g.captain]}"
+}
+
+pub fn ordered(g: Game, captain: u64) -> bool {
+    g.order > 0.0 && g.captain == captain
+}
+
+pub fn tick_orders(mut g: Game, dt: f32) {
+    if !(g.phase is .InWave) { return }
+    g.order = std.f32.max(0.0, g.order - dt)
+    g.recovery = std.f32.max(0.0, g.recovery - dt)
+    for i in 0u64..g.towers.len() {
+        let t = g.towers[i]
+        if t.recharge > 0.0 {
+            let cooling = if survey_triangle(g, t).is_some() { 1.5 } else { 1.0 }
+            g.towers[i] = Tower {
+                burst: std.f32.max(0.0, t.burst - dt)
+                recharge: std.f32.max(0.0, t.recharge - dt * cooling)
+                ..t
+            }
+        }
+    }
+}

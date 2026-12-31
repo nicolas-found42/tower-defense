@@ -1,0 +1,92 @@
+namespace tower_defense
+
+/// A reproducible player policy. Only player actions change the economy.
+/// Buy each planned emplacement, reinforce it, then specialize between waves.
+priv fn survey_run(plan: u64, contract: Contract, chart: u64, limit: u64) -> Game {
+    let g = new_game()
+    g.contract = contract
+    g.chart = chart
+    if contract is .Iron { g.lives = 1u64 }
+    let cols: [u64; 20] = [5u64, 6u64, 6u64, 7u64, 5u64, 6u64, 7u64, 5u64, 9u64, 10u64, 9u64, 11u64, 9u64, 10u64, 11u64, 11u64, 3u64, 3u64, 3u64, 3u64]
+    let rows: [u64; 20] = [2u64, 2u64, 4u64, 4u64, 5u64, 5u64, 5u64, 4u64, 4u64, 4u64, 5u64, 5u64, 6u64, 6u64, 6u64, 4u64, 2u64, 3u64, 4u64, 5u64]
+    // Keep each role near its preferred station on alternate charts.
+    // Reserve cells up front so repeated shopping passes use the same sites.
+    if chart != 0u64 {
+        for i in 0u64..20u64 {
+            let best = 1000u64
+            let ideal = cell_center(cols[i], rows[i])
+            for col in 0u64..GRID_COLS {
+                for row in 0u64..GRID_ROWS {
+                    if is_path_cell(chart, col, row) { continue }
+                    let used = false
+                    for j in 0u64..i {
+                        if col == cols[j] && row == rows[j] { used = true }
+                    }
+                    if used { continue }
+                    let here = cell_center(col, row)
+                    let dist = std.f32.hypot(ideal.x - here.x, ideal.y - here.y).to_u64()
+                    if dist < best {
+                        best = dist
+                        cols[i] = col
+                        rows[i] = row
+                    }
+                }
+            }
+        }
+    }
+    let mixed: [TowerKind; 20] = [
+        .Dart, .Mint, .Obelisk, .Sniper, .Tar, .Cardinal, .Ballista, .Overdrive,
+        .Pentagram, .Aegis, .Cataclysm, .Doom, .Frost, .Hydra, .Reaper, .Piercer,
+        .Toxin, .Cannon, .Hammer, .Repeater
+    ]
+    let battery: [TowerKind; 20] = [
+        .Chaser, .Cannon, .Aegis, .Piercer, .Hail, .Pentagram, .Overdrive, .Needle,
+        .Sniper, .Obelisk, .Dirge, .Ballista, .Vortex, .Cardinal, .Doom, .Reaper,
+        .Ricochet, .Toxin, .Larcenist, .Hive
+    ]
+    let count = if contract is .Outpost { 8u64 } else { 20u64 }
+    while g.wave < limit && g.phase is .Ready {
+        if g.draft { claim_seal(mut g, plan % 2u64) }
+        for i in 0u64..count {
+            let kind = if contract is .Iron && i == 1u64 { TowerKind.Doom } else if plan == 1u64 { battery[i] } else { mixed[i] }
+            if find_tower_index_at(g, cols[i], rows[i]).is_none() {
+                let _ = place_tower(mut g, cols[i], rows[i], kind)
+            }
+        }
+        for i in 0u64..g.towers.len() {
+            g.selected_tower = .Some(g.towers[i].id)
+            let _ = upgrade_selected_tower(mut g)
+        }
+        if plan < 2u64 {
+            for rank in 0u64..5u64 {
+                for i in 0u64..g.towers.len() {
+                    let t = g.towers[i]
+                    g.selected_tower = .Some(t.id)
+                    let major = if contract is .Iron && (t.kind is .Sniper || t.kind is .Doom || t.kind is .Overdrive) {
+                        0u64
+                    } else if plan == 1u64 && i % 2u64 == 0u64 {
+                        1u64
+                    } else if i % 4u64 == 3u64 { 2u64 } else { 0u64 }
+                    if t.paths[major] <= rank { let _ = advance_track(mut g, major) }
+                    let minor = if major == 0u64 { 1u64 } else { 0u64 }
+                    if rank < 2u64 && t.paths[minor] <= rank { let _ = advance_track(mut g, minor) }
+                }
+            }
+        }
+        if !start_next_wave(mut g) { break }
+        let ticks = 0u64
+        while g.phase is .InWave && ticks < 36000u64 {
+            step_sim(mut g, 1.0 / 60.0)
+            ticks += 1u64
+            if ticks % 300u64 == 0u64 {
+                issue_order(mut g)
+                for i in 0u64..g.towers.len() {
+                    g.selected_tower = .Some(g.towers[i].id)
+                    invoke_tower(mut g)
+                }
+            }
+        }
+        if ticks >= 36000u64 { break }
+    }
+    move g
+}

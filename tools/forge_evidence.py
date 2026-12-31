@@ -6,7 +6,7 @@ Storytold FilmCraft.
 Outputs in docs/evidence/:
   after-open.jpg, after-combat.jpg, after-inspector.jpg,
   after-boss.jpg, after-win.jpg, after-folio.jpg   (LightCraft-developed stills)
-  after-gameplay.mp4                                (FilmCraft H.264 + AAC)
+  after-gameplay.mp4, after-campaign.mp4            (FilmCraft H.264 + AAC)
 """
 import json
 import os
@@ -40,7 +40,7 @@ def main():
         print("  rendering 300 headless video frames...")
         run([binary, "--headless-video", frames], cwd=ROOT)
 
-        # LightCraft develop pass on the six Retina screenshots.
+        # LightCraft develop pass on the eleven Retina screenshots.
         shot_map = [
             ("01-opening-hover.png", "after-open.jpg"),
             ("02-combat-action.png", "after-combat.jpg"),
@@ -48,6 +48,11 @@ def main():
             ("04-boss-wave.png", "after-boss.jpg"),
             ("05-victory.png", "after-win.jpg"),
             ("06-folio-cataclysm.png", "after-folio.jpg"),
+            ("07-chart.png", "after-chart.jpg"),
+            ("08-relay.png", "after-relay.jpg"),
+            ("09-masterwork.png", "after-masterwork.jpg"),
+            ("10-draft.png", "after-draft.jpg"),
+            ("11-intel.png", "after-intel.jpg"),
         ]
         for src_name, dst_name in shot_map:
             src = os.path.join(shots, src_name)
@@ -61,7 +66,8 @@ def main():
 
         # FilmCraft assembly: 300-frame sequence + normalized SoundCraft march.
         first_frame = os.path.join(frames, "frame_0000.png")
-        audio = os.path.join(EVIDENCE, "armament-march.wav")
+        audio = os.path.join(tmp, "march-16.wav")
+        run(["loopcraft-cli", "convert", os.path.join(EVIDENCE, "armament-march.wav"), audio, "--bits", "16"])
         script = os.path.join(tmp, "film.jsonl")
         out_mp4 = os.path.join(EVIDENCE, "after-gameplay.mp4")
         lines = [
@@ -72,11 +78,15 @@ def main():
             {"id": "timeline.place", "params": {"item": 2, "track": "A1", "time": {"seconds": 0}}},
             {"id": "file.exportMedia", "params": {"path": out_mp4, "preset": "Match Source – Adaptive High Bitrate"}},
         ]
-        with open(script, "w", encoding="utf-8") as f:
-            for line in lines:
-                f.write(json.dumps(line) + "\n")
-        print("  assembling gameplay video with FilmCraft...")
-        run(["filmcraft-cli", "run", script], cwd=ROOT)
+        for mode in ("gameplay", "campaign"):
+            if mode == "campaign":
+                run([binary, "--headless-campaign", frames], cwd=ROOT)
+            lines[-1]["params"]["path"] = os.path.join(EVIDENCE, f"after-{mode}.mp4")
+            with open(script, "w", encoding="utf-8") as f:
+                for line in lines:
+                    f.write(json.dumps(line) + "\n")
+            print(f"  assembling {mode} video with FilmCraft...")
+            run(["filmcraft-cli", "run", script], cwd=ROOT)
         print("  evidence stills + video written to", EVIDENCE)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)

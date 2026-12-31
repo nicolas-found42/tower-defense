@@ -1,0 +1,398 @@
+namespace tower_defense
+
+priv fn completed(plan: u64, contract: Contract) -> u64 {
+    let g = survey_run(plan, contract, 0u64, MAX_WAVES)
+    dbg("plan ${plan} wave ${g.wave} kills ${g.kills} lives ${g.lives} gold ${g.gold}")
+    if g.phase is .Victory { return g.wave }
+    assert g.phase is .GameOver
+    g.wave - 1u64
+}
+
+test "two earned gold expeditions win and a matched untrained battery fails" {
+    assert completed(0u64, .Expedition) == 100u64
+    assert completed(1u64, .Expedition) == 100u64
+    assert completed(2u64, .Expedition) < 100u64
+}
+
+test "earned gold victories under each challenge contract" {
+    assert completed(0u64, .Iron) == 100u64
+    assert completed(0u64, .Outpost) == 60u64
+    assert completed(1u64, .Rush) == 40u64
+    assert completed(1u64, .Siege) == 80u64
+}
+
+test "all six charts align every track step with a blocked tile and the nexus" {
+    let g = new_game()
+    for chart in 0u64..CHARTS {
+        g.chart = chart
+        let len = total_path_length(chart)
+        let distance: f32 = 0.0
+        while distance < len {
+            let (p, _) = sample_path(chart, distance)
+            assert !can_build_at(g, (p.x / TILE_PT).to_u64(), (p.y / TILE_PT).to_u64())
+            distance += TILE_PT * 0.25
+        }
+        let (end, _) = sample_path(chart, len)
+        assert end.x == waypoint_pos(chart, 7u64).x
+        assert end.y == waypoint_pos(chart, 7u64).y
+        assert can_build_at(g, 0u64, 0u64)
+    }
+}
+
+test "all 34 hulls accept all six full crosspaths and enforce the purchase ledger" {
+    for index in 0u64..TOWER_COUNT {
+        for major in 0u64..3u64 {
+            for minor in 0u64..3u64 {
+                if minor == major { continue }
+                let g = new_game()
+                g.gold = 10000u64
+                let kind = tower_kind_at(index)
+                assert place_tower(mut g, 5u64, 3u64, kind).is_some()
+                for _ in 0u64..2u64 { assert advance_track(mut g, minor) }
+                for _ in 0u64..5u64 { assert advance_track(mut g, major) }
+                let spent = g.towers[0u64].invested
+                for path in 0u64..3u64 { assert !advance_track(mut g, path) }
+                assert spent + g.gold == 10000u64
+                assert !track_effect(kind, major, 5u64).is_empty()
+                let built = crafted_spec(kind, g.towers[0u64].paths)
+                assert built.kind == kind
+                assert sell_selected_tower(mut g)
+                assert g.gold == 10000u64 - spent + tower_sell_refund(spent)
+            }
+        }
+    }
+}
+
+test "masterworks are unique per kind and track and become available after sale" {
+    let g = new_game()
+    g.gold = 5000u64
+    let first = place_tower(mut g, 5u64, 3u64, .Dart)
+    for _ in 0u64..5u64 { assert advance_track(mut g, 0u64) }
+    let second = place_tower(mut g, 6u64, 3u64, .Dart)
+    for _ in 0u64..4u64 { assert advance_track(mut g, 0u64) }
+    let gold = g.gold
+    assert !advance_track(mut g, 0u64)
+    assert g.gold == gold
+    g.selected_tower = first
+    assert sell_selected_tower(mut g)
+    g.selected_tower = second
+    assert advance_track(mut g, 0u64)
+    assert crafted_spec(.Dart, g.towers[0u64].paths).shots == 3u64
+}
+
+test "triangulation needs three close noncollinear specialties and cannot stack" {
+    let g = new_game()
+    g.gold = 10000u64
+    for i in 0u64..3u64 {
+        let _ = place_tower(mut g, 5u64 + i, 3u64, .Dart)
+        for _ in 0u64..3u64 { assert advance_track(mut g, i) }
+    }
+    let anchor = g.towers[0u64]
+    let base = battery_damage(g, anchor)
+    assert survey_triangle(g, anchor).is_none()
+    g.towers[2u64] = Tower { row: 9u64, ..g.towers[2u64] }
+    assert survey_triangle(g, anchor).is_none()
+    g.towers[2u64] = Tower { row: 4u64, ..g.towers[2u64] }
+    assert survey_triangle(g, anchor).is_some()
+    let linked = battery_damage(g, anchor)
+    assert linked > base * 1.29
+    let _ = place_tower(mut g, 5u64, 4u64, .Dart)
+    for _ in 0u64..3u64 { assert advance_track(mut g, 2u64) }
+    assert battery_damage(g, anchor) == linked
+    g.selected_tower = .Some(g.towers[1u64].id)
+    assert sell_selected_tower(mut g)
+    assert battery_damage(g, anchor) == base
+}
+
+test "draft stops auto dispatch and grants one of three distinct permanent seals" {
+    let g = new_game()
+    g.phase = .InWave
+    g.wave = 5u64
+    g.auto_wave = true
+    step_sim(mut g, 0.05)
+    assert g.draft
+    assert !start_next_wave(mut g)
+    for _ in 0u64..50u64 { step_sim(mut g, 0.05) }
+    assert g.wave == 5u64
+    let choice = offered_seal(g, 0u64)
+    assert choice != offered_seal(g, 1u64) && choice != offered_seal(g, 2u64)
+    claim_seal(mut g, 0u64)
+    claim_seal(mut g, 0u64)
+    assert g.seals[choice] == 1u64
+    for _ in 0u64..40u64 { step_sim(mut g, 0.05) }
+    assert g.wave == 6u64
+}
+
+test "shells, veil, burning, regen, insulation and Star reinforcements resolve in combat" {
+    let g = new_game()
+    let base = [0u64; 3]
+    g.phase = .InWave
+    g.wave = 11u64
+    g.enemies.push(test_enemy(99u64, .Square, 1000.0, 130.0))
+    apply_hit(mut g, 0u64, .Dart, 100.0, 0u64, 0.0, base)
+    assert g.enemies[0u64].hp == 972.0
+    apply_hit(mut g, 0u64, .Sniper, 100.0, 0u64, 0.0, base)
+    assert g.enemies[0u64].hp == 872.0
+    g.wave = 13u64
+    step_enemies(mut g, 0.05)
+    assert g.enemies[0u64].hp > 872.0
+    apply_hit(mut g, 0u64, .Toxin, 0.0, 0u64, 0.0, base)
+    let burning = g.enemies[0u64].hp
+    step_enemies(mut g, 0.05)
+    assert g.enemies[0u64].hp < burning
+    g.wave = 14u64
+    let _ = place_tower(mut g, 2u64, 3u64, .Dart)
+    assert pick_target(g, g.towers[0u64], 145.0).is_none()
+    let scout = Tower { paths: [0u64, 0u64, 2u64], ..g.towers[0u64] }
+    assert pick_target(g, scout, 145.0).is_some()
+    g.wave = 16u64
+    let hp = g.enemies[0u64].hp
+    apply_hit(mut g, 0u64, .Pulse, 100.0, 0u64, 0.0, base)
+    assert g.enemies[0u64].hp == hp - 35.0
+    g.wave = 15u64
+    g.enemies[0u64] = test_enemy(98u64, .StarBoss, 1000.0, 390.0)
+    apply_raw_damage(mut g, 0u64, 510.0, 0u64, 0.0)
+    assert g.enemies.len() == 6u64
+    apply_raw_damage(mut g, 0u64, 50.0, 0u64, 0.0)
+    assert g.enemies.len() == 6u64
+}
+
+test "each captain order affects combat and both ability clocks freeze on hold" {
+    for captain in 0u64..6u64 {
+        let g = new_game()
+        g.gold = 2000u64
+        g.captain = captain
+        let _ = place_tower(mut g, 5u64, 3u64, .Dart)
+        for _ in 0u64..4u64 { assert advance_track(mut g, 1u64) }
+        g.phase = .InWave
+        g.wave = 11u64
+        g.enemies.push(test_enemy(30u64, .Circle, 100.0, 400.0))
+        let interval = tower_combat_interval(g, g.towers[0u64])
+        issue_order(mut g)
+        assert g.recovery > 0.0
+        let pos = g.enemies[0u64].dist
+        issue_order(mut g)
+        assert g.enemies[0u64].dist == pos
+        if captain == 0u64 { assert tower_combat_interval(g, g.towers[0u64]) < interval }
+        if captain == 1u64 {
+            step_enemies(mut g, 0.05)
+            assert g.enemies[0u64].dist < 402.0
+        }
+        if captain == 5u64 { assert pos < 250.0 }
+        apply_hit(mut g, 0u64, .Dart, 20.0, 0u64, 0.0, [0u64; 3])
+        if captain == 2u64 { assert g.enemies[0u64].hp == 68.0 }
+        if captain == 3u64 { assert g.enemies[0u64].burn_timer > 0.0 }
+        invoke_tower(mut g)
+        assert g.towers[0u64].burst == 6.0
+        let recovery = g.recovery
+        g.paused = true
+        step_sim(mut g, 0.05)
+        assert g.recovery == recovery && g.towers[0u64].burst == 6.0
+        if captain == 4u64 {
+            let gold = g.gold
+            apply_raw_damage(mut g, 0u64, 200.0, 0u64, 0.0)
+            assert g.gold == gold + 12u64
+        }
+    }
+}
+
+test "Draft adds shots beyond the Forge V Hive volley" {
+    let g = new_game()
+    g.gold = 50000u64
+    assert place_tower(mut g, 2u64, 3u64, .Hive).is_some()
+    for _ in 0u64..5u64 { assert advance_track(mut g, 0u64) }
+    g.seals[7u64] = 2u64
+    g.phase = .InWave
+    g.enemies.push(test_enemy(90u64, .Circle, 1000.0, 104.0))
+    step_towers(mut g, 0.01)
+    assert g.projectiles.len() == 10u64
+}
+
+test "stacked Relay reaches seventeen distinct targets with a Forge V Dynamo" {
+    let g = new_game()
+    g.gold = 50000u64
+    assert place_tower(mut g, 2u64, 3u64, .Dynamo).is_some()
+    for _ in 0u64..5u64 { assert advance_track(mut g, 0u64) }
+    g.seals[12u64] = 5u64
+    g.phase = .InWave
+    for i in 0u64..17u64 {
+        g.enemies.push(test_enemy(90u64 + i, .Circle, 1000.0, 104.0 + i.to_f32()))
+    }
+    step_towers(mut g, 0.01)
+    assert g.beams.len() == 17u64
+    for i in 0u64..17u64 { assert g.enemies[i].hp < 1000.0 }
+}
+
+test "choosing Iron cancels Risk before dispatch and payout" {
+    let g = new_game()
+    let w = ui.Scene.open<Msg>(512u64, WINDOW_W, WINDOW_H)
+    let sh = ui.FakeShell {}
+    let _ = w.step_with(g, mut sh, ui.OutlineText {}, draw_game)
+    let root = ui.key("desk_root").child("root")
+    let inspector = root.child("main").child("sidebar").child("sidebar_inner").child("folio_body").child("folio_upper").child("inspector")
+    w.input_with(mut g, .Activate { id: root.child("topbar").child("controls").child("wager") }, draw_game, on_game)
+    assert g.wager
+    for _ in 0u64..4u64 {
+        w.input_with(mut g, .Activate { id: inspector.child("chart_config").child("contract") }, draw_game, on_game)
+    }
+    assert g.contract is .Iron && g.lives == 1u64
+    assert !g.wager
+    assert start_next_wave(mut g)
+    let normal = build_wave_entries(1u64)
+    assert g.spawn_queue[0u64].hp_scale == normal[0u64].hp_scale
+    assert g.spawn_queue[1u64].delay == normal[1u64].delay
+    g.spawn_queue.clear()
+    step_sim(mut g, 0.05)
+    assert g.gold == START_GOLD + 35u64
+}
+
+test "risk reward requires a clean clear, Iron blocks bonuses and Outpost enforces capacity" {
+    for lost in 0u64..2u64 {
+        let g = new_game()
+        g.wager = true
+        assert start_next_wave(mut g)
+        assert g.spawn_queue[0u64].hp_scale == 1.5
+        assert g.spawn_queue[1u64].delay < 0.5
+        g.lives -= lost
+        g.spawn_queue.clear()
+        step_sim(mut g, 0.05)
+        let bonus = if lost == 0u64 { 110u64 } else { 35u64 }
+        assert g.gold == START_GOLD + bonus
+        assert !g.wager
+    }
+    let g = new_game()
+    g.contract = .Iron
+    let _ = place_tower(mut g, 5u64, 3u64, .Mint)
+    assert !sell_selected_tower(mut g)
+    g.wave = 1u64
+    g.phase = .InWave
+    step_sim(mut g, 0.05)
+    assert g.gold == START_GOLD - 100u64 + 35u64
+    reset_game(mut g)
+    g.contract = .Outpost
+    g.gold = 1000u64
+    for i in 0u64..8u64 { assert place_tower(mut g, i, 0u64, .Dart).is_some() }
+    assert place_tower(mut g, 8u64, 0u64, .Dart).is_none()
+}
+
+test "headless workshop purchases, briefing, seal keys and overtime work through ui events" {
+    let g = new_game()
+    let w = ui.Scene.open<Msg>(512u64, WINDOW_W, WINDOW_H)
+    let sh = ui.FakeShell {}
+    let _ = w.step_with(g, mut sh, ui.OutlineText {}, draw_game)
+    let root = ui.key("desk_root").child("root")
+    let inspector = root.child("main").child("sidebar").child("sidebar_inner").child("folio_body").child("folio_upper").child("inspector")
+    w.input_with(mut g, .Activate { id: inspector.child("chart_config").child("chart") }, draw_game, on_game)
+    assert g.chart == 1u64
+    w.input_with(mut g, .Activate { id: inspector.child("chart_config").child("contract") }, draw_game, on_game)
+    assert g.contract is .Rush
+    w.input_with(mut g, .Activate { id: inspector.child("captain") }, draw_game, on_game)
+    assert g.captain == 1u64
+    let _ = place_tower(mut g, 5u64, 3u64, .Dart)
+    w.invalidate()
+    let _ = w.step_with(g, mut sh, ui.OutlineText {}, draw_game)
+    w.input_with(mut g, .Key { key: ui.KeyIn.Char { ch: 122u32 } }, draw_game, on_game)
+    assert g.towers[0u64].paths[0u64] == 1u64
+    w.input_with(mut g, .Key { key: ui.KeyIn.Char { ch: 98u32 } }, draw_game, on_game)
+    assert g.briefing
+    g.draft = true
+    g.wave = 5u64
+    w.invalidate()
+    let _ = w.step_with(g, mut sh, ui.OutlineText {}, draw_game)
+    w.input_with(mut g, .Key { key: ui.KeyIn.Char { ch: 49u32 } }, draw_game, on_game)
+    assert !g.draft
+    g.phase = .Victory
+    g.wave = wave_limit(g)
+    w.invalidate()
+    let _ = w.step_with(g, mut sh, ui.OutlineText {}, draw_game)
+    let card = root.child("main").child("left").child("board").child("end_overlay").child("plaque_wrap").child("card")
+    w.input_with(mut g, .Activate { id: card.child("end_actions").child("overtime") }, draw_game, on_game)
+    assert g.phase is .Ready && wave_limit(g) == 50u64
+    assert start_next_wave(mut g)
+    assert g.wave == 41u64
+}
+
+test "alternate chart 1 full expedition" {
+    let g = survey_run(0u64, .Expedition, 1u64, MAX_WAVES)
+    dbg("chart 1 wave ${g.wave} kills ${g.kills} lives ${g.lives}")
+    assert g.phase is .Victory
+}
+
+test "alternate chart 2 full expedition" {
+    let g = survey_run(0u64, .Expedition, 2u64, MAX_WAVES)
+    dbg("chart 2 wave ${g.wave} kills ${g.kills} lives ${g.lives}")
+    assert g.phase is .Victory
+}
+
+test "alternate chart 3 full expedition" {
+    let g = survey_run(0u64, .Expedition, 3u64, MAX_WAVES)
+    dbg("chart 3 wave ${g.wave} kills ${g.kills} lives ${g.lives}")
+    assert g.phase is .Victory
+}
+
+test "alternate chart 4 full expedition" {
+    let g = survey_run(0u64, .Expedition, 4u64, MAX_WAVES)
+    dbg("chart 4 wave ${g.wave} kills ${g.kills} lives ${g.lives}")
+    assert g.phase is .Victory
+}
+
+test "alternate chart 5 full expedition" {
+    let g = survey_run(0u64, .Expedition, 5u64, MAX_WAVES)
+    dbg("chart 5 wave ${g.wave} kills ${g.kills} lives ${g.lives}")
+    assert g.phase is .Victory
+}
+
+test "salvaging a spotter cannot strip marks from shots in flight" {
+    let g = new_game()
+    g.gold = 1000u64
+    let _ = place_tower(mut g, 2u64, 3u64, .Dart)
+    for _ in 0u64..3u64 { assert advance_track(mut g, 2u64) }
+    g.phase = .InWave
+    g.enemies.push(test_enemy(90u64, .Pentagon, 500.0, 104.0))
+    step_towers(mut g, 0.01)
+    assert g.projectiles.len() == 1u64
+    assert sell_selected_tower(mut g)
+    for _ in 0u64..6u64 { step_projectiles(mut g, 0.05) }
+    assert g.enemies[0u64].mark_bonus == 0.30
+}
+
+test "six priorities choose distinct metrics including unmarked targets" {
+    let g = new_game()
+    let _ = place_tower(mut g, 2u64, 2u64, .Dart)
+    g.enemies.push(test_enemy(90u64, .Circle, 80.0, 150.0))
+    g.enemies.push(test_enemy(91u64, .Square, 200.0, 80.0))
+    g.enemies.push(test_enemy(92u64, .Triangle, 30.0, 104.0))
+    g.enemies[0u64] = Enemy { mark_timer: 2.0, ..g.enemies[0u64] }
+    let wanted: [u64; 6] = [0u64, 1u64, 2u64, 1u64, 2u64, 2u64]
+    for i in 0u64..6u64 {
+        assert pick_target(g, g.towers[0u64], 145.0) == .Some(wanted[i])
+        assert cycle_selected_target_mode(mut g)
+    }
+    assert g.towers[0u64].target_mode is .First
+}
+
+test "enhanced aura ranges, burst and the shared income cap apply" {
+    let g = new_game()
+    g.gold = 50000u64
+    let _ = place_tower(mut g, 1u64, 2u64, .Dart)
+    let _ = place_tower(mut g, 15u64, 4u64, .Obelisk)
+    for _ in 0u64..4u64 { assert advance_track(mut g, 2u64) }
+    let dart = g.towers[0u64]
+    assert tower_aura_damage_bonus(g, dart) == 0.0
+    assert advance_track(mut g, 2u64)
+    assert tower_aura_damage_bonus(g, dart) > 0.25
+    assert tower_aura_range_bonus(g, dart) > 0.23
+    let _ = place_tower(mut g, 2u64, 2u64, .Cardinal)
+    for _ in 0u64..4u64 { assert advance_track(mut g, 1u64) }
+    g.phase = .InWave
+    g.enemies.push(test_enemy(97u64, .Circle, 100.0, 50.0))
+    let before = tower_aura_haste_bonus(g, dart)
+    invoke_tower(mut g)
+    assert tower_aura_haste_bonus(g, dart) == before * 2.0
+    g.enemies.clear()
+    g.wave = 1u64
+    for i in 0u64..16u64 { let _ = place_tower(mut g, i, 0u64, .Mint) }
+    let balance = g.gold
+    check_wave_completion(mut g, 0.05)
+    assert g.gold == balance + 35u64 + 300u64
+}

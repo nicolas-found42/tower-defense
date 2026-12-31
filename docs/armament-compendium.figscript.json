@@ -43,7 +43,7 @@
   {
     "command": "image.place",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/emblem_crest.png",
+      "path": "assets/emblem_crest.png",
       "x": 70,
       "y": 42,
       "width": 112,
@@ -91,7 +91,7 @@
   {
     "command": "text.create",
     "params": {
-      "text": "4 FOUNDERS + 30 ADDED",
+      "text": "WORKSHOP  /  FORGE V",
       "x": 1120,
       "y": 58,
       "width": 610,
@@ -109,7 +109,7 @@
   {
     "command": "text.create",
     "params": {
-      "text": "NO AI IMAGE GENERATION",
+      "text": "ONE SIGNATURE PER KIND",
       "x": 1120,
       "y": 94,
       "width": 610,
@@ -127,7 +127,7 @@
   {
     "command": "text.create",
     "params": {
-      "text": "BALANCE LEDGER \u00b7 TIER I\u2013III",
+      "text": "MAJOR V  +  MINOR II",
       "x": 1120,
       "y": 126,
       "width": 610,
@@ -213,7 +213,7 @@
   {
     "command": "image.place",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_dart.png",
+      "path": "assets/tower_dart.png",
       "x": 139.0,
       "y": 282,
       "width": 122,
@@ -293,7 +293,7 @@
   {
     "command": "text.create",
     "params": {
-      "text": "Rapid Single-Target",
+      "text": "Triad \u00b7 three darts",
       "x": 80,
       "y": 508,
       "width": 240,
@@ -379,7 +379,7 @@
   {
     "command": "image.place",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_cannon.png",
+      "path": "assets/tower_cannon.png",
       "x": 419.0,
       "y": 282,
       "width": 122,
@@ -459,7 +459,7 @@
   {
     "command": "text.create",
     "params": {
-      "text": "Splash 68",
+      "text": "Caldera \u00b7 burning shells",
       "x": 360,
       "y": 508,
       "width": 240,
@@ -545,7 +545,7 @@
   {
     "command": "image.place",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_frost.png",
+      "path": "assets/tower_frost.png",
       "x": 699.0,
       "y": 282,
       "width": 122,
@@ -625,7 +625,7 @@
   {
     "command": "text.create",
     "params": {
-      "text": "Splash 50",
+      "text": "Glacier \u00b7 freeze on impact",
       "x": 640,
       "y": 508,
       "width": 240,
@@ -711,7 +711,7 @@
   {
     "command": "image.place",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_sniper.png",
+      "path": "assets/tower_sniper.png",
       "x": 979.0,
       "y": 282,
       "width": 122,
@@ -791,7 +791,7 @@
   {
     "command": "text.create",
     "params": {
-      "text": "Pierce Beam",
+      "text": "Eclipse \u00b7 triple vs Stars",
       "x": 920,
       "y": 508,
       "width": 240,
@@ -877,7 +877,7 @@
   {
     "command": "image.place",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_repeater.png",
+      "path": "assets/tower_repeater.png",
       "x": 1259.0,
       "y": 282,
       "width": 122,
@@ -957,7 +957,7 @@
   {
     "command": "text.create",
     "params": {
-      "text": "Volley x3",
+      "text": "Barrage \u00b7 seven shots",
       "x": 1200,
       "y": 508,
       "width": 240,
@@ -1043,7 +1043,7 @@
   {
     "command": "image.place",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_chevron.png",
+      "path": "assets/tower_chevron.png",
       "x": 1539.0,
       "y": 282,
       "width": 122,
@@ -1123,7 +1123,7 @@
   {
     "command": "text.create",
     "params": {
-      "text": "Swift +55%",
+      "text": "Pursuit \u00b7 shred runners",
       "x": 1480,
       "y": 508,
       "width": 240,
@@ -1209,7 +1209,7 @@
   {
     "command": "image.place",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_pulse.png",
+      "path": "assets/tower_pulse.png",
       "x": 139.0,
       "y": 600,
       "width": 122,
@@ -1289,7 +1289,7 @@
   {
     "command": "text.create",
     "params": {
-      "text": "Nova",
+      "text": "Rift \u00b7 stun the ring",
       "x": 80,
       "y": 826,
       "width": 240,
@@ -1375,7 +1375,7 @@
   {
     "command": "image.place",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_hive.png",
+      "path": "assets/tower_hive.png",
       "x": 419.0,
       "y": 600,
       "width": 122,
@@ -1455,7 +1455,7 @@
   {
     "command": "text.create",
     "params": {
-      "text": "Splash 28",
+      "text": "Brood \u00b7 eight shards",
       "x": 360,
       "y": 826,
       "width": 240,
@@ -1541,7 +1541,7 @@
   {
     "command": "image.place",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_hammer.png",
+      "path": "assets/tower_hammer.png",
       "x": 699.0,
       "y": 600,
       "width": 122,
@@ -1621,7 +1621,7 @@
   {
     "command": "text.create",
     "params": {
-      "text": "Splash 86",
+      "text": "Anvil \u00b7 guaranteed stun",
       "x": 640,
       "y": 826,
       "width": 240,
@@ -1707,7 +1707,7 @@
   {
     "command": "image.place",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_obelisk.png",
+      "path": "assets/tower_obelisk.png",
       "x": 979.0,
       "y": 600,
       "width": 122,
@@ -1787,7 +1787,7 @@
   {
     "command": "text.create",
     "params": {
-      "text": "Support",
+      "text": "Citadel \u00b7 adds haste",
       "x": 920,
       "y": 826,
       "width": 240,
@@ -1873,7 +1873,7 @@
   {
     "command": "image.place",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_needle.png",
+      "path": "assets/tower_needle.png",
       "x": 1259.0,
       "y": 600,
       "width": 122,
@@ -1953,7 +1953,7 @@
   {
     "command": "text.create",
     "params": {
-      "text": "Crit 25% x2",
+      "text": "Stiletto \u00b7 always crit",
       "x": 1200,
       "y": 826,
       "width": 240,
@@ -2039,7 +2039,7 @@
   {
     "command": "image.place",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_dynamo.png",
+      "path": "assets/tower_dynamo.png",
       "x": 1539.0,
       "y": 600,
       "width": 122,
@@ -2119,7 +2119,7 @@
   {
     "command": "text.create",
     "params": {
-      "text": "Chain x4",
+      "text": "Tempest \u00b7 twelve links",
       "x": 1480,
       "y": 826,
       "width": 240,
@@ -2205,7 +2205,7 @@
   {
     "command": "image.place",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_pentagram.png",
+      "path": "assets/tower_pentagram.png",
       "x": 139.0,
       "y": 918,
       "width": 122,
@@ -2285,7 +2285,7 @@
   {
     "command": "text.create",
     "params": {
-      "text": "Pierce Beam",
+      "text": "Sigil \u00b7 mark +90%",
       "x": 80,
       "y": 1144,
       "width": 240,
@@ -2371,7 +2371,7 @@
   {
     "command": "image.place",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_cardinal.png",
+      "path": "assets/tower_cardinal.png",
       "x": 419.0,
       "y": 918,
       "width": 122,
@@ -2451,7 +2451,7 @@
   {
     "command": "text.create",
     "params": {
-      "text": "Support",
+      "text": "Chorus \u00b7 adds range",
       "x": 360,
       "y": 1144,
       "width": 240,
@@ -2537,7 +2537,7 @@
   {
     "command": "image.place",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_reaper.png",
+      "path": "assets/tower_reaper.png",
       "x": 699.0,
       "y": 918,
       "width": 122,
@@ -2617,7 +2617,7 @@
   {
     "command": "text.create",
     "params": {
-      "text": "Execute +90%",
+      "text": "Requiem \u00b7 execute below 65%",
       "x": 640,
       "y": 1144,
       "width": 240,
@@ -2703,7 +2703,7 @@
   {
     "command": "image.place",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_tar.png",
+      "path": "assets/tower_tar.png",
       "x": 979.0,
       "y": 918,
       "width": 122,
@@ -2783,7 +2783,7 @@
   {
     "command": "text.create",
     "params": {
-      "text": "Splash 62",
+      "text": "Pitch \u00b7 ignite tar",
       "x": 920,
       "y": 1144,
       "width": 240,
@@ -2869,7 +2869,7 @@
   {
     "command": "image.place",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_ricochet.png",
+      "path": "assets/tower_ricochet.png",
       "x": 1259.0,
       "y": 918,
       "width": 122,
@@ -2949,7 +2949,7 @@
   {
     "command": "text.create",
     "params": {
-      "text": "Chain x3",
+      "text": "Mirror \u00b7 eight links",
       "x": 1200,
       "y": 1144,
       "width": 240,
@@ -3035,7 +3035,7 @@
   {
     "command": "image.place",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_piercer.png",
+      "path": "assets/tower_piercer.png",
       "x": 1539.0,
       "y": 918,
       "width": 122,
@@ -3115,7 +3115,7 @@
   {
     "command": "text.create",
     "params": {
-      "text": "Pierce Beam",
+      "text": "Skewer \u00b7 60% crit",
       "x": 1480,
       "y": 1144,
       "width": 240,
@@ -3201,7 +3201,7 @@
   {
     "command": "image.place",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_ballista.png",
+      "path": "assets/tower_ballista.png",
       "x": 139.0,
       "y": 1236,
       "width": 122,
@@ -3281,7 +3281,7 @@
   {
     "command": "text.create",
     "params": {
-      "text": "Boss +65%",
+      "text": "Harpoon \u00b7 pin escorts",
       "x": 80,
       "y": 1462,
       "width": 240,
@@ -3367,7 +3367,7 @@
   {
     "command": "image.place",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_overwatch.png",
+      "path": "assets/tower_overwatch.png",
       "x": 419.0,
       "y": 1236,
       "width": 122,
@@ -3447,7 +3447,7 @@
   {
     "command": "text.create",
     "params": {
-      "text": "Mark +20%",
+      "text": "Beacon \u00b7 mark for 12s",
       "x": 360,
       "y": 1462,
       "width": 240,
@@ -3533,7 +3533,7 @@
   {
     "command": "image.place",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_toxin.png",
+      "path": "assets/tower_toxin.png",
       "x": 699.0,
       "y": 1236,
       "width": 122,
@@ -3613,7 +3613,7 @@
   {
     "command": "text.create",
     "params": {
-      "text": "Burn 20/s",
+      "text": "Venom \u00b7 500 burn per sec",
       "x": 640,
       "y": 1462,
       "width": 240,
@@ -3699,7 +3699,7 @@
   {
     "command": "image.place",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_vortex.png",
+      "path": "assets/tower_vortex.png",
       "x": 979.0,
       "y": 1236,
       "width": 122,
@@ -3779,7 +3779,7 @@
   {
     "command": "text.create",
     "params": {
-      "text": "Nova",
+      "text": "Singularity \u00b7 mark the ring",
       "x": 920,
       "y": 1462,
       "width": 240,
@@ -3865,7 +3865,7 @@
   {
     "command": "image.place",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_compass.png",
+      "path": "assets/tower_compass.png",
       "x": 1259.0,
       "y": 1236,
       "width": 122,
@@ -3945,7 +3945,7 @@
   {
     "command": "text.create",
     "params": {
-      "text": "Support",
+      "text": "Atlas \u00b7 adds damage",
       "x": 1200,
       "y": 1462,
       "width": 240,
@@ -4031,7 +4031,7 @@
   {
     "command": "image.place",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_aegis.png",
+      "path": "assets/tower_aegis.png",
       "x": 1539.0,
       "y": 1236,
       "width": 122,
@@ -4111,7 +4111,7 @@
   {
     "command": "text.create",
     "params": {
-      "text": "Support",
+      "text": "Sanctum \u00b7 adds range",
       "x": 1480,
       "y": 1462,
       "width": 240,
@@ -4197,7 +4197,7 @@
   {
     "command": "image.place",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_hydra.png",
+      "path": "assets/tower_hydra.png",
       "x": 139.0,
       "y": 1554,
       "width": 122,
@@ -4277,7 +4277,7 @@
   {
     "command": "text.create",
     "params": {
-      "text": "Chain x6",
+      "text": "Leviathan \u00b7 no falloff",
       "x": 80,
       "y": 1780,
       "width": 240,
@@ -4363,7 +4363,7 @@
   {
     "command": "image.place",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_dirge.png",
+      "path": "assets/tower_dirge.png",
       "x": 419.0,
       "y": 1554,
       "width": 122,
@@ -4443,7 +4443,7 @@
   {
     "command": "text.create",
     "params": {
-      "text": "Nova",
+      "text": "Knell \u00b7 execute below 50%",
       "x": 360,
       "y": 1780,
       "width": 240,
@@ -4529,7 +4529,7 @@
   {
     "command": "image.place",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_hail.png",
+      "path": "assets/tower_hail.png",
       "x": 699.0,
       "y": 1554,
       "width": 122,
@@ -4609,7 +4609,7 @@
   {
     "command": "text.create",
     "params": {
-      "text": "Splash 60",
+      "text": "Whiteout \u00b7 85% slow",
       "x": 640,
       "y": 1780,
       "width": 240,
@@ -4695,7 +4695,7 @@
   {
     "command": "image.place",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_overdrive.png",
+      "path": "assets/tower_overdrive.png",
       "x": 979.0,
       "y": 1554,
       "width": 122,
@@ -4775,7 +4775,7 @@
   {
     "command": "text.create",
     "params": {
-      "text": "Crit 20% x2.2",
+      "text": "Redline \u00b7 triple crit power",
       "x": 920,
       "y": 1780,
       "width": 240,
@@ -4861,7 +4861,7 @@
   {
     "command": "image.place",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_echo.png",
+      "path": "assets/tower_echo.png",
       "x": 1259.0,
       "y": 1554,
       "width": 122,
@@ -4941,7 +4941,7 @@
   {
     "command": "text.create",
     "params": {
-      "text": "Splash 38",
+      "text": "Aftershock \u00b7 four blasts",
       "x": 1200,
       "y": 1780,
       "width": 240,
@@ -5027,7 +5027,7 @@
   {
     "command": "image.place",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_doom.png",
+      "path": "assets/tower_doom.png",
       "x": 1539.0,
       "y": 1554,
       "width": 122,
@@ -5107,7 +5107,7 @@
   {
     "command": "text.create",
     "params": {
-      "text": "Pierce Beam",
+      "text": "Ruin \u00b7 execute below 35%",
       "x": 1480,
       "y": 1780,
       "width": 240,
@@ -5193,7 +5193,7 @@
   {
     "command": "image.place",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_mint.png",
+      "path": "assets/tower_mint.png",
       "x": 139.0,
       "y": 1872,
       "width": 122,
@@ -5273,7 +5273,7 @@
   {
     "command": "text.create",
     "params": {
-      "text": "Economy",
+      "text": "Treasury \u00b7 triple income",
       "x": 80,
       "y": 2098,
       "width": 240,
@@ -5359,7 +5359,7 @@
   {
     "command": "image.place",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_scald.png",
+      "path": "assets/tower_scald.png",
       "x": 419.0,
       "y": 1872,
       "width": 122,
@@ -5439,7 +5439,7 @@
   {
     "command": "text.create",
     "params": {
-      "text": "Splash 44",
+      "text": "Oilfield \u00b7 120pt splash",
       "x": 360,
       "y": 2098,
       "width": 240,
@@ -5525,7 +5525,7 @@
   {
     "command": "image.place",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_larcenist.png",
+      "path": "assets/tower_larcenist.png",
       "x": 699.0,
       "y": 1872,
       "width": 122,
@@ -5605,7 +5605,7 @@
   {
     "command": "text.create",
     "params": {
-      "text": "Bounty +50%",
+      "text": "Heist \u00b7 triple bounty",
       "x": 640,
       "y": 2098,
       "width": 240,
@@ -5691,7 +5691,7 @@
   {
     "command": "image.place",
     "params": {
-      "path": "/Users/nicolas/Documents/github/tower-defense/assets/tower_cataclysm.png",
+      "path": "assets/tower_cataclysm.png",
       "x": 979.0,
       "y": 1872,
       "width": 122,
@@ -5771,7 +5771,7 @@
   {
     "command": "text.create",
     "params": {
-      "text": "Nova",
+      "text": "Inferno \u00b7 360 burn per sec",
       "x": 920,
       "y": 2098,
       "width": 240,

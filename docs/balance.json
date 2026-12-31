@@ -46,7 +46,10 @@
     "dps_per_gold": 0.952,
     "packed3_per_gold": 0.952,
     "slow_pct": 0.0,
-    "support_total_pct": 0.0
+    "support_total_pct": 0.0,
+    "forge_v": "Triad \u00b7 three darts",
+    "track_v": 684,
+    "minor_ii": 72
   },
   {
     "index": 1,
@@ -95,7 +98,10 @@
     "dps_per_gold": 0.395,
     "packed3_per_gold": 1.186,
     "slow_pct": 0.0,
-    "support_total_pct": 0.0
+    "support_total_pct": 0.0,
+    "forge_v": "Caldera \u00b7 burning shells",
+    "track_v": 1162,
+    "minor_ii": 122
   },
   {
     "index": 2,
@@ -144,7 +150,10 @@
     "dps_per_gold": 0.239,
     "packed3_per_gold": 0.718,
     "slow_pct": 48.0,
-    "support_total_pct": 0.0
+    "support_total_pct": 0.0,
+    "forge_v": "Glacier \u00b7 freeze on impact",
+    "track_v": 1026,
+    "minor_ii": 108
   },
   {
     "index": 3,
@@ -193,7 +202,10 @@
     "dps_per_gold": 0.43,
     "packed3_per_gold": 0.86,
     "slow_pct": 0.0,
-    "support_total_pct": 0.0
+    "support_total_pct": 0.0,
+    "forge_v": "Eclipse \u00b7 triple vs Stars",
+    "track_v": 1506,
+    "minor_ii": 159
   },
   {
     "index": 4,
@@ -242,7 +254,10 @@
     "dps_per_gold": 0.673,
     "packed3_per_gold": 0.841,
     "slow_pct": 0.0,
-    "support_total_pct": 0.0
+    "support_total_pct": 0.0,
+    "forge_v": "Barrage \u00b7 seven shots",
+    "track_v": 888,
+    "minor_ii": 93
   },
   {
     "index": 5,
@@ -291,7 +306,10 @@
     "dps_per_gold": 0.819,
     "packed3_per_gold": 0.819,
     "slow_pct": 0.0,
-    "support_total_pct": 0.0
+    "support_total_pct": 0.0,
+    "forge_v": "Pursuit \u00b7 shred runners",
+    "track_v": 711,
+    "minor_ii": 74
   },
   {
     "index": 6,
@@ -340,7 +358,10 @@
     "dps_per_gold": 0.228,
     "packed3_per_gold": 0.685,
     "slow_pct": 0.0,
-    "support_total_pct": 0.0
+    "support_total_pct": 0.0,
+    "forge_v": "Rift \u00b7 stun the ring",
+    "track_v": 1096,
+    "minor_ii": 116
   },
   {
     "index": 7,
@@ -389,7 +410,10 @@
     "dps_per_gold": 0.368,
     "packed3_per_gold": 1.104,
     "slow_pct": 0.0,
-    "support_total_pct": 0.0
+    "support_total_pct": 0.0,
+    "forge_v": "Brood \u00b7 eight shards",
+    "track_v": 1424,
+    "minor_ii": 150
   },
   {
     "index": 8,
@@ -438,7 +462,10 @@
     "dps_per_gold": 0.339,
     "packed3_per_gold": 1.017,
     "slow_pct": 0.0,
-    "support_total_pct": 0.0
+    "support_total_pct": 0.0,
+    "forge_v": "Anvil \u00b7 guaranteed stun",
+    "track_v": 1615,
+    "minor_ii": 170
   },
   {
     "index": 9,
@@ -487,7 +514,10 @@
     "dps_per_gold": 0.0,
     "packed3_per_gold": 0.0,
     "slow_pct": 0.0,
-    "support_total_pct": 18.0
+    "support_total_pct": 18.0,
+    "forge_v": "Citadel \u00b7 adds haste",
+    "track_v": 1096,
+    "minor_ii": 116
   },
   {
     "index": 10,
@@ -536,7 +566,10 @@
     "dps_per_gold": 0.663,
     "packed3_per_gold": 0.663,
     "slow_pct": 0.0,
-    "support_total_pct": 0.0
+    "support_total_pct": 0.0,
+    "forge_v": "Stiletto \u00b7 always crit",
+    "track_v": 1205,
+    "minor_ii": 127
   },
   {
     "index": 11,
@@ -585,7 +618,10 @@
     "dps_per_gold": 0.258,
     "packed3_per_gold": 0.578,
     "slow_pct": 0.0,
-    "support_total_pct": 0.0
+    "support_total_pct": 0.0,
+    "forge_v": "Tempest \u00b7 twelve links",
+    "track_v": 1670,
+    "minor_ii": 176
   },
   {
     "index": 12,
@@ -634,7 +670,10 @@
     "dps_per_gold": 0.275,
     "packed3_per_gold": 0.55,
     "slow_pct": 0.0,
-    "support_total_pct": 0.0
+    "support_total_pct": 0.0,
+    "forge_v": "Sigil \u00b7 mark +90%",
+    "track_v": 1479,
+    "minor_ii": 156
   },
   {
     "index": 13,
@@ -683,7 +722,10 @@
     "dps_per_gold": 0.0,
     "packed3_per_gold": 0.0,
     "slow_pct": 0.0,
-    "support_total_pct": 15.0
+    "support_total_pct": 15.0,
+    "forge_v": "Chorus \u00b7 adds range",
+    "track_v": 1067,
+    "minor_ii": 112
   },
   {
     "index": 14,
@@ -732,7 +774,10 @@
     "dps_per_gold": 0.471,
     "packed3_per_gold": 0.471,
     "slow_pct": 0.0,
-    "support_total_pct": 0.0
+    "support_total_pct": 0.0,
+    "forge_v": "Requiem \u00b7 execute below 65%",
+    "track_v": 1177,
+    "minor_ii": 124
   },
   {
     "index": 15,
@@ -781,7 +826,10 @@
     "dps_per_gold": 0.097,
     "packed3_per_gold": 0.29,
     "slow_pct": 58.0,
-    "support_total_pct": 0.0
+    "support_total_pct": 0.0,
+    "forge_v": "Pitch \u00b7 ignite tar",
+    "track_v": 985,
+    "minor_ii": 103
   },
   {
     "index": 16,
@@ -830,7 +878,10 @@
     "dps_per_gold": 0.231,
     "packed3_per_gold": 0.694,
     "slow_pct": 0.0,
-    "support_total_pct": 0.0
+    "support_total_pct": 0.0,
+    "forge_v": "Mirror \u00b7 eight links",
+    "track_v": 1286,
+    "minor_ii": 135
   },
   {
     "index": 17,
@@ -879,7 +930,10 @@
     "dps_per_gold": 0.45,
     "packed3_per_gold": 0.899,
     "slow_pct": 0.0,
-    "support_total_pct": 0.0
+    "support_total_pct": 0.0,
+    "forge_v": "Skewer \u00b7 60% crit",
+    "track_v": 1232,
+    "minor_ii": 130
   },
   {
     "index": 18,
@@ -928,7 +982,10 @@
     "dps_per_gold": 0.449,
     "packed3_per_gold": 0.449,
     "slow_pct": 0.0,
-    "support_total_pct": 0.0
+    "support_total_pct": 0.0,
+    "forge_v": "Harpoon \u00b7 pin escorts",
+    "track_v": 1533,
+    "minor_ii": 161
   },
   {
     "index": 19,
@@ -977,7 +1034,10 @@
     "dps_per_gold": 0.308,
     "packed3_per_gold": 0.308,
     "slow_pct": 0.0,
-    "support_total_pct": 0.0
+    "support_total_pct": 0.0,
+    "forge_v": "Beacon \u00b7 mark for 12s",
+    "track_v": 1314,
+    "minor_ii": 138
   },
   {
     "index": 20,
@@ -1026,7 +1086,10 @@
     "dps_per_gold": 0.51,
     "packed3_per_gold": 0.51,
     "slow_pct": 0.0,
-    "support_total_pct": 0.0
+    "support_total_pct": 0.0,
+    "forge_v": "Venom \u00b7 500 burn per sec",
+    "track_v": 848,
+    "minor_ii": 89
   },
   {
     "index": 21,
@@ -1075,7 +1138,10 @@
     "dps_per_gold": 0.2,
     "packed3_per_gold": 0.599,
     "slow_pct": 54.0,
-    "support_total_pct": 0.0
+    "support_total_pct": 0.0,
+    "forge_v": "Singularity \u00b7 mark the ring",
+    "track_v": 1436,
+    "minor_ii": 151
   },
   {
     "index": 22,
@@ -1124,7 +1190,10 @@
     "dps_per_gold": 0.0,
     "packed3_per_gold": 0.0,
     "slow_pct": 0.0,
-    "support_total_pct": 22.0
+    "support_total_pct": 22.0,
+    "forge_v": "Atlas \u00b7 adds damage",
+    "track_v": 985,
+    "minor_ii": 103
   },
   {
     "index": 23,
@@ -1173,7 +1242,10 @@
     "dps_per_gold": 0.0,
     "packed3_per_gold": 0.0,
     "slow_pct": 0.0,
-    "support_total_pct": 21.0
+    "support_total_pct": 21.0,
+    "forge_v": "Sanctum \u00b7 adds range",
+    "track_v": 1615,
+    "minor_ii": 170
   },
   {
     "index": 24,
@@ -1222,7 +1294,10 @@
     "dps_per_gold": 0.218,
     "packed3_per_gold": 0.532,
     "slow_pct": 0.0,
-    "support_total_pct": 0.0
+    "support_total_pct": 0.0,
+    "forge_v": "Leviathan \u00b7 no falloff",
+    "track_v": 2054,
+    "minor_ii": 217
   },
   {
     "index": 25,
@@ -1271,7 +1346,10 @@
     "dps_per_gold": 0.238,
     "packed3_per_gold": 0.715,
     "slow_pct": 38.0,
-    "support_total_pct": 0.0
+    "support_total_pct": 0.0,
+    "forge_v": "Knell \u00b7 execute below 50%",
+    "track_v": 2122,
+    "minor_ii": 224
   },
   {
     "index": 26,
@@ -1320,7 +1398,10 @@
     "dps_per_gold": 0.213,
     "packed3_per_gold": 0.639,
     "slow_pct": 45.0,
-    "support_total_pct": 0.0
+    "support_total_pct": 0.0,
+    "forge_v": "Whiteout \u00b7 85% slow",
+    "track_v": 1479,
+    "minor_ii": 156
   },
   {
     "index": 27,
@@ -1369,7 +1450,10 @@
     "dps_per_gold": 0.69,
     "packed3_per_gold": 0.69,
     "slow_pct": 0.0,
-    "support_total_pct": 0.0
+    "support_total_pct": 0.0,
+    "forge_v": "Redline \u00b7 triple crit power",
+    "track_v": 2301,
+    "minor_ii": 243
   },
   {
     "index": 28,
@@ -1418,7 +1502,10 @@
     "dps_per_gold": 0.373,
     "packed3_per_gold": 1.119,
     "slow_pct": 0.0,
-    "support_total_pct": 0.0
+    "support_total_pct": 0.0,
+    "forge_v": "Aftershock \u00b7 four blasts",
+    "track_v": 1834,
+    "minor_ii": 193
   },
   {
     "index": 29,
@@ -1467,7 +1554,10 @@
     "dps_per_gold": 0.419,
     "packed3_per_gold": 0.837,
     "slow_pct": 0.0,
-    "support_total_pct": 0.0
+    "support_total_pct": 0.0,
+    "forge_v": "Ruin \u00b7 execute below 35%",
+    "track_v": 1984,
+    "minor_ii": 209
   },
   {
     "index": 30,
@@ -1516,7 +1606,10 @@
     "dps_per_gold": 0.078,
     "packed3_per_gold": 0.078,
     "slow_pct": 0.0,
-    "support_total_pct": 0.0
+    "support_total_pct": 0.0,
+    "forge_v": "Treasury \u00b7 triple income",
+    "track_v": 1370,
+    "minor_ii": 145
   },
   {
     "index": 31,
@@ -1565,7 +1658,10 @@
     "dps_per_gold": 0.24,
     "packed3_per_gold": 0.721,
     "slow_pct": 0.0,
-    "support_total_pct": 0.0
+    "support_total_pct": 0.0,
+    "forge_v": "Oilfield \u00b7 120pt splash",
+    "track_v": 1396,
+    "minor_ii": 147
   },
   {
     "index": 32,
@@ -1614,7 +1710,10 @@
     "dps_per_gold": 0.414,
     "packed3_per_gold": 0.414,
     "slow_pct": 0.0,
-    "support_total_pct": 0.0
+    "support_total_pct": 0.0,
+    "forge_v": "Heist \u00b7 triple bounty",
+    "track_v": 1067,
+    "minor_ii": 112
   },
   {
     "index": 33,
@@ -1663,6 +1762,9 @@
     "dps_per_gold": 0.346,
     "packed3_per_gold": 1.038,
     "slow_pct": 22.0,
-    "support_total_pct": 0.0
+    "support_total_pct": 0.0,
+    "forge_v": "Inferno \u00b7 360 burn per sec",
+    "track_v": 2740,
+    "minor_ii": 290
   }
 ]

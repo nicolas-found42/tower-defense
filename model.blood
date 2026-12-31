@@ -10,7 +10,7 @@ pub const BOARD_H: f32 = 520.0
 pub const WINDOW_W: f32 = 1168.0
 pub const WINDOW_H: f32 = 660.0
 
-pub const MAX_WAVES: u64 = 10u64
+pub const MAX_WAVES: u64 = 100u64
 pub const START_GOLD: u64 = 175u64
 pub const START_LIVES: u64 = 20u64
 pub const MAX_TOWER_LEVEL: u64 = 3u64
@@ -45,30 +45,33 @@ pub fn cell_center(col: u64, row: u64) -> Vec2 {
 /// The 8 corners defining the winding S-curve path from left spawn to right nexus.
 pub const WAYPOINT_COUNT: u64 = 8u64
 
-pub fn waypoint_cell(index: u64) -> Cell {
-    match index {
-        0u64 => Cell { col: 0u64, row: 1u64 }
-        1u64 => Cell { col: 4u64, row: 1u64 }
-        2u64 => Cell { col: 4u64, row: 7u64 }
-        3u64 => Cell { col: 8u64, row: 7u64 }
-        4u64 => Cell { col: 8u64, row: 2u64 }
-        5u64 => Cell { col: 12u64, row: 2u64 }
-        6u64 => Cell { col: 12u64, row: 8u64 }
-        _ => Cell { col: 15u64, row: 8u64 }
-    }
+pub const CHARTS: u64 = 6u64
+/// Paired column and row values. The asset forge reads these same paths.
+pub const ROUTES: [[u64; 16]; 6] = [
+    [0u64, 1u64, 4u64, 1u64, 4u64, 7u64, 8u64, 7u64, 8u64, 2u64, 12u64, 2u64, 12u64, 8u64, 15u64, 8u64]
+    [0u64, 2u64, 11u64, 2u64, 11u64, 5u64, 3u64, 5u64, 3u64, 8u64, 13u64, 8u64, 13u64, 6u64, 15u64, 6u64]
+    [0u64, 4u64, 2u64, 4u64, 2u64, 2u64, 7u64, 2u64, 7u64, 7u64, 10u64, 7u64, 10u64, 4u64, 15u64, 4u64]
+    [0u64, 1u64, 3u64, 1u64, 3u64, 8u64, 6u64, 8u64, 6u64, 1u64, 10u64, 1u64, 10u64, 7u64, 15u64, 7u64]
+    [0u64, 3u64, 6u64, 3u64, 6u64, 6u64, 9u64, 6u64, 9u64, 2u64, 13u64, 2u64, 13u64, 5u64, 15u64, 5u64]
+    [0u64, 5u64, 9u64, 5u64, 9u64, 8u64, 13u64, 8u64, 13u64, 1u64, 5u64, 1u64, 5u64, 3u64, 15u64, 3u64]
+]
+
+pub fn waypoint_cell(chart: u64, index: u64) -> Cell {
+    let i = index * 2u64
+    Cell { col: ROUTES[chart][i], row: ROUTES[chart][i + 1u64] }
 }
 
-pub fn waypoint_pos(index: u64) -> Vec2 {
-    let c = waypoint_cell(index)
+pub fn waypoint_pos(chart: u64, index: u64) -> Vec2 {
+    let c = waypoint_cell(chart, index)
     cell_center(c.col, c.row)
 }
 
 /// Returns true if `(col, row)` lies on any segment of the enemy path.
-pub fn is_path_cell(col: u64, row: u64) -> bool {
+pub fn is_path_cell(chart: u64, col: u64, row: u64) -> bool {
     if col >= GRID_COLS || row >= GRID_ROWS { return false }
     for seg in 0u64..(WAYPOINT_COUNT - 1u64) {
-        let a = waypoint_cell(seg)
-        let b = waypoint_cell(seg + 1u64)
+        let a = waypoint_cell(chart, seg)
+        let b = waypoint_cell(chart, seg + 1u64)
         let lo_c = if a.col < b.col { a.col } else { b.col }
         let hi_c = if a.col > b.col { a.col } else { b.col }
         let lo_r = if a.row < b.row { a.row } else { b.row }
@@ -81,22 +84,22 @@ pub fn is_path_cell(col: u64, row: u64) -> bool {
 }
 
 /// Total Euclidean length of the track in logical points.
-pub fn total_path_length() -> f32 {
+pub fn total_path_length(chart: u64) -> f32 {
     let total: f32 = 0.0
     for seg in 0u64..(WAYPOINT_COUNT - 1u64) {
-        let a = waypoint_pos(seg)
-        let b = waypoint_pos(seg + 1u64)
+        let a = waypoint_pos(chart, seg)
+        let b = waypoint_pos(chart, seg + 1u64)
         total += std.f32.hypot(b.x - a.x, b.y - a.y)
     }
     total
 }
 
 /// Evaluates position and facing angle (radians) along the track at `dist` points from start.
-pub fn sample_path(dist: f32) -> (Vec2, f32) {
+pub fn sample_path(chart: u64, dist: f32) -> (Vec2, f32) {
     let rem: f32 = if dist < 0.0 { 0.0 } else { dist }
     for seg in 0u64..(WAYPOINT_COUNT - 1u64) {
-        let a = waypoint_pos(seg)
-        let b = waypoint_pos(seg + 1u64)
+        let a = waypoint_pos(chart, seg)
+        let b = waypoint_pos(chart, seg + 1u64)
         let dx: f32 = b.x - a.x
         let dy: f32 = b.y - a.y
         let seg_len: f32 = std.f32.hypot(dx, dy)
@@ -107,7 +110,7 @@ pub fn sample_path(dist: f32) -> (Vec2, f32) {
         }
         rem -= seg_len
     }
-    (waypoint_pos(WAYPOINT_COUNT - 1u64), 0.0)
+    (waypoint_pos(chart, WAYPOINT_COUNT - 1u64), 0.0)
 }
 
 /// How a tower delivers its attack.
@@ -204,13 +207,19 @@ pub enum TargetMode {
     First
     Strongest
     Closest
+    Last
+    Weakest
+    Unmarked
 }
 
 pub fn next_target_mode(mode: TargetMode) -> TargetMode {
     match mode {
         .First => .Strongest
         .Strongest => .Closest
-        .Closest => .First
+        .Closest => .Last
+        .Last => .Weakest
+        .Weakest => .Unmarked
+        .Unmarked => .First
     }
 }
 
@@ -219,6 +228,9 @@ pub fn target_mode_label(mode: TargetMode) -> str {
         .First => "First"
         .Strongest => "Strongest"
         .Closest => "Closest"
+        .Last => "Last"
+        .Weakest => "Weakest"
+        .Unmarked => "Unmarked"
     }
 }
 
@@ -994,6 +1006,9 @@ pub struct Tower {
     pub row: u64
     pub kind: TowerKind
     pub level: u64
+    pub paths: [u64; 3]
+    pub burst: f32
+    pub recharge: f32
     pub invested: u64
     pub target_mode: TargetMode
     pub cooldown: f32
@@ -1033,6 +1048,7 @@ pub struct Enemy {
 /// Traveling projectile from projectile / volley towers.
 @derive(Copy)
 pub struct Projectile {
+    pub paths: [u64; 3]
     pub source_tower_id: u64
     pub kind: TowerKind
     pub x: f32
@@ -1158,6 +1174,17 @@ pub enum Phase {
 
 /// Full mutable game state (borrowed cleanly by `draw` and mutated by `on`/`step_sim`).
 pub struct Game {
+    pub chart: u64
+    pub contract: Contract
+    pub captain: u64
+    pub order: f32
+    pub recovery: f32
+    pub wager: bool
+    pub starting_lives: u64
+    pub draft: bool
+    pub seals: [u64; 15]
+    pub overtime: u64
+    pub briefing: bool
     pub art: ArtAtlas
     pub phase: Phase
     pub wave: u64
@@ -1208,6 +1235,16 @@ pub enum Msg {
     TogglePause
     ToggleSpeed
     ToggleAutoWave
+    Chart
+    ContractNext
+    Captain
+    Order
+    Wager
+    Briefing
+    Invest(u64)
+    Invoke
+    Draft(u64)
+    Continue
     UpgradeSelected
     SellSelected
     CycleTargetMode
@@ -1217,6 +1254,7 @@ pub enum Msg {
 
 /// Builds the scripted spawn list for wave `1..=MAX_WAVES`.
 pub fn build_wave_entries(wave: u64) -> Vec<SpawnEntry> {
+    if wave > 10u64 { return expedition_wave(wave) }
     let entries: Vec<SpawnEntry> = []
     let scale: f32 = 1.0 + (wave.to_f32() - 1.0) * 0.17
     match wave {
@@ -1323,7 +1361,7 @@ pub fn wave_preview_text(wave: u64) -> str {
         7u64 => "10x Mixed Raiders · 5x Pentagons"
         8u64 => "14x Swarm · 6x Pentagons · 6x Squares"
         9u64 => "8x Heavy Pentagons · 12x Swarm"
-        10u64 => "FINAL WAVE · Twin Star Bosses!"
-        _ => "All waves cleared!"
+        10u64 => "Twin Star Bosses + escorts"
+        _ => formation_name(wave)
     }
 }

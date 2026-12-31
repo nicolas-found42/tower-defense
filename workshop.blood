@@ -1,0 +1,248 @@
+/// Three independent tracks. Two may be opened, one may pass rank II.
+/// The fifth rank is a unique commission per kind and track on the board.
+namespace tower_defense
+
+pub const TRACKS: [str; 3] = ["Forge", "Relay", "Watch"]
+pub const MASTERWORKS: [str; 34] = [
+    "Triad · three darts", "Caldera · burning shells", "Glacier · freeze on impact",
+    "Eclipse · triple vs Stars", "Barrage · seven shots", "Pursuit · shred runners",
+    "Rift · stun the ring", "Brood · eight shards", "Anvil · guaranteed stun",
+    "Citadel · adds haste", "Stiletto · always crit", "Tempest · twelve links",
+    "Sigil · mark +90%", "Chorus · adds range", "Requiem · execute below 65%",
+    "Pitch · ignite tar", "Mirror · eight links", "Skewer · 60% crit",
+    "Harpoon · pin escorts", "Beacon · mark for 12s", "Venom · 500 burn per sec",
+    "Singularity · mark the ring", "Atlas · adds damage", "Sanctum · adds range",
+    "Leviathan · no falloff", "Knell · execute below 50%", "Whiteout · 85% slow",
+    "Redline · triple crit power", "Aftershock · four blasts", "Ruin · execute below 35%",
+    "Treasury · triple income", "Oilfield · 120pt splash", "Heist · triple bounty",
+    "Inferno · 360 burn per sec"
+]
+
+pub fn track_lock(g: Game, t: Tower, path: u64) -> str {
+    let rank = t.paths[path]
+    if rank >= 5u64 { return "Complete" }
+    let a = t.paths[(path + 1u64) % 3u64]
+    let b = t.paths[(path + 2u64) % 3u64]
+    if a > 0u64 && b > 0u64 { return "Sealed" }
+    if rank >= 2u64 && (a > 2u64 || b > 2u64) { return "Minor" }
+    if rank == 4u64 {
+        for other in g.towers {
+            if other.kind == t.kind && other.paths[path] == 5u64 { return "Unique" }
+        }
+    }
+    ""
+}
+
+pub fn track_cost(t: Tower, path: u64) -> u64 {
+    let rates: [u64; 5] = [55u64, 90u64, 175u64, 350u64, 700u64]
+    if t.paths[path] >= 5u64 { return 0u64 }
+    tower_spec(t.kind).cost * rates[t.paths[path]] / 100u64
+}
+
+pub fn advance_track(mut g: Game, path: u64) -> bool {
+    if path >= 3u64 || g.phase is .Victory || g.phase is .GameOver || g.draft { return false }
+    let .Some(id) = g.selected_tower else { return false }
+    let .Some(i) = find_tower_index_by_id(g, id) else { return false }
+    let t = g.towers[i]
+    let reason = track_lock(g, t, path)
+    if !reason.is_empty() {
+        g.banner = "${reason} · two tracks, one major, one masterwork per kind and track."
+        return false
+    }
+    let price = track_cost(t, path)
+    if price > g.gold {
+        g.banner = "Need ${price}g for ${TRACKS[path]}."
+        return false
+    }
+    let ranks = t.paths
+    ranks[path] += 1u64
+    g.gold -= price
+    g.towers[i] = Tower { paths: ranks, invested: t.invested + price, ..t }
+    let at = cell_center(t.col, t.row)
+    g.rings.push(RingFx { x: at.x, y: at.y, max_radius: 48.0, age: 0.0, ttl: 0.4, kind: t.kind })
+    g.banner = "${TRACKS[path]} ${ranks[path]} · ${track_effect(t.kind, path, ranks[path])}"
+    true
+}
+
+pub fn invoke_tower(mut g: Game) {
+    if !(g.phase is .InWave) || g.paused || g.enemies.len() == 0u64 { return }
+    let .Some(id) = g.selected_tower else { return }
+    let .Some(i) = find_tower_index_by_id(g, id) else { return }
+    let t = g.towers[i]
+    if t.recharge > 0.0 || t.paths[1u64] < 4u64 { return }
+    let peak = t.paths[1u64] == 5u64
+    g.towers[i] = Tower { burst: if peak { 10.0 } else { 6.0 }, recharge: if peak { 24.0 } else { 32.0 }, ..t }
+    let at = cell_center(t.col, t.row)
+    g.rings.push(RingFx { x: at.x, y: at.y, max_radius: tower_combat_range(g, t), age: 0.0, ttl: 0.65, kind: t.kind })
+    g.banner = "Overdrive · ${tower_name(t.kind)} at double output."
+}
+
+pub fn track_effect(kind: TowerKind, path: u64, rank: u64) -> str {
+    let attack = tower_spec(kind).attack
+    let aura = attack is .Aura
+    if path == 0u64 {
+        if rank == 5u64 { return MASTERWORKS[tower_index(kind)] }
+        if aura { return "+25% aura strength per rank" }
+        if rank == 3u64 { return "Shell breaker · +60% vs heavy" }
+        if rank == 4u64 { return "Finisher · double below 30%" }
+        return if rank == 1u64 { "+35% impact" } else { "+80% impact total" }
+    }
+    if path == 1u64 {
+        if rank == 4u64 { return "V · double output for 6s" }
+        if rank == 5u64 { return "10s burst · faster recharge" }
+        if aura { return "+15% reach per rank" }
+        if rank < 3u64 { return "+25% fire rate per rank" }
+        return match attack {
+            .Projectile => "Split volley · +1 shot"
+            .Beam => "Wide lance · +24pt width"
+            .Chain => "Arc · +3 links, longer jumps"
+            _ => "Shockwave · +35% radius"
+        }
+    }
+    if aura {
+        return match rank {
+            1u64 => "Adds a 6% damage aura"
+            2u64 => "Adds a 6% haste aura"
+            3u64 => "Adds a 12% range aura"
+            4u64 => "Double Watch bonuses"
+            _ => "Projects across the whole map"
+        }
+    }
+    match rank {
+        1u64 => "+18% reach"
+        2u64 => "Spotter · pierce the veil"
+        3u64 => "Paint · team deals +30%"
+        4u64 => "Snare · slow hits by 35%"
+        _ => "Shatter · triple vs marked"
+    }
+}
+
+pub fn crafted_spec(kind: TowerKind, ranks: [u64; 3]) -> TowerSpec {
+    let s = tower_spec(kind)
+    if ranks[0u64] == 5u64 {
+        match kind {
+            .Dart => { s.shots = 3u64 }
+            .Cannon => { s.burn_dps = 240.0; s.burn_duration = 3.0 }
+            .Frost => { s.stun_chance = 1.0; s.stun_duration = 0.35 }
+            .Sniper => { s.boss_bonus = 2.0 }
+            .Repeater => { s.shots = 7u64 }
+            .Chaser => { s.fast_bonus = 3.0 }
+            .Pulse => { s.stun_chance = 1.0; s.stun_duration = 0.45 }
+            .Hive => { s.shots = 8u64 }
+            .Hammer => { s.stun_chance = 1.0 }
+            .Obelisk => { s.support_haste = 0.16 }
+            .Needle => { s.crit_chance = 1.0 }
+            .Dynamo => { s.chain_jumps = 12u64; s.chain_falloff = 0.95 }
+            .Pentagram => { s.mark_bonus = 0.90 }
+            .Cardinal => { s.support_range = 0.18 }
+            .Reaper => { s.execute_threshold = 0.65; s.execute_bonus = 2.0 }
+            .Tar => { s.burn_dps = 180.0; s.burn_duration = 5.0 }
+            .Ricochet => { s.chain_jumps = 8u64 }
+            .Piercer => { s.crit_chance = 0.60; s.crit_mult = 2.8 }
+            .Ballista => { s.stun_chance = 1.0; s.stun_duration = 0.65 }
+            .Overwatch => { s.mark_duration = 12.0; s.mark_bonus = 0.65 }
+            .Toxin => { s.burn_dps = 500.0 }
+            .Vortex => { s.mark_bonus = 0.55; s.mark_duration = 3.0 }
+            .Compass => { s.support_damage = 0.18 }
+            .Aegis => { s.support_range = 0.15 }
+            .Hydra => { s.chain_falloff = 1.0; s.chain_jumps = 10u64 }
+            .Dirge => { s.execute_threshold = 0.50; s.execute_bonus = 2.0 }
+            .Hail => { s.slow_factor = 0.15 }
+            .Overdrive => { s.crit_mult *= 3.0 }
+            .Echo => { s.shots = 4u64 }
+            .Doom => { s.execute_threshold = 0.35; s.execute_bonus = 3.0 }
+            .Mint => { s.income_on_wave *= 3u64 }
+            .Scald => { s.splash_radius = 120.0 }
+            .Larcenist => { s.bounty_bonus = 2.0 }
+            .Cataclysm => { s.burn_dps = 360.0 }
+        }
+    }
+    let watch = ranks[2u64]
+    if s.attack is .Aura {
+        let bonus: f32 = if watch >= 4u64 { 0.12 } else { 0.06 }
+        if watch >= 1u64 { s.support_damage += bonus }
+        if watch >= 2u64 { s.support_haste += bonus }
+        if watch >= 3u64 { s.support_range += bonus * 2.0 }
+    } else {
+        if watch >= 3u64 {
+            s.mark_bonus = std.f32.max(s.mark_bonus, 0.30)
+            s.mark_duration = std.f32.max(s.mark_duration, 3.0)
+        }
+        if watch >= 4u64 {
+            s.slow_factor = std.f32.min(s.slow_factor, 0.65)
+            s.slow_duration = std.f32.max(s.slow_duration, 1.5)
+        }
+        if ranks[1u64] >= 3u64 {
+            s.shots += 1u64
+            s.chain_jumps += 3u64
+            s.chain_range *= 1.45
+        }
+    }
+    s
+}
+
+pub fn crafted_range(g: Game, t: Tower) -> f32 {
+    let attack = tower_spec(t.kind).attack
+    let reach = tower_effective_range(t.kind, t.level)
+    let extra = g.seals[1u64].to_f32() * 0.08
+    if attack is .Aura {
+        if t.paths[2u64] == 5u64 { return 1000.0 }
+        return reach * (1.0 + extra + std.num.min(3u64, t.paths[1u64]).to_f32() * 0.15)
+    }
+    if t.paths[2u64] > 0u64 { extra += 0.18 }
+    if attack is .Nova && t.paths[1u64] >= 3u64 { extra += 0.35 }
+    reach * (1.0 + extra)
+}
+
+pub fn support_strength(t: Tower) -> f32 {
+    let mult = tower_effective_support_mult(t.level) * (1.0 + t.paths[0u64].to_f32() * 0.25)
+    if t.burst > 0.0 { mult * 2.0 } else { mult }
+}
+
+pub fn battery_damage(g: Game, t: Tower) -> f32 {
+    let power: f32 = match t.paths[0u64] {
+        0u64 => 1.0
+        1u64 => 1.35
+        2u64 => 1.80
+        _ => 2.4
+    }
+    if survey_triangle(g, t).is_some() { power *= 1.30 }
+    let damage = tower_effective_damage(t.kind, t.level) * power * (1.0 + tower_aura_damage_bonus(g, t))
+    let attack = tower_spec(t.kind).attack
+    if attack is .Beam { damage *= 1.0 + g.seals[13u64].to_f32() * 0.25 }
+    if attack is .Nova { damage *= 1.0 + g.seals[14u64].to_f32() * 0.22 }
+    damage
+}
+
+/// A survey triangle needs three distinct specialties, no straight lines,
+/// and each side at most four tiles. Return the first valid pair in build
+/// order so overlapping triangles cannot multiply the same bonus.
+priv fn specialty(t: Tower) -> u64 {
+    for path in 0u64..3u64 {
+        if t.paths[path] >= 3u64 { return path }
+    }
+    3u64
+}
+
+priv fn near_station(a: Tower, b: Tower) -> bool {
+    let x = a.col.to_f32() - b.col.to_f32()
+    let y = a.row.to_f32() - b.row.to_f32()
+    x * x + y * y <= 16.0
+}
+
+pub fn survey_triangle(g: Game, a: Tower) -> Option<(u64, u64)> {
+    let major = specialty(a)
+    if major == 3u64 { return .None }
+    for i in 0u64..g.towers.len() {
+        let b = g.towers[i]
+        if specialty(b) != (major + 1u64) % 3u64 || !near_station(a, b) { continue }
+        for j in 0u64..g.towers.len() {
+            let c = g.towers[j]
+            if specialty(c) != (major + 2u64) % 3u64 || !near_station(a, c) || !near_station(b, c) { continue }
+            let area_left = (b.col.to_f32() - a.col.to_f32()) * (c.row.to_f32() - a.row.to_f32())
+            let area_right = (c.col.to_f32() - a.col.to_f32()) * (b.row.to_f32() - a.row.to_f32())
+            if area_left != area_right { return .Some((i, j)) }
+        }
+    }
+    .None
+}
